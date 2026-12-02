@@ -43,8 +43,6 @@ const rose: Colorway = { name: "Rose", hex: "#f2a7c3", images: [] };
 const afterDark: Colorway = { name: "After Dark", hex: "#141014", images: [] };
 const powderBlue: Colorway = { name: "Powder Blue", hex: "#b9d3ea", images: [] };
 const mocha: Colorway = { name: "Mocha", hex: "#4a2c22", images: [] };
-// Christmas colour; the swatch shade is a stand-in until the owner's photos arrive (2026-11-24).
-const red: Colorway = { name: "Red", hex: "#9f1d35", images: [], comingSoon: true };
 const bloom: Colorway = {
   name: "Bloom",
   hex: "#ffffff",
@@ -89,7 +87,7 @@ export const products: Product[] = [
     description: "A cami and shorts set, cute enough for brunch and soft enough to sleep in.",
     fabric: "76% nylon, 24% spandex",
     care: null,
-    colorways: photographed("the-boujie-set", [afterDark, powderBlue, rose, red], { "After Dark": frontBack, "Powder Blue": ["front", "side"], Rose: frontBack }),
+    colorways: photographed("the-boujie-set", [afterDark, powderBlue, rose], { "After Dark": frontBack, "Powder Blue": ["front", "side"], Rose: frontBack }),
     sizes,
   },
   {

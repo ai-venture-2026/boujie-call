@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Owner answers, December: Help shows the support email Boujiecallsupport@gmail.com, an unclaimed gift now returns its value to the sender as credit toward a new Call, and the Red Boujie Set is off the site until the owner brings it back.
 - Red Boujie Set announced: a Red swatch and Shop card show Image to come and Coming soon until the photos arrive. Red cannot be added to the bag or sent as a gift yet.
 - Owner answers on the site: the Help page and its footer link open with the contact email BoujieCall@gmail.com, every product page shows Fabric: 76% nylon, 24% spandex, and Help explains that an unclaimed gift gets the sender a code after 30 days.
 - Size guides: The Slip Dress and The Romper product pages have a Size guide with the vendor garment measurements in inches and cm, and say the fabric stretches. The Boujie Set gets its guide once its chart is readable.

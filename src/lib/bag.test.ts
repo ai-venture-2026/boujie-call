@@ -1,3 +1,4 @@
+import { products } from "./products";
 import { addToBag, BAG_KEY, bagCount, CHECKOUT_KEY, picked, readBag, rememberCheckout, setSkip, settleCheckout, subtotalCents } from "./bag";
 
 const dress = { slug: "the-slip-dress", colorway: "After Dark", size: "M" };
@@ -156,6 +157,11 @@ describe("return from checkout", () => {
 });
 
 describe("Coming soon colours in the bag", () => {
+  const red = { name: "Red", hex: "#9f1d35", images: [], comingSoon: true };
+  const theSet = products.find((p) => p.slug === "the-boujie-set")!;
+  beforeEach(() => theSet.colorways.push(red));
+  afterEach(() => theSet.colorways.splice(theSet.colorways.indexOf(red), 1));
+
   it("drops a Red Boujie Set line read from storage", () => {
     localStorage.setItem(BAG_KEY, JSON.stringify([{ slug: "the-boujie-set", colorway: "Red", size: "S", qty: 1 }]));
     expect(readBag()).toEqual([]);

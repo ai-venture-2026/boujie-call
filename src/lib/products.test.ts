@@ -15,7 +15,7 @@ describe("products", () => {
   });
 
   it("lists the colorways of The Boujie Set", () => {
-    expect(colorways("the-boujie-set")).toEqual(["After Dark", "Powder Blue", "Rose", "Red"]);
+    expect(colorways("the-boujie-set")).toEqual(["After Dark", "Powder Blue", "Rose"]);
   });
 
   it("lists the colorways of The Romper", () => {

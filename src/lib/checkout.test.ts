@@ -1,3 +1,4 @@
+import { products } from "./products";
 import { orderPlaced, startCheckout } from "./checkout";
 
 
@@ -141,6 +142,11 @@ describe("orderPlaced", () => {
 });
 
 describe("Coming soon colours at checkout", () => {
+  const red = { name: "Red", hex: "#9f1d35", images: [], comingSoon: true };
+  const theSet = products.find((p) => p.slug === "the-boujie-set")!;
+  beforeEach(() => theSet.colorways.push(red));
+  afterEach(() => theSet.colorways.splice(theSet.colorways.indexOf(red), 1));
+
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();

@@ -107,7 +107,7 @@ describe("Home piece cards follow Shopify", () => {
     await showHome({ "the-slip-dress": live(), "the-romper": live() });
     const setCard = homeCard("The Boujie Set");
     expect(setCard.querySelector("[data-pill]")).toHaveTextContent("Coming soon");
-    expect(setCard).toHaveTextContent("Coming soon4 colorways");
+    expect(setCard).toHaveTextContent("Coming soon3 colorways");
     expect(setCard).not.toHaveTextContent("$48.00");
   });
 
@@ -132,7 +132,10 @@ describe("Home piece cards follow Shopify", () => {
   });
 });
 
-describe("Red Boujie Set placeholder", () => {
+describe("A Coming soon colour", () => {
+  const red = { name: "Red", hex: "#9f1d35", images: [], comingSoon: true };
+  beforeEach(() => set.colorways.push(red));
+  afterEach(() => set.colorways.splice(set.colorways.indexOf(red), 1));
   const setPage = () => render(<ProductView product={set} intro={null} details={null} />);
   afterEach(() => {
     vi.unstubAllEnvs();
