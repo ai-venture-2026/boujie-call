@@ -675,6 +675,49 @@ describe("Vendor size charts", () => {
     expect(setRow("Shorts", "M")).toEqual(["19.4 / 49.4", "6.6 / 16.7", "9.0 / 22.8"]);
   });
 
+  const allRows = (table: string) =>
+    within(screen.getByRole("table", { name: table }))
+      .getAllByRole("row")
+      .slice(1)
+      .map((r) => within(r).getAllByRole("cell").map((c) => c.textContent));
+
+  it.each([
+    ["the-slip-dress", "Measurements by size", [
+      ["27.6 / 70", "22.7 / 57.6", "32.7 / 83", "23.0 / 58.5", "21.1 / 53.5"],
+      ["29.1 / 74", "24.3 / 61.6", "34.3 / 87", "23.7 / 60.3", "21.7 / 55.2"],
+      ["30.7 / 78", "25.8 / 65.6", "35.8 / 91", "24.4 / 62.1", "22.4 / 56.9"],
+      ["32.3 / 82", "27.4 / 69.6", "37.4 / 95", "25.2 / 63.9", "23.1 / 58.6"],
+    ]],
+    ["the-romper", "Measurements by size", [
+      ["22.4 / 57", "18.7 / 47.4", "14.6 / 37", "17.1 / 43.5"],
+      ["24.0 / 61", "20.2 / 51.4", "15.1 / 38.3", "17.7 / 45.1"],
+      ["25.6 / 65", "21.8 / 55.4", "15.6 / 39.6", "18.4 / 46.6"],
+      ["27.2 / 69", "23.4 / 59.4", "16.1 / 40.9", "19.0 / 48.2"],
+    ]],
+    ["the-boujie-set", "Top measurements by size", [
+      ["26.0 / 66", "22.0 / 56", "25.2 / 64", "8.0 / 20.2"],
+      ["27.6 / 70", "23.6 / 60", "26.8 / 68", "8.1 / 20.7"],
+      ["29.1 / 74", "25.2 / 64", "28.3 / 72", "8.3 / 21.2"],
+      ["30.7 / 78", "26.8 / 68", "29.9 / 76", "8.5 / 21.7"],
+    ]],
+    ["the-boujie-set", "Shorts measurements by size", [
+      ["18.0 / 45.6", "6.2 / 15.7", "8.6 / 21.8"],
+      ["19.4 / 49.4", "6.6 / 16.7", "9.0 / 22.8"],
+      ["20.9 / 53.2", "7.0 / 17.7", "9.4 / 23.8"],
+      ["22.4 / 57", "7.4 / 18.7", "9.8 / 24.8"],
+    ]],
+  ])("lists every size from the owner's chart on %s (%s)", async (slug, table, rows) => {
+    await renderProduct(slug);
+    open();
+    expect(allRows(table)).toEqual(rows);
+  });
+
+  it("lets keyboard users scroll each chart sideways", async () => {
+    await renderProduct("the-boujie-set");
+    open();
+    expect(screen.getByRole("region", { name: "Shorts measurements" })).toHaveAttribute("tabindex", "0");
+  });
+
   it("titles each Boujie Set table by its part", async () => {
     await renderProduct("the-boujie-set");
     open();

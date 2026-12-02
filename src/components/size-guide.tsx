@@ -46,7 +46,7 @@ export function SizeGuide({ sizes, tables }: { sizes: string[]; tables: SizeTabl
               {tables.map(({ title: part, columns, chart }) => (
                 <div key={part ?? "chart"} className="mt-6">
                   {part && <h3 className="label mb-3">{part}</h3>}
-                  <div className="overflow-x-auto">
+                  <div role="region" aria-label={part ? `${part} measurements` : "Measurements"} tabIndex={0} className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2">
                     <table className="w-full text-left text-[15px]">
                       <caption className="sr-only">{part ? `${part} measurements by size` : "Measurements by size"}</caption>
                       <thead>

@@ -82,6 +82,16 @@ describe("Product details before the owner confirms them", () => {
     expect(screen.queryByRole("button", { name: "Size guide" })).toBeNull();
   });
 
+  it("shows no Size guide while the second table is missing a size", async () => {
+    const full = { S: ["1"], M: ["2"], L: ["3"], XL: ["4"] };
+    vi.spyOn(productsModule, "getSizeTables").mockReturnValue([
+      { title: "Top", columns: ["Bust"], chart: full },
+      { title: "Shorts", columns: ["Waist"], chart: { S: ["1"], M: ["2"], L: ["3"] } },
+    ]);
+    await renderProduct("the-boujie-set");
+    expect(screen.queryByRole("button", { name: "Size guide" })).toBeNull();
+  });
+
   it("shows no Size guide without measurements", async () => {
     vi.spyOn(productsModule, "getSizeTables").mockReturnValue(null);
     await renderProduct("the-boujie-set");
