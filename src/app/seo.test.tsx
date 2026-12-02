@@ -32,6 +32,10 @@ describe("sitemap", () => {
       "https://boujiecall.com/shop/the-boujie-set",
       "https://boujiecall.com/shop/the-romper",
       "https://boujiecall.com/help",
+      "https://boujiecall.com/privacy",
+      "https://boujiecall.com/terms",
+      "https://boujiecall.com/shipping",
+      "https://boujiecall.com/refunds",
     ]);
   });
 });

@@ -5,24 +5,236 @@ export type HelpContent = {
   topics: { q: string; a: string | null }[];
   privacy: Policy | null;
   terms: Policy | null;
+  shipping: Policy | null;
+  refunds: Policy | null;
 };
+
+const updated = "Nov 28, 2026";
+const email = "Boujiecallsupport@gmail.com";
 
 // The owner's answers go here. A page and its footer link go live only once its text exists (Alex, 2026-11-13).
 const content: HelpContent = {
-  contactEmail: "Boujiecallsupport@gmail.com",
+  contactEmail: email,
   topics: [
-    { q: "How long does shipping take?", a: null },
-    { q: "What is your returns policy?", a: null },
+    {
+      q: "How long does shipping take?",
+      a: "We process Calls within 1 business day. After that, estimated delivery is 3 to 7 business days for standard shipping ($10, free on $70 or more) and 1 to 3 business days for expedited ($18). We ship within the United States.",
+    },
+    {
+      q: "What is your returns policy?",
+      a: `Because our pieces are intimates, all Calls are final: no returns, refunds or exchanges. If we sent the wrong piece, size or color, left something out, or your piece arrived damaged or defective, email ${email} within 7 days of delivery and we will make it right.`,
+    },
     { q: "How do I find my size?", a: null },
     {
       q: "How does Send a Call work?",
       a: "Choose a Call, a piece and a colour, then add their first name, their email and your note. They get an email with your note and a private link, choose their size and tell us where to send it, and we ship it, beautifully wrapped, to their door.",
     },
-    { q: "Do I need their address to send a gift?", a: "No. They enter their own size and address when they open their gift link, so the surprise stays a surprise." },
-    { q: "What if they never claim their gift?", a: "If your gift isn't claimed within 30 days, its value comes back to you as credit toward a new Call." },
+    {
+      q: "Do I need their address to send a gift?",
+      a: "No. They enter their own size and address when they open their gift link, so the surprise stays a surprise.",
+    },
+    {
+      q: "What if they never claim their gift?",
+      a: "If your gift isn't claimed within 30 days, its value comes back to you as credit toward a new Call.",
+    },
   ],
-  privacy: null,
-  terms: null,
+  refunds: {
+    updated,
+    sections: [
+      {
+        body: [
+          "Every Boujie Call is made to feel personal. Because our pieces are intimates, all Calls are final, and we do not offer returns, refunds or exchanges. This keeps every piece fresh, private and hers alone.",
+          "This applies to Send a Call, Send a Box and everything sent directly to you. Changes of mind, size or color choices, and Calls already placed are not eligible for a refund, exchange or cancellation. Please take a moment with our size charts before you choose.",
+        ],
+      },
+      {
+        heading: "If the mistake is ours",
+        body: [
+          "We will make it right if we sent the wrong piece, size or color, left something out, or your piece arrived damaged or defective.",
+          `1. Email ${email} within 7 days of delivery.`,
+          "2. Include your name, your Call number and clear photos.",
+          "3. Keep the piece unworn and unwashed, with its tags and packaging.",
+          "Once we confirm the mistake, we will send a replacement. If a replacement is not available, we will refund you to your original payment method.",
+          "If we cannot ship within the promised time, we will let you choose to wait or receive a refund. Nothing in this policy limits your rights under applicable law.",
+        ],
+      },
+    ],
+  },
+  shipping: {
+    updated,
+    sections: [
+      {
+        body: [
+          "We pack every Call with care and ship within the United States.",
+          "Standard: $10, estimated delivery 3 to 7 business days after processing.",
+          "Expedited: $18, estimated delivery 1 to 3 business days after processing.",
+          "Standard shipping is free on $70 or more and included with gift boxes.",
+        ],
+      },
+      {
+        heading: "Processing",
+        body: [
+          "We process Calls within 1 business day. Calls placed after noon Eastern time, on weekends or on holidays may begin processing the next business day. We email tracking once your Call ships.",
+        ],
+      },
+      {
+        heading: "Delivery options",
+        body: [
+          "Send a Call: we email her a link to choose her size, color and address. She has 30 days to claim it, and it ships after she does.",
+          "Send a Box: you choose her size and color, and we ship straight to her address.",
+        ],
+      },
+      {
+        heading: "Holiday cutoffs",
+        body: [
+          "For estimated arrival by December 24, 2026, place standard Calls by December 14 and expedited Calls by December 18, before noon Eastern time. A Send a Call must also be claimed by that date. Holiday delivery is not guaranteed.",
+        ],
+      },
+      {
+        heading: "Addresses and delays",
+        body: [
+          "Please check the address carefully. Contact us quickly if it needs a correction, as we cannot change it once a Call ships. Delivery times are estimates and may be affected by carriers, weather or other events outside our control.",
+          `If your package is lost, delayed or damaged, email ${email} and we will help.`,
+        ],
+      },
+    ],
+  },
+  terms: {
+    updated,
+    sections: [
+      {
+        body: [
+          'Welcome to Boujie Call. These terms apply when you visit our website or send, receive or claim a Call. "We", "us" and "our" mean Boujie Call LLC. By using our services, you agree to these terms, our shipping policy, our refunds and exchanges policy and our privacy policy.',
+        ],
+      },
+      {
+        heading: "1. Who may use our services",
+        body: [
+          "You must be at least 18, or the age of majority where you live. The information you give us must be accurate and complete.",
+        ],
+      },
+      {
+        heading: "2. Our Calls",
+        body: [
+          "We work to show colors and details accurately, but screens differ. Sizes are measured by hand and may vary slightly. Availability may be limited, and we may change or retire any piece.",
+        ],
+      },
+      {
+        heading: "3. Prices and payment",
+        body: [
+          "Prices are in US dollars. Taxes and shipping are added where they apply. You may only use a payment method you are authorized to use. We may decline or cancel a Call because of an error, suspected fraud or lack of availability. If we cancel a paid Call, we refund it.",
+        ],
+      },
+      {
+        heading: "4. Send a Call and Send a Box",
+        body: [
+          "The sender is responsible for giving the correct email or shipping address and for having permission to share it. With Send a Call, the recipient has 30 days to claim. Unclaimed value returns to the sender as credit toward a new Call. Keep claim links private.",
+        ],
+      },
+      {
+        heading: "5. Personal notes",
+        body: [
+          "You are responsible for what you write. Notes may not be unlawful, threatening, harassing or hateful, or violate anyone's rights. We may decline or cancel a Call that breaks this rule.",
+        ],
+      },
+      {
+        heading: "6. Our content",
+        body: [
+          "The Boujie Call name, logos, designs, photos, videos and text belong to us or our licensors. Do not copy or use them without written permission.",
+        ],
+      },
+      {
+        heading: "7. Acceptable use",
+        body: [
+          "Do not use our services unlawfully, interfere with the website, collect other people's information, send spam or pretend to be someone else.",
+        ],
+      },
+      {
+        heading: "8. Disclaimer",
+        body: [
+          'To the extent the law allows, our website and services are provided "as is" and "as available", without implied warranties.',
+        ],
+      },
+      {
+        heading: "9. Limitation of liability",
+        body: [
+          "To the extent the law allows, we are not liable for indirect, incidental or consequential damages. Our total liability for any claim is limited to the amount you paid for the Call involved.",
+        ],
+      },
+      {
+        heading: "10. Governing law",
+        body: [
+          "Michigan law governs these terms, without regard to conflict-of-law rules. This does not remove consumer protections that apply where you live.",
+        ],
+      },
+      {
+        heading: "11. Changes and general terms",
+        body: [
+          "We may update these terms and will post the new date here. Changes do not apply to Calls already placed. If any part is unenforceable, the rest remains in effect.",
+        ],
+      },
+      { heading: "12. Contact us", body: [email] },
+    ],
+  },
+  privacy: {
+    updated,
+    sections: [
+      {
+        body: [
+          "This policy explains what Boujie Call LLC collects when you use our website or send, receive or claim a Call, and the choices you have.",
+        ],
+      },
+      {
+        heading: "What we collect",
+        body: [
+          "Contact details, such as name, email, phone, billing and shipping address.",
+          "Payment and Call details.",
+          "Recipient details and personal notes that a sender gives us.",
+          "Messages you send us.",
+          "Device and website usage information, including through cookies.",
+          "We collect this from you, from senders, automatically through our website and from our service providers.",
+        ],
+      },
+      {
+        heading: "How we use it",
+        body: [
+          "We use it to deliver Calls, take payments, send claim links and updates, answer you, improve our services, send marketing, prevent fraud and meet legal duties.",
+        ],
+      },
+      {
+        heading: "When we share it",
+        body: [
+          "We share it with companies that help us with hosting, payments, delivery, email, support and analytics, and with advertising and marketing partners. We may also share it with your permission, to meet legal duties, to protect rights or as part of a business sale.",
+          "Our store is hosted by Shopify, which also processes information to run and improve its services. Learn more at the Shopify privacy portal.",
+        ],
+      },
+      {
+        heading: "Your choices",
+        body: [
+          "Depending on where you live, you may ask to access, correct, delete or receive a copy of your information. You may also opt out of sale or sharing for targeted advertising. Where required, we treat a Global Privacy Control signal as an opt-out.",
+          "You can unsubscribe from marketing emails at any time. We may verify your identity before acting on a request. We will not treat you unfairly for using your rights, and you may appeal our decision by emailing us.",
+        ],
+      },
+      {
+        heading: "Children",
+        body: [
+          "Our services are not for children, and we do not knowingly collect their information. Contact us to have it deleted.",
+        ],
+      },
+      {
+        heading: "Security and retention",
+        body: [
+          "No security measure is perfect. We keep information only as long as needed to provide our services, resolve disputes and meet legal duties.",
+        ],
+      },
+      {
+        heading: "Other locations, changes and contact",
+        body: [
+          `Your information may be processed outside your state or country. We will post updates here with a new date. Questions and requests go to ${email}.`,
+        ],
+      },
+    ],
+  },
 };
 
 export const getHelp = () => content;
@@ -32,5 +244,7 @@ export function helpLinks(c: HelpContent) {
     c.contactEmail && { href: "/help", label: "Help" },
     c.privacy && { href: "/privacy", label: "Privacy Policy" },
     c.terms && { href: "/terms", label: "Terms of Service" },
+    c.shipping && { href: "/shipping", label: "Shipping Policy" },
+    c.refunds && { href: "/refunds", label: "Refunds and Exchanges" },
   ].filter((l): l is { href: string; label: string } => !!l);
 }
