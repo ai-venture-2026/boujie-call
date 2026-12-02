@@ -2,6 +2,8 @@ import { render, screen, within } from "@testing-library/react";
 import HelpPage, { metadata as helpMetadata } from "./page";
 import PrivacyPage from "../privacy/page";
 import TermsPage from "../terms/page";
+import ShippingPage from "../shipping/page";
+import RefundsPage from "../refunds/page";
 import sitemap from "../sitemap";
 import { SiteFooter } from "@/components/site-footer";
 import * as helpModule from "@/lib/help";
@@ -9,7 +11,7 @@ import * as helpModule from "@/lib/help";
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, usePathname: () => "/help" }));
 
 const empty = helpModule.getHelp();
-const nothingLive = { ...empty, contactEmail: null, privacy: null, terms: null };
+const nothingLive = { ...empty, contactEmail: null, privacy: null, terms: null, shipping: null, refunds: null };
 const filled = {
   ...empty,
   contactEmail: "hello@boujiecall.com",
@@ -18,6 +20,9 @@ const filled = {
     { q: "What is your returns policy?", a: null },
   ],
   privacy: { updated: "1 December 2026", sections: [{ heading: "What we collect", body: ["Your name and email when you order."] }] },
+  terms: null,
+  shipping: null,
+  refunds: null,
 };
 const use = (content: typeof empty) => vi.spyOn(helpModule, "getHelp").mockReturnValue(content);
 
@@ -44,12 +49,14 @@ describe("Help page", () => {
 });
 
 describe("Policy pages", () => {
-  it("keeps Privacy Policy hidden until its text exists", () => {
-    expect(() => PrivacyPage()).toThrow("NEXT_NOT_FOUND");
-  });
-
-  it("keeps Terms hidden until its text exists", () => {
-    expect(() => TermsPage()).toThrow("NEXT_NOT_FOUND");
+  it.each([
+    ["Privacy Policy", PrivacyPage],
+    ["Terms of Service", TermsPage],
+    ["Shipping Policy", ShippingPage],
+    ["Refunds and Exchanges", RefundsPage],
+  ])("keeps %s hidden until its text exists", (_, Page) => {
+    use(nothingLive);
+    expect(() => Page()).toThrow("NEXT_NOT_FOUND");
   });
 
   it("shows the Privacy Policy sections once written", () => {
@@ -81,13 +88,23 @@ describe("Owner's help answers", () => {
     expect(screen.getByText("If your gift isn't claimed within 30 days, its value comes back to you as credit toward a new Call.")).toBeInTheDocument();
   });
 
-  it.each(["How long does shipping take?", "What is your returns policy?", "How do I find my size?"])("keeps %s hidden until it has an answer", (q) => {
+  it("keeps How do I find my size? hidden until it has an answer", () => {
     render(HelpPage());
-    expect(screen.queryByText(q)).toBeNull();
+    expect(screen.queryByText("How do I find my size?")).toBeNull();
+  });
+
+  it("answers how long shipping takes", () => {
+    render(HelpPage());
+    expect(screen.getByText(/Standard shipping takes 3 to 7 business days/)).toBeInTheDocument();
+  });
+
+  it("answers the returns policy", () => {
+    render(HelpPage());
+    expect(screen.getByText(/all Calls are final/)).toBeInTheDocument();
   });
 
   it("describes only the answered topics to search engines", () => {
-    expect(helpMetadata.description).toBe("How Send a Call works, what happens to an unclaimed gift, and how to reach us.");
+    expect(helpMetadata.description).toBe("How Send a Call works, shipping, returns, what happens to an unclaimed gift, and how to reach us.");
   });
 });
 
@@ -115,5 +132,44 @@ describe("Sitemap help pages", () => {
   it("leaves Terms out of the sitemap until written", () => {
     use(filled);
     expect(sitemap().map((e) => e.url)).not.toContain("https://boujiecall.com/terms");
+  });
+});
+
+describe("The owner's policies", () => {
+  it.each([
+    ["Privacy Policy", PrivacyPage, "When we share it"],
+    ["Terms of Service", TermsPage, "10. Governing law"],
+    ["Shipping Policy", ShippingPage, "Holiday cutoffs"],
+    ["Refunds and Exchanges", RefundsPage, "If the mistake is ours"],
+  ])("shows the %s with its sections", (title, Page, heading) => {
+    render(Page());
+    expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
+  });
+
+  it.each([PrivacyPage, TermsPage, ShippingPage, RefundsPage])("dates each policy 28 November 2026", (Page) => {
+    render(Page());
+    expect(screen.getByText("Last updated 28 November 2026")).toBeInTheDocument();
+  });
+
+  it("prices standard shipping at $10", () => {
+    render(ShippingPage());
+    expect(screen.getByText("Standard: $10, 3 to 7 business days after processing.")).toBeInTheDocument();
+  });
+
+  it("prices expedited shipping at $18", () => {
+    render(ShippingPage());
+    expect(screen.getByText("Expedited: $18, 1 to 3 business days after processing.")).toBeInTheDocument();
+  });
+
+  it("ships standard free on $70 or more", () => {
+    render(ShippingPage());
+    expect(screen.getByText("Standard shipping is free on $70 or more and included with gift boxes.")).toBeInTheDocument();
+  });
+
+  it("links all five help pages from the footer", () => {
+    render(<SiteFooter />);
+    const links = within(screen.getByRole("navigation", { name: "Help" })).getAllByRole("link").map((l) => l.getAttribute("href"));
+    expect(links).toEqual(["/help", "/privacy", "/terms", "/shipping", "/refunds"]);
   });
 });

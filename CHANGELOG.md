@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Policy pages: the owner's Privacy Policy, Terms of Service, Shipping Policy and Refunds and Exchanges (dated 28 November 2026) are on the site and in the footer and sitemap, and Help answers how long shipping takes and the returns policy.
 - Owner answers, December: Help shows the support email Boujiecallsupport@gmail.com, an unclaimed gift now returns its value to the sender as credit toward a new Call, and the Red Boujie Set is off the site until the owner brings it back.
 - Red Boujie Set announced: a Red swatch and Shop card show Image to come and Coming soon until the photos arrive. Red cannot be added to the bag or sent as a gift yet.
 - Owner answers on the site: the Help page and its footer link open with the contact email BoujieCall@gmail.com, every product page shows Fabric: 76% nylon, 24% spandex, and Help explains that an unclaimed gift gets the sender a code after 30 days.
