@@ -13,8 +13,6 @@ const set = products.find((p) => p.slug === "the-boujie-set")!;
 const stockFor = (p: Product, colour: string, count: number | null) => Object.fromEntries(p.sizes.map((s) => [stockKey(colour, s), count]));
 const mochaGone: Product = { ...romper, stock: { ...stockFor(romper, "Mocha", 0), ...stockFor(romper, "Rose", 3) } };
 const draftSet: Product = { ...set, comingSoon: true };
-const redSet: Product = { ...set, colorways: [...set.colorways, { name: "Red", hex: "#9f1d35", images: [], comingSoon: true }] };
-const withRed = products.map((p) => (p.slug === set.slug ? redSet : p));
 const card = (slug: string, colour: string) =>
   within(screen.getByRole("region", { name: "Collection" }))
     .getAllByRole("listitem")
@@ -135,7 +133,10 @@ describe("Home piece cards follow Shopify", () => {
 });
 
 describe("A Coming soon colour", () => {
-  const setPage = () => render(<ProductView product={redSet} intro={null} details={null} />);
+  const red = { name: "Red", hex: "#9f1d35", images: [], comingSoon: true };
+  beforeEach(() => set.colorways.push(red));
+  afterEach(() => set.colorways.splice(set.colorways.indexOf(red), 1));
+  const setPage = () => render(<ProductView product={set} intro={null} details={null} />);
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
@@ -146,17 +147,17 @@ describe("A Coming soon colour", () => {
   };
 
   it("shows Image to come on the Red shop card", () => {
-    render(<ShopGrid products={withRed} />);
+    render(<ShopGrid products={products} />);
     expect(card("the-boujie-set", "red")).toHaveTextContent("Image to come");
   });
 
   it("puts a Coming soon pill on the Red shop card", () => {
-    render(<ShopGrid products={withRed} />);
+    render(<ShopGrid products={products} />);
     expect(card("the-boujie-set", "red").querySelector("[data-pill]")).toHaveTextContent("Coming soon");
   });
 
   it("prices the Red shop card as Coming soon", () => {
-    render(<ShopGrid products={withRed} />);
+    render(<ShopGrid products={products} />);
     expect(card("the-boujie-set", "red")).toHaveTextContent(/RedComing soon/);
   });
 
@@ -181,7 +182,7 @@ describe("A Coming soon colour", () => {
   });
 
   it("calls Red coming soon", () => {
-    expect(availability(redSet, "Red")).toBe("Coming soon");
+    expect(availability(set, "Red")).toBe("Coming soon");
   });
 
   it("watches the Add to your bag button again after leaving Red", () => {
@@ -224,7 +225,7 @@ describe("A Coming soon colour", () => {
   });
 
   it("leaves Red out of the Send a Call form", () => {
-    render(<SendCallForm tiers={tiers} pieces={[redSet]} />);
+    render(<SendCallForm tiers={tiers} pieces={[set]} />);
     fireEvent.click(screen.getByRole("radio", { name: "The Boujie Set" }));
     expect(screen.queryByRole("radio", { name: "Red" })).toBeNull();
   });

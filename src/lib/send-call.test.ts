@@ -1,3 +1,4 @@
+import { products } from "./products";
 import { memoryStore, type CallStore } from "./calls";
 import { startCall } from "./send-call";
 import * as storeModule from "./call-store";
@@ -81,6 +82,11 @@ describe("startCall", () => {
 });
 
 describe("Coming soon colours as gifts", () => {
+  const red = { name: "Red", hex: "#9f1d35", images: [], comingSoon: true };
+  const theSet = products.find((p) => p.slug === "the-boujie-set")!;
+  beforeEach(() => theSet.colorways.push(red));
+  afterEach(() => theSet.colorways.splice(theSet.colorways.indexOf(red), 1));
+
   it("refuses a Red Boujie Set gift", async () => {
     expect(await startCall({ ...gift, slug: "the-boujie-set", colorway: "Red" })).toEqual({ ok: false, message: "Choose a colour." });
   });
