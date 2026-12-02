@@ -95,7 +95,7 @@ describe("Owner's help answers", () => {
 
   it("answers how long shipping takes", () => {
     render(HelpPage());
-    expect(screen.getByText(/Standard shipping takes 3 to 7 business days/)).toBeInTheDocument();
+    expect(screen.getByText(/estimated delivery is 3 to 7 business days for standard shipping/)).toBeInTheDocument();
   });
 
   it("answers the returns policy", () => {
@@ -147,19 +147,19 @@ describe("The owner's policies", () => {
     expect(screen.getByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
   });
 
-  it.each([PrivacyPage, TermsPage, ShippingPage, RefundsPage])("dates each policy 28 November 2026", (Page) => {
+  it.each([PrivacyPage, TermsPage, ShippingPage, RefundsPage])("dates each policy Nov 28, 2026", (Page) => {
     render(Page());
-    expect(screen.getByText("Last updated 28 November 2026")).toBeInTheDocument();
+    expect(screen.getByText("Last updated Nov 28, 2026")).toBeInTheDocument();
   });
 
   it("prices standard shipping at $10", () => {
     render(ShippingPage());
-    expect(screen.getByText("Standard: $10, 3 to 7 business days after processing.")).toBeInTheDocument();
+    expect(screen.getByText("Standard: $10, estimated delivery 3 to 7 business days after processing.")).toBeInTheDocument();
   });
 
   it("prices expedited shipping at $18", () => {
     render(ShippingPage());
-    expect(screen.getByText("Expedited: $18, 1 to 3 business days after processing.")).toBeInTheDocument();
+    expect(screen.getByText("Expedited: $18, estimated delivery 1 to 3 business days after processing.")).toBeInTheDocument();
   });
 
   it("ships standard free on $70 or more", () => {

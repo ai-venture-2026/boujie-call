@@ -9,7 +9,7 @@ export type HelpContent = {
   refunds: Policy | null;
 };
 
-const updated = "28 November 2026";
+const updated = "Nov 28, 2026";
 const email = "Boujiecallsupport@gmail.com";
 
 // The owner's answers go here. A page and its footer link go live only once its text exists (Alex, 2026-11-13).
@@ -18,11 +18,11 @@ const content: HelpContent = {
   topics: [
     {
       q: "How long does shipping take?",
-      a: "We process Calls within 1 business day. Standard shipping takes 3 to 7 business days ($10, free on $70 or more) and expedited takes 1 to 3 business days ($18). We ship within the United States.",
+      a: "We process Calls within 1 business day. After that, estimated delivery is 3 to 7 business days for standard shipping ($10, free on $70 or more) and 1 to 3 business days for expedited ($18). We ship within the United States.",
     },
     {
       q: "What is your returns policy?",
-      a: `Because our pieces are intimates, all Calls are final: no returns, refunds or exchanges. If we sent the wrong piece, size or color, or it arrived damaged, email ${email} within 7 days of delivery and we will make it right.`,
+      a: `Because our pieces are intimates, all Calls are final: no returns, refunds or exchanges. If we sent the wrong piece, size or color, left something out, or your piece arrived damaged or defective, email ${email} within 7 days of delivery and we will make it right.`,
     },
     { q: "How do I find my size?", a: null },
     {
@@ -66,8 +66,8 @@ const content: HelpContent = {
       {
         body: [
           "We pack every Call with care and ship within the United States.",
-          "Standard: $10, 3 to 7 business days after processing.",
-          "Expedited: $18, 1 to 3 business days after processing.",
+          "Standard: $10, estimated delivery 3 to 7 business days after processing.",
+          "Expedited: $18, estimated delivery 1 to 3 business days after processing.",
           "Standard shipping is free on $70 or more and included with gift boxes.",
         ],
       },
