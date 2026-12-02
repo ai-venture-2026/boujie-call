@@ -77,18 +77,19 @@ describe("Product details before the owner confirms them", () => {
   });
 
   it("shows no Size guide while a size is missing from the chart", async () => {
-    vi.spyOn(productsModule, "getSizeChart").mockReturnValue({ S: ["32", "26", "36"], M: ["34", "28", "38"], L: ["36", "30", "40"] });
+    vi.spyOn(productsModule, "getSizeTables").mockReturnValue([{ title: null, columns: ["Bust", "Waist", "Hem"], chart: { S: ["32", "26", "36"], M: ["34", "28", "38"], L: ["36", "30", "40"] } }]);
     await renderProduct("the-romper");
     expect(screen.queryByRole("button", { name: "Size guide" })).toBeNull();
   });
 
   it("shows no Size guide without measurements", async () => {
+    vi.spyOn(productsModule, "getSizeTables").mockReturnValue(null);
     await renderProduct("the-boujie-set");
     expect(screen.queryByRole("button", { name: "Size guide" })).toBeNull();
   });
 
   it("lists a chart's cells per size as given", async () => {
-    vi.spyOn(productsModule, "getSizeChart").mockReturnValue({ S: ["32", "26", "36"], M: ["34", "28", "38"], L: ["36", "30", "40"], XL: ["38", "32", "42"] });
+    vi.spyOn(productsModule, "getSizeTables").mockReturnValue([{ title: null, columns: ["Bust", "Waist", "Hem"], chart: { S: ["32", "26", "36"], M: ["34", "28", "38"], L: ["36", "30", "40"], XL: ["38", "32", "42"] } }]);
     await renderProduct("the-romper");
     fireEvent.click(screen.getByRole("button", { name: "Size guide" }));
     expect(within(screen.getByRole("row", { name: /^M/ })).getAllByRole("cell").map((c) => c.textContent)).toEqual(["34", "28", "38"]);

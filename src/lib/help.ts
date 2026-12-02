@@ -24,7 +24,10 @@ const content: HelpContent = {
       q: "What is your returns policy?",
       a: `Because our pieces are intimates, all Calls are final: no returns, refunds or exchanges. If we sent the wrong piece, size or color, left something out, or your piece arrived damaged or defective, email ${email} within 7 days of delivery and we will make it right.`,
     },
-    { q: "How do I find my size?", a: null },
+    {
+      q: "How do I find my size?",
+      a: "Every product page has a Size guide with the garment measurements in inches and cm. The fabric stretches, so each size fits a body a little larger than its numbers. The Boujie Set guide has one table for the top and one for the shorts.",
+    },
     {
       q: "How does Send a Call work?",
       a: "Choose a Call, a piece and a colour, then add their first name, their email and your note. They get an email with your note and a private link, choose their size and tell us where to send it, and we ship it, beautifully wrapped, to their door.",

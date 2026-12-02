@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Size guides from the owner's charts: The Boujie Set gets a Size guide with a Top table and a Shorts table, The Romper adds Front length, The Slip Dress adds Back length, and Help explains how to find your size.
 - Policy pages: the owner's Privacy Policy, Terms of Service, Shipping Policy and Refunds and Exchanges (dated 28 November 2026) are on the site and in the footer and sitemap, and Help answers how long shipping takes and the returns policy.
 - Owner answers, December: Help shows the support email Boujiecallsupport@gmail.com, an unclaimed gift now returns its value to the sender as credit toward a new Call, and the Red Boujie Set is off the site until the owner brings it back.
 - Red Boujie Set announced: a Red swatch and Shop card show Image to come and Coming soon until the photos arrive. Red cannot be added to the bag or sent as a gift yet.

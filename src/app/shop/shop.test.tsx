@@ -17,7 +17,7 @@ const set = products.find((p) => p.slug === "the-boujie-set")!;
 const sampleChart = { S: ["32", "26", "36"], M: ["34", "28", "38"], L: ["36", "30", "40"], XL: ["38", "32", "42"] } as Record<string, [string, string, string]>;
 const confirmed = () => {
   vi.spyOn(productsModule, "getOffer").mockReturnValue("Free shipping on 2 or more. Any 2 for $85.");
-  vi.spyOn(productsModule, "getSizeChart").mockReturnValue(sampleChart);
+  vi.spyOn(productsModule, "getSizeTables").mockReturnValue([{ title: null, columns: ["Bust", "Waist", "Hem"], chart: sampleChart }]);
 };
 afterEach(() => vi.restoreAllMocks());
 const unphotographed: Product = { ...set, colorways: set.colorways.map((c) => ({ ...c, images: [], gallery: undefined })) };
@@ -588,7 +588,7 @@ describe("Size guide", () => {
   it("heads the Romper chart with its garment measurements", async () => {
     await renderProduct("the-romper");
     open();
-    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Size", "Bust", "Waist", "Leg opening"]);
+    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Size", "Bust", "Waist", "Front length", "Leg opening"]);
   });
 
   it("lists a row per size", async () => {
@@ -618,19 +618,19 @@ describe("Vendor size charts", () => {
   it("heads The Slip Dress chart with its garment measurements", async () => {
     await renderProduct("the-slip-dress");
     open();
-    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Size", "Bust", "Waist", "Hem", "Front length"]);
+    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Size", "Bust", "Waist", "Hem", "Front length", "Back length"]);
   });
 
   it("lists the vendor measurements for The Slip Dress M", async () => {
     await renderProduct("the-slip-dress");
     open();
-    expect(row("M")).toEqual(["29.1 / 74", "24.3 / 61.6", "34.3 / 87", "23.7 / 60.3"]);
+    expect(row("M")).toEqual(["29.1 / 74", "24.3 / 61.6", "34.3 / 87", "23.7 / 60.3", "21.7 / 55.2"]);
   });
 
   it("lists the vendor measurements for The Romper XL", async () => {
     await renderProduct("the-romper");
     open();
-    expect(row("XL")).toEqual(["27.2 / 69", "23.4 / 59.4", "19.0 / 48.2"]);
+    expect(row("XL")).toEqual(["27.2 / 69", "23.4 / 59.4", "16.1 / 40.9", "19.0 / 48.2"]);
   });
 
   it("says the numbers are garment measurements that stretch", async () => {
@@ -645,9 +645,40 @@ describe("Vendor size charts", () => {
     expect(within(screen.getByRole("row", { name: /^XL/ })).getAllByRole("cell")[0].querySelector("span")).toHaveClass("max-md:sr-only");
   });
 
-  it("shows no Size guide on The Boujie Set", async () => {
+  const setRow = (part: string, size: string) =>
+    within(within(screen.getByRole("table", { name: `${part} measurements by size` })).getByRole("row", { name: new RegExp(`^${size}`) }))
+      .getAllByRole("cell")
+      .map((c) => c.textContent);
+  const setHeads = (part: string) => within(screen.getByRole("table", { name: `${part} measurements by size` })).getAllByRole("columnheader").map((h) => h.textContent);
+
+  it("heads The Boujie Set top table with its measurements", async () => {
     await renderProduct("the-boujie-set");
-    expect(screen.queryByRole("button", { name: "Size guide" })).toBeNull();
+    open();
+    expect(setHeads("Top")).toEqual(["Size", "Bust", "Waist", "Hem", "Front length"]);
+  });
+
+  it("heads The Boujie Set shorts table with its measurements", async () => {
+    await renderProduct("the-boujie-set");
+    open();
+    expect(setHeads("Shorts")).toEqual(["Size", "Waist", "Front length", "Back length"]);
+  });
+
+  it("lists the owner's measurements for The Boujie Set top in M", async () => {
+    await renderProduct("the-boujie-set");
+    open();
+    expect(setRow("Top", "M")).toEqual(["27.6 / 70", "23.6 / 60", "26.8 / 68", "8.1 / 20.7"]);
+  });
+
+  it("lists the owner's measurements for The Boujie Set shorts in M", async () => {
+    await renderProduct("the-boujie-set");
+    open();
+    expect(setRow("Shorts", "M")).toEqual(["19.4 / 49.4", "6.6 / 16.7", "9.0 / 22.8"]);
+  });
+
+  it("titles each Boujie Set table by its part", async () => {
+    await renderProduct("the-boujie-set");
+    open();
+    expect(within(screen.getByRole("dialog", { name: "Size guide" })).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Top", "Shorts"]);
   });
 });
 

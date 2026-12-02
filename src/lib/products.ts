@@ -119,24 +119,32 @@ export function getProduct(slug: string): Product | undefined {
 // Facts the owner has not confirmed stay null and their lines stay hidden; her answers go here (Alex, 2026-11-13).
 export const getOffer = (): string | null => null;
 
-// Vendor garment measurements in cm, laid flat, from the size chart Alex sent on 2026-11-24. The vendor lists bust,
-// waist and hem as half widths, doubled here; leg opening and front length are listed whole. The Boujie Set chart was unreadable.
-const garment: Record<string, { columns: string[]; cm: Record<string, number[]> }> = {
-  "the-slip-dress": {
-    columns: ["Bust", "Waist", "Hem", "Front length"],
-    cm: { S: [70, 57.6, 83, 58.5], M: [74, 61.6, 87, 60.3], L: [78, 65.6, 91, 62.1], XL: [82, 69.6, 95, 63.9] },
-  },
-  "the-romper": {
-    columns: ["Bust", "Waist", "Leg opening"],
-    cm: { S: [57, 47.4, 43.5], M: [61, 51.4, 45.06], L: [65, 55.4, 46.62], XL: [69, 59.4, 48.18] },
-  },
+// Garment measurements in cm, laid flat, from the owner's size charts (Alex, 2026-12-02). Her charts list bust, waist
+// and hem as half widths, doubled here; lengths and leg opening are listed whole.
+const garment: Record<string, { title: string | null; columns: string[]; cm: Record<string, number[]> }[]> = {
+  "the-slip-dress": [
+    {
+      title: null,
+      columns: ["Bust", "Waist", "Hem", "Front length", "Back length"],
+      cm: { S: [70, 57.6, 83, 58.5, 53.5], M: [74, 61.6, 87, 60.3, 55.2], L: [78, 65.6, 91, 62.1, 56.9], XL: [82, 69.6, 95, 63.9, 58.6] },
+    },
+  ],
+  "the-romper": [
+    {
+      title: null,
+      columns: ["Bust", "Waist", "Front length", "Leg opening"],
+      cm: { S: [57, 47.4, 37, 43.5], M: [61, 51.4, 38.3, 45.06], L: [65, 55.4, 39.6, 46.62], XL: [69, 59.4, 40.9, 48.18] },
+    },
+  ],
+  "the-boujie-set": [
+    { title: "Top", columns: ["Bust", "Waist", "Hem", "Front length"], cm: { S: [66, 56, 64, 20.2], M: [70, 60, 68, 20.7], L: [74, 64, 72, 21.2], XL: [78, 68, 76, 21.7] } },
+    { title: "Shorts", columns: ["Waist", "Front length", "Back length"], cm: { S: [45.6, 15.7, 21.8], M: [49.4, 16.7, 22.8], L: [53.2, 17.7, 23.8], XL: [57, 18.7, 24.8] } },
+  ],
 };
 
 const inchesAndCm = (cm: number) => `${(cm / 2.54).toFixed(1)} / ${Number(cm.toFixed(1))}`;
 
-export const getSizeColumns = (slug: string): string[] => garment[slug]?.columns ?? [];
+export type SizeTable = { title: string | null; columns: string[]; chart: Record<string, string[]> };
 
-export const getSizeChart = (slug: string): Record<string, string[]> | null => {
-  const chart = garment[slug];
-  return chart ? Object.fromEntries(Object.entries(chart.cm).map(([size, cm]) => [size, cm.map(inchesAndCm)])) : null;
-};
+export const getSizeTables = (slug: string): SizeTable[] | null =>
+  garment[slug]?.map(({ title, columns, cm }) => ({ title, columns, chart: Object.fromEntries(Object.entries(cm).map(([size, row]) => [size, row.map(inchesAndCm)])) })) ?? null;
