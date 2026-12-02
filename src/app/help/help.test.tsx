@@ -68,7 +68,7 @@ describe("Policy pages", () => {
 describe("Owner's help answers", () => {
   it("shows the owner's contact email as a link", () => {
     render(HelpPage());
-    expect(screen.getByRole("link", { name: "BoujieCall@gmail.com" })).toHaveAttribute("href", "mailto:BoujieCall@gmail.com");
+    expect(screen.getByRole("link", { name: "Boujiecallsupport@gmail.com" })).toHaveAttribute("href", "mailto:Boujiecallsupport@gmail.com");
   });
 
   it("links to Help from the footer", () => {
@@ -78,7 +78,7 @@ describe("Owner's help answers", () => {
 
   it("explains what happens to a gift that is never claimed", () => {
     render(HelpPage());
-    expect(screen.getByText("If your gift isn't claimed within 30 days, we email you a code so you can send it to someone else.")).toBeInTheDocument();
+    expect(screen.getByText("If your gift isn't claimed within 30 days, its value comes back to you as credit toward a new Call.")).toBeInTheDocument();
   });
 
   it.each(["How long does shipping take?", "What is your returns policy?", "How do I find my size?"])("keeps %s hidden until it has an answer", (q) => {
