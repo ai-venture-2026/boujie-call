@@ -32,9 +32,9 @@ export function HeroCarousel({ children }: { children: ReactNode }) {
       aria-labelledby="hero-title"
       aria-roledescription="carousel"
       data-nav="dark"
-      className="relative flex flex-col bg-ribbon text-blush md:grid md:h-[calc(100svh-7rem)] md:min-h-[600px] md:grid-cols-[38fr_62fr]"
+      className="relative flex flex-col bg-ribbon text-blush md:grid md:h-[calc(100svh_-_7rem_-_var(--holiday-bar,0px))] md:min-h-[600px] md:grid-cols-[38fr_62fr]"
     >
-      <div className="relative h-[calc(100svh-6.75rem)] min-h-[560px] overflow-hidden md:order-2 md:h-auto md:min-h-0">
+      <div className="relative h-[calc(100svh_-_6.75rem_-_var(--holiday-bar,0px))] min-h-[560px] overflow-hidden md:order-2 md:h-auto md:min-h-0">
         {heroSlides.map((s, i) => (
           <div
             key={s.src}

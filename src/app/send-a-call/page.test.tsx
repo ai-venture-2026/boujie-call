@@ -110,6 +110,13 @@ describe("Send a Call on phones", () => {
     expect(screen.getByRole("heading", { level: 1 }).parentElement).toHaveClass("max-md:absolute", "max-md:bg-[linear-gradient(to_top,color-mix(in_srgb,var(--color-ribbon)_90%,transparent),color-mix(in_srgb,var(--color-ribbon)_75%,transparent)_calc(100%-10rem),transparent)]");
   });
 
+  it("makes room for the holiday bar in the first screen", () => {
+    render(<SendACall />);
+    const hero = screen.getByRole("heading", { level: 1 }).closest("section")!;
+    expect(hero).toHaveClass("md:h-[calc(100svh_-_7rem_-_var(--holiday-bar,0px))]");
+    expect(hero.firstElementChild).toHaveClass("h-[calc(100svh_-_6.75rem_-_var(--holiday-bar,0px))]");
+  });
+
   it("lays the four steps in one column on phones", () => {
     render(<SendACall />);
     expect(screen.getByRole("list", { name: "How a Call works" })).toHaveClass("grid-cols-1");

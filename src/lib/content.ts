@@ -9,6 +9,29 @@ export function formatPrice(cents: number | null): string {
   return usd.format(cents / 100);
 }
 
+// 10 Days of Christmas, Dec 10 to 19, 2026. Cutoffs are noon Eastern from the owner's shipping policy, five hours behind UTC in December.
+const holiday = [
+  {
+    until: Date.UTC(2026, 11, 14, 17),
+    line: "10 Days of Christmas, Dec 10 to 19. Order by Dec 14 for Christmas delivery, or by Dec 18 with expedited shipping.",
+    short: "Order by Dec 14 for Christmas delivery, or Dec 18 with expedited shipping.",
+  },
+  {
+    until: Date.UTC(2026, 11, 18, 17),
+    line: "Still time for Christmas: choose expedited shipping by noon ET, Dec 18.",
+    short: "Still time for Christmas: expedited shipping by noon ET, Dec 18.",
+  },
+  {
+    until: Date.UTC(2026, 11, 20, 5),
+    line: "10 Days of Christmas ends Dec 19. Christmas delivery has closed.",
+    short: "Christmas delivery has closed. 10 Days of Christmas ends Dec 19.",
+  },
+];
+
+export const holidayLines = (now: Date) => holiday.find((h) => now.getTime() < h.until) ?? null;
+
+export const holidayLine = (now: Date): string | null => holidayLines(now)?.line ?? null;
+
 export const steps = [
   {
     title: "Place the Call",

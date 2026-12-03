@@ -8,7 +8,6 @@ re-litigates them.
 Categories: cleanup (mechanical, safe to batch), pattern (a wrong shape new code would
 copy; fix it before it spreads), soon (costs someone time while it exists), accepted
 (evaluated and staying as is).
-- [soon] Privacy and Terms pages are missing; the footer leaves them out until they exist, and they are needed before the waitlist collects emails (src/components/site-footer.tsx) :: logged 2026-10-28, cycle 20261028-478322
 - [soon] next dev re-adds a Next.js agent block with em dashes to AGENTS.md on every start; decide whether to commit it or turn it off (AGENTS.md) :: logged 2026-10-29, cycle 20261029-abd860
 - [accepted] Landscape on notched iPhones: body side inset padding leaves cream strips beside full bleed sections and offsets the centered nav; move the inset onto inner wrappers (src/app/globals.css) :: logged 2026-10-29, cycle 20261029-b9e136 :: accepted by Alex 2026-11-13: rare view, the fix touches 34 padding uses in 18 files; revisit if anyone notices
 - [soon] Home detail Romper packshot (object-contain) has no contact shadow; a fixed oval would miss the hem, so add it once the new pink photos set the garment position (src/app/page.tsx) :: logged 2026-10-29, cycle 20261029-a55071
@@ -43,3 +42,4 @@ copy; fix it before it spreads), soon (costs someone time while it exists), acce
 - [soon] Hidden bag offer line bases free shipping on piece count; the policy says free on $70 or more. Base it on the subtotal before switching the offer on (src/lib/bag.ts) :: logged 2026-12-02, cycle 20261202-7f1bd1
 - [soon] Help gift answer says choose a piece; update when Send a Box adds 2 and 3-piece picking (src/lib/help.ts) :: logged 2026-12-03, cycle 20261203-c04b8c
 - [soon] Send a Call closing photo shows a black box with pink ribbon; swap for the owner's blush box photo (src/app/send-a-call/page.tsx) :: logged 2026-12-03, cycle 20261203-c04b8c
+- [accepted] Product photo column sized from 100svh minus 14rem ignores the holiday bar on laptops (36px) until Dec 20 (src/components/product-view.tsx) :: logged 2026-12-03, cycle 20261203-8e3526
