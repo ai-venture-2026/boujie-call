@@ -88,9 +88,9 @@ describe("Owner's help answers", () => {
     expect(screen.getByText("If your gift isn't claimed within 30 days, its value comes back to you as credit toward a new Call.")).toBeInTheDocument();
   });
 
-  it("keeps How do I find my size? hidden until it has an answer", () => {
+  it("answers how to find your size", () => {
     render(HelpPage());
-    expect(screen.queryByText("How do I find my size?")).toBeNull();
+    expect(screen.getByText(/Every product page has a Size guide/)).toBeInTheDocument();
   });
 
   it("answers how long shipping takes", () => {
