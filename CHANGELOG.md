@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Send a Box: the gift pop-up asks how the gift should arrive. With Send a Box the sender picks a box, then a piece, colour and size for each piece inside (1, 2 or 3), adds their name, the receiver's first name and a note, and goes to Shopify checkout to pay and enter the receiver's address; the choices appear on the order. Send a Call shows Coming soon. Help explains both. A box can be bought once its product exists in Shopify and checkout is switched on.
 - Holiday bar: a Dusty Rose line above every page announces 10 Days of Christmas (Dec 10 to 19) with the order-by dates, Dec 14 for standard and Dec 18 for expedited shipping. It changes by itself at noon Eastern on Dec 14 and Dec 18, disappears from Dec 20, and opens the Shipping Policy when tapped. Phones and tablets show a shorter line, and the first-screen photos on Home, About and Send a Call shrink by the bar's height so they still fit the screen.
 - Gift boxes from the owner's December answers: The Mini Call is $75 (one piece, satin eye mask, scrunchie), The Signature Call $150 (two pieces, eye mask, scrunchie, slippers) and The Boujie Experience $250 (three pieces, satin robe, slippers, eye mask, scrunchie, candle), with standard shipping included. Inside a Boujie Call lists each thing with the boxes that hold it, and the Most popular badge is gone.
 - Size guides from the owner's charts: The Boujie Set gets a Size guide with a Top table and a Shorts table, The Romper adds Front length, The Slip Dress adds Back length, and Help explains how to find your size.

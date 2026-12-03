@@ -1,7 +1,7 @@
 import "server-only";
 import { getProduct, stockKey, type Product } from "./products";
 
-export type Catalog = Record<string, { priceCents: number | null; stock: Record<string, number | null>; variants?: Record<string, string> }>;
+export type Catalog = Record<string, { priceCents: number | null; stock: Record<string, number | null>; variants?: Record<string, string>; single?: string }>;
 
 type Variant = {
   id?: string;
@@ -49,7 +49,9 @@ export async function getCatalog(): Promise<Catalog | null> {
           stock[stockKey(color, size)] = !v.availableForSale ? 0 : typeof qty === "number" && qty > 0 ? qty : null;
         }
         const cents = Math.round(Number(p.variants.nodes[0]?.price.amount) * 100);
-        return [p.handle, { priceCents: Number.isFinite(cents) && cents > 0 ? cents : null, stock, variants }];
+        // Gift boxes have no Color or Size, so their one variant is kept on its own.
+        const single = p.variants.nodes[0]?.availableForSale ? p.variants.nodes[0].id : undefined;
+        return [p.handle, { priceCents: Number.isFinite(cents) && cents > 0 ? cents : null, stock, variants, ...(single && { single }) }];
       }),
     );
   } catch (error) {

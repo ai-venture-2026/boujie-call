@@ -173,3 +173,15 @@ describe("The owner's policies", () => {
     expect(links).toEqual(["/help", "/privacy", "/terms", "/shipping", "/refunds"]);
   });
 });
+
+describe("Help on the two ways to send a gift", () => {
+  const answer = (q: string) => helpModule.getHelp().topics.find((t) => t.q === q)?.a ?? "";
+
+  it("says Send a Box takes their address at checkout", () => {
+    expect(answer("Do I need their address to send a gift?")).toMatch(/Send a Box, yes: you enter it at checkout/);
+  });
+
+  it("says Send a Call lets them enter their own address", () => {
+    expect(answer("Do I need their address to send a gift?")).toMatch(/Send a Call, no: they enter their own size, colour and address/);
+  });
+});

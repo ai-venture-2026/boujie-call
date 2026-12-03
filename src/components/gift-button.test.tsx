@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { GiftButton } from "./gift-button";
 import * as sendModule from "@/lib/send-call";
+import * as checkoutModule from "@/lib/checkout";
 
 const open = () => fireEvent.click(screen.getByRole("button", { name: "Send a Call" }));
 const dialog = () => screen.getByRole("dialog", { name: "Choose their gift" });
@@ -223,33 +224,107 @@ describe("Gift pop-up starts with nothing chosen", () => {
 describe("Gift pop-up before Send a Call opens", () => {
   beforeEach(() => vi.stubEnv("NEXT_PUBLIC_CALLS_OPEN", ""));
 
-  it("lets people see their details step", () => {
+  it("keeps Send a Call out of reach", () => {
     render(<GiftButton label="Send a Call" />);
     open();
-    toDetails();
-    expect(within(dialog()).getByLabelText("Their email")).toBeInTheDocument();
+    fireEvent.click(within(dialog()).getByRole("radio", { name: "Send a Call" }));
+    expect(within(dialog()).getByRole("radiogroup", { name: "Choose a box" })).toBeInTheDocument();
   });
 
-  it("greys out the final button", () => {
-    render(<GiftButton label="Send a Call" />);
-    open();
-    toDetails();
-    expect(within(dialog()).getByRole("button", { name: "Opens soon" })).toBeDisabled();
-  });
-
-  it("says sending opens soon beside the final button", () => {
-    render(<GiftButton label="Send a Call" />);
-    open();
-    toDetails();
-    expect(within(dialog()).getByText("Send a Call opens soon. You can look through the form, but nothing is sent yet.")).toBeInTheDocument();
-  });
-
-  it("never sends while closed", () => {
+  it("never sends a Call while closed", async () => {
     const start = vi.spyOn(sendModule, "startCall");
+    vi.spyOn(checkoutModule, "startBoxCheckout").mockResolvedValue({ ok: false, message: "Checkout opens soon." });
     render(<GiftButton label="Send a Call" />);
     open();
-    toDetails();
-    fireEvent.click(within(dialog()).getByRole("button", { name: "Opens soon" }));
+    pick("Choose a box", "The Mini Call");
+    pick("Piece 1: choose a piece", "The Romper");
+    pick("Piece 1: choose a colour", "Mocha");
+    pick("Piece 1: choose a size", "M");
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Next" }));
+    type("Your name", "Mia");
+    type("Their first name", "Ana");
+    type("Your note", "Hi");
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Continue to checkout" }));
+    expect(await within(dialog()).findByRole("alert")).toHaveTextContent("Checkout opens soon.");
     expect(start).not.toHaveBeenCalled();
+  });
+});
+
+describe("Send a Box in the gift pop-up", () => {
+  const asBox = () => pick("How should it arrive?", "Send a Box");
+  const slotGroups = (what: string) => within(dialog()).queryAllByRole("radiogroup", { name: new RegExp(`^Piece \\d: choose a ${what}$`) });
+  const fillSlot = (n: number) => {
+    pick(`Piece ${n}: choose a piece`, "The Romper");
+    pick(`Piece ${n}: choose a colour`, "Mocha");
+    pick(`Piece ${n}: choose a size`, "M");
+  };
+
+  it("asks how the gift should arrive", () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    const ways = within(within(dialog()).getByRole("radiogroup", { name: "How should it arrive?" })).getAllByRole("radio");
+    expect(ways.map((r) => r.getAttribute("aria-label"))).toEqual(["Send a Box", "Send a Call"]);
+  });
+
+  it("offers only Send a Box while Calls are closed", () => {
+    vi.stubEnv("NEXT_PUBLIC_CALLS_OPEN", "");
+    render(<GiftButton label="Send a Call" />);
+    open();
+    expect(within(dialog()).getByRole("radio", { name: "Send a Box" })).toBeChecked();
+    expect(within(dialog()).getByRole("radio", { name: "Send a Call" })).toBeDisabled();
+    expect(within(dialog()).getByText("Coming soon")).toBeInTheDocument();
+  });
+
+  it("asks for one piece slot per piece in the box", () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    asBox();
+    pick("Choose a box", "The Boujie Experience");
+    expect(slotGroups("piece")).toHaveLength(3);
+    pick("Choose a box", "The Mini Call");
+    expect(slotGroups("piece")).toHaveLength(1);
+  });
+
+  it("keeps Next unavailable until every piece is complete", () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    asBox();
+    pick("Choose a box", "The Signature Call");
+    fillSlot(1);
+    pick("Piece 2: choose a piece", "The Romper");
+    pick("Piece 2: choose a colour", "Mocha");
+    expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true");
+    pick("Piece 2: choose a size", "S");
+    expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "false");
+  });
+
+  it("leaves email out of the Send a Box details step", () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    asBox();
+    pick("Choose a box", "The Mini Call");
+    fillSlot(1);
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Next" }));
+    expect(within(dialog()).getByLabelText("Their first name")).toBeInTheDocument();
+    expect(within(dialog()).queryByLabelText("Their email")).toBeNull();
+    expect(within(dialog()).getByText("You'll enter their address at checkout.")).toBeInTheDocument();
+  });
+
+  it("goes to Shopify checkout with the chosen box", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    const startBox = vi.spyOn(checkoutModule, "startBoxCheckout").mockResolvedValue({ ok: true, url: "https://shop.example/checkouts/box" });
+    render(<GiftButton label="Send a Call" />);
+    open();
+    asBox();
+    pick("Choose a box", "The Mini Call");
+    fillSlot(1);
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Next" }));
+    type("Your name", "Mia");
+    type("Their first name", "Ana");
+    type("Your note", "Happy holidays");
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Continue to checkout" }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://shop.example/checkouts/box"));
+    expect(startBox).toHaveBeenCalledWith({ tier: "The Mini Call", pieces: [{ slug: "the-romper", colorway: "Mocha", size: "M" }], senderName: "Mia", recipientName: "Ana", note: "Happy holidays" });
   });
 });
