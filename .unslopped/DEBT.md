@@ -40,6 +40,5 @@ copy; fix it before it spreads), soon (costs someone time while it exists), acce
 - [soon] Gifting back end: set expiresAt 30 days after the gift email and email the sender a code to resend an unclaimed gift (owner rule 2026-11-24); Help already promises it, so this blocks switching gifting on (NEXT_PUBLIC_CALLS_OPEN, SEND_A_CALL_ENABLED) (src/lib/send-call.ts) :: logged 2026-11-24, cycle 20261124-96627b
 - [soon] Privacy policy names the Shopify privacy portal without a link; ask the owner for the URL (src/lib/help.ts) :: logged 2026-12-02, cycle 20261202-7f1bd1
 - [soon] Hidden bag offer line bases free shipping on piece count; the policy says free on $70 or more. Base it on the subtotal before switching the offer on (src/lib/bag.ts) :: logged 2026-12-02, cycle 20261202-7f1bd1
-- [soon] Help gift answer says choose a piece; update when Send a Box adds 2 and 3-piece picking (src/lib/help.ts) :: logged 2026-12-03, cycle 20261203-c04b8c
 - [soon] Send a Call closing photo shows a black box with pink ribbon; swap for the owner's blush box photo (src/app/send-a-call/page.tsx) :: logged 2026-12-03, cycle 20261203-c04b8c
 - [accepted] Product photo column sized from 100svh minus 14rem ignores the holiday bar on laptops (36px) until Dec 20 (src/components/product-view.tsx) :: logged 2026-12-03, cycle 20261203-8e3526

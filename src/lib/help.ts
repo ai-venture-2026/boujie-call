@@ -30,11 +30,11 @@ const content: HelpContent = {
     },
     {
       q: "How does Send a Call work?",
-      a: "Choose a Call, a piece and a colour, then add their first name, their email and your note. They get an email with your note and a private link, choose their size and tell us where to send it, and we ship it, beautifully wrapped, to their door.",
+      a: "There are two ways to send a gift box. With Send a Box, you choose their pieces, colours and sizes, add your note and enter their address at checkout, and we ship it straight to them. With Send a Call (coming soon), they get an email with your note and a private link, choose their size, colour and address, and we ship it, beautifully wrapped, to their door.",
     },
     {
       q: "Do I need their address to send a gift?",
-      a: "No. They enter their own size and address when they open their gift link, so the surprise stays a surprise.",
+      a: "For Send a Box, yes: you enter it at checkout. For Send a Call, no: they enter their own size, colour and address when they open their gift link, so the surprise stays a surprise.",
     },
     {
       q: "What if they never claim their gift?",

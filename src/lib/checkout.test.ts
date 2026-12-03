@@ -1,5 +1,5 @@
 import { products } from "./products";
-import { orderPlaced, startCheckout } from "./checkout";
+import { orderPlaced, startBoxCheckout, startCheckout } from "./checkout";
 
 
 const node = (color: string, size: string, availableForSale = true) => ({
@@ -160,5 +160,91 @@ describe("Coming soon colours at checkout", () => {
     vi.stubGlobal("fetch", fetch);
     expect((await startCheckout([{ slug: "the-boujie-set", colorway: "Red", size: "S", qty: 1 }])).ok).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("startBoxCheckout", () => {
+  const box = { handle: "signature-call", variants: { nodes: [{ id: "gid://shopify/ProductVariant/sig", availableForSale: true, quantityAvailable: null, price: { amount: "150.0" }, selectedOptions: [{ name: "Title", value: "Default Title" }] }] } };
+  const withBox = (boxes: object[] = [box]) => ({ ok: true, status: 200, json: async () => ({ data: { products: { nodes: [{ handle: "the-romper", variants: { nodes: [node("Rose", "S"), node("Rose", "M", false)] } }, ...boxes] } } }) });
+  const store = (cartAnswer: unknown = created, boxes?: object[]) => vi.fn(async (_url: string, init: { body: string }) => (init.body.includes("cartCreate") ? cartAnswer : withBox(boxes)));
+  const order = {
+    tier: "The Signature Call",
+    pieces: [
+      { slug: "the-romper", colorway: "Rose", size: "S" },
+      { slug: "the-romper", colorway: "Rose", size: "S" },
+    ],
+    senderName: "Mia",
+    recipientName: "Ana",
+    note: "Happy holidays",
+  };
+
+  beforeEach(() => {
+    vi.stubEnv("SHOPIFY_STORE_DOMAIN", "example.myshopify.com");
+    vi.stubEnv("SHOPIFY_STOREFRONT_PUBLIC_TOKEN", "test-token");
+    vi.stubEnv("SHOPIFY_CHECKOUT_ENABLED", "true");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("returns the Shopify checkout address for the box", async () => {
+    vi.stubGlobal("fetch", store());
+    expect(await startBoxCheckout(order)).toEqual({ ok: true, url: "https://shop.example/checkouts/abc", cart: CART_ID });
+  });
+
+  it("attaches the gift details to the box line", async () => {
+    const fetch = store();
+    vi.stubGlobal("fetch", fetch);
+    await startBoxCheckout(order);
+    expect(JSON.parse(cartCalls(fetch)[0][1].body).variables.lines).toEqual([
+      {
+        merchandiseId: "gid://shopify/ProductVariant/sig",
+        quantity: 1,
+        attributes: [
+          { key: "Piece 1", value: "The Romper, Rose, S" },
+          { key: "Piece 2", value: "The Romper, Rose, S" },
+          { key: "To", value: "Ana" },
+          { key: "From", value: "Mia" },
+          { key: "Note", value: "Happy holidays" },
+        ],
+      },
+    ]);
+  });
+
+  it("says checkout opens soon while the switch is off", async () => {
+    vi.stubEnv("SHOPIFY_CHECKOUT_ENABLED", "");
+    const fetch = store();
+    vi.stubGlobal("fetch", fetch);
+    expect(await startBoxCheckout(order)).toEqual({ ok: false, message: "Checkout opens soon." });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("says the box opens soon until it exists in Shopify", async () => {
+    const fetch = store(created, []);
+    vi.stubGlobal("fetch", fetch);
+    expect(await startBoxCheckout(order)).toEqual({ ok: false, message: "This box opens soon." });
+    expect(cartCalls(fetch)).toHaveLength(0);
+  });
+
+  it("refuses a sold-out piece by name", async () => {
+    const fetch = store();
+    vi.stubGlobal("fetch", fetch);
+    const soldOut = { ...order, pieces: [order.pieces[0], { slug: "the-romper", colorway: "Rose", size: "M" }] };
+    expect(await startBoxCheckout(soldOut)).toEqual({ ok: false, message: "The Romper in Rose, M is sold out" });
+    expect(cartCalls(fetch)).toHaveLength(0);
+  });
+
+  it.each([
+    ["the wrong number of pieces", { ...order, pieces: [order.pieces[0]] }],
+    ["an unknown size", { ...order, pieces: [order.pieces[0], { slug: "the-romper", colorway: "Rose", size: "XXL" }] }],
+    ["an unknown box", { ...order, tier: "The Giant Call" }],
+    ["a note over 300 characters", { ...order, note: "x".repeat(301) }],
+    ["a name with control characters", { ...order, senderName: "Mia\u0007" }],
+  ])("refuses %s without making a cart", async (_case, input) => {
+    const fetch = store();
+    vi.stubGlobal("fetch", fetch);
+    expect((await startBoxCheckout(input)).ok).toBe(false);
+    expect(cartCalls(fetch)).toHaveLength(0);
   });
 });
