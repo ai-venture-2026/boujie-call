@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gift boxes from the owner's December answers: The Mini Call is $75 (one piece, satin eye mask, scrunchie), The Signature Call $150 (two pieces, eye mask, scrunchie, slippers) and The Boujie Experience $250 (three pieces, satin robe, slippers, eye mask, scrunchie, candle), with standard shipping included. Inside a Boujie Call lists each thing with the boxes that hold it, and the Most popular badge is gone.
 - Size guides from the owner's charts: The Boujie Set gets a Size guide with a Top table and a Shorts table, The Romper adds Front length, The Slip Dress adds Back length, and Help explains how to find your size.
 - Policy pages: the owner's Privacy Policy, Terms of Service, Shipping Policy and Refunds and Exchanges (dated 28 November 2026) are on the site and in the footer and sitemap, and Help answers how long shipping takes and the returns policy.
 - Owner answers, December: Help shows the support email Boujiecallsupport@gmail.com, an unclaimed gift now returns its value to the sender as credit toward a new Call, and the Red Boujie Set is off the site until the owner brings it back.

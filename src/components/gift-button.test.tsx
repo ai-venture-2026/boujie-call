@@ -46,6 +46,13 @@ describe("Gift pop-up", () => {
     expect(within(dialog()).getByRole("radiogroup", { name: "Choose a Call" })).toBeInTheDocument();
   });
 
+  it("prices the three Calls from the owner's boxes", () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    const prices = ["$75.00", "$150.00", "$250.00"].map((p) => within(dialog()).queryByText(p) !== null);
+    expect(prices).toEqual([true, true, true]);
+  });
+
   it("offers only pieces Shopify prices", async () => {
     render(<GiftButton label="Send a Call" />);
     open();

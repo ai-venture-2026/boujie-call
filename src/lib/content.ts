@@ -1,4 +1,4 @@
-export type Tier = { name: string; priceCents: number | null; contents: string; popular?: boolean };
+export type Tier = { name: string; priceCents: number | null; contents: string };
 export type Social = { label: string; handle: string; url: string };
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -24,11 +24,11 @@ export const steps = [
   },
 ];
 
-// Prices from the 2026-10-29 design brief.
+// The owner's gift boxes, 2026-12-02. Names stay as saved Calls reference them.
 export const tiers: Tier[] = [
-  { name: "The Mini Call", priceCents: 4000, contents: "Satin sleep set, body mist, message card, luxury box." },
-  { name: "The Signature Call", priceCents: 5500, contents: "Everything in the Mini, plus a forever rose and black satin ribbon.", popular: true },
-  { name: "The Boujie Experience", priceCents: 7500, contents: "Everything in the Signature, plus a silk mask, mini candle and premium box." },
+  { name: "The Mini Call", priceCents: 7500, contents: "One piece, a satin eye mask and a scrunchie." },
+  { name: "The Signature Call", priceCents: 15000, contents: "Two pieces, an eye mask, a scrunchie and slippers." },
+  { name: "The Boujie Experience", priceCents: 25000, contents: "Three pieces, a satin robe, slippers, an eye mask, a scrunchie and a candle." },
 ];
 
 // Placeholder handles: confirm both with the owner before launch.
@@ -73,15 +73,17 @@ export const heroSlides: HeroSlide[] = [
 // Send a Call page. From the owner's prompts; add-ons stay out until confirmed.
 export const callSteps = [
   { title: "You choose their tier", body: "Pick the gift tier that feels like them." },
-  { title: "You write your message", body: "A personal note printed on their call card inside the box." },
+  { title: "You write your message", body: "A personal note, tucked inside their box." },
   { title: "They get the Call", body: "They get an email with your note and a link to claim their gift." },
   { title: "They pick up", body: "They open their claim link, choose their size and style, and we ship to their door." },
 ];
 
 export const boxContents = [
-  { name: "Satin sleep set", note: "The hero piece. Soft, cute, and completely theirs." },
-  { name: "Forever rose", note: "A preserved rose with a Boujie Calling branded tag." },
-  { name: "Body mist", note: "A mini fragrance spray that smells like the brand." },
-  { name: "Their call card", note: "Your personal message, printed beautifully inside." },
-  { name: "Luxury box", note: "A blush pink rigid box with black satin ribbon and a BC wax seal." },
+  { name: "The pieces", note: "One in the Mini Call, two in the Signature Call, three in the Boujie Experience." },
+  { name: "Eye mask", note: "In every box." },
+  { name: "Scrunchie", note: "In every box." },
+  { name: "Slippers", note: "In the Signature Call and the Boujie Experience." },
+  { name: "Satin robe", note: "In the Boujie Experience." },
+  { name: "Candle", note: "In the Boujie Experience." },
+  { name: "Blush box", note: "Every Call arrives in our blush box with black satin ribbon and your personal note." },
 ];
