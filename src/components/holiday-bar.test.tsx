@@ -13,6 +13,19 @@ describe("Holiday bar", () => {
     expect(screen.getByRole("link")).toHaveClass("focus-visible:outline-2");
   });
 
+  it("keeps one height so the first screen can make room for it", () => {
+    render(<HolidayBar now={new Date("2026-12-10T15:00:00Z")} />);
+    const bar = screen.getByRole("link");
+    expect(bar).toHaveAttribute("data-holiday-bar");
+    expect(bar).toHaveClass("h-12", "lg:h-9");
+  });
+
+  it("shows the shorter line on phones and the full line from laptops", () => {
+    render(<HolidayBar now={new Date("2026-12-10T15:00:00Z")} />);
+    expect(screen.getByText("Order by Dec 14 for Christmas delivery, or Dec 18 with expedited shipping.")).toHaveClass("lg:hidden");
+    expect(screen.getByText(/^10 Days of Christmas, Dec 10 to 19/)).toHaveClass("hidden", "lg:inline");
+  });
+
   it("renders nothing after the season", () => {
     const { container } = render(<HolidayBar now={new Date("2026-12-21T12:00:00Z")} />);
     expect(container).toBeEmptyDOMElement();

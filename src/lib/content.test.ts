@@ -61,3 +61,13 @@ describe("holidayLine", () => {
     expect(holidayLine(at("2027-01-05T12:00:00Z"))).toBeNull();
   });
 });
+
+describe("holidayLines", () => {
+  it("pairs each season line with a shorter phone line", async () => {
+    const { holidayLines } = await import("./content");
+    expect(holidayLines(new Date("2026-12-10T15:00:00Z"))?.short).toBe("Order by Dec 14 for Christmas delivery, or Dec 18 with expedited shipping.");
+    expect(holidayLines(new Date("2026-12-15T15:00:00Z"))?.short).toBe("Still time for Christmas: expedited shipping by noon ET, Dec 18.");
+    expect(holidayLines(new Date("2026-12-19T15:00:00Z"))?.short).toBe("Christmas delivery has closed. 10 Days of Christmas ends Dec 19.");
+    expect(holidayLines(new Date("2026-12-20T15:00:00Z"))).toBeNull();
+  });
+});
