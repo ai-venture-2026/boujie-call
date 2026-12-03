@@ -62,7 +62,7 @@ describe("Send a Call form", () => {
 
   it("shows each Call's price", async () => {
     await page();
-    expect(screen.getByText("$55.00")).toBeInTheDocument();
+    expect(screen.getByText("$150.00")).toBeInTheDocument();
   });
 
   it("offers only pieces Shopify sells", async () => {

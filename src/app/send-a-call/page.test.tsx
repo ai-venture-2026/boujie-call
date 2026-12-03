@@ -51,14 +51,30 @@ describe("Send a Call page", () => {
     expect(steps.map((s) => s.textContent)).toEqual(["You choose their tier", "You write your message", "They get the Call", "They pick up"]);
   });
 
-  it("lists five things inside every box", () => {
+  it("lists the seven things across the boxes, each with the boxes that hold it", () => {
     render(<SendACall />);
-    expect(within(screen.getByRole("list", { name: "Inside every Boujie Call" })).getAllByRole("listitem")).toHaveLength(5);
+    const rows = within(screen.getByRole("list", { name: "Inside a Boujie Call" })).getAllByRole("listitem");
+    expect(rows.map((r) => r.firstElementChild?.textContent)).toEqual(["The pieces", "Eye mask", "Scrunchie", "Slippers", "Satin robe", "Candle", "Blush box"]);
+    expect(rows[3]).toHaveTextContent("In the Signature Call and the Boujie Experience.");
   });
 
-  it("shows the three tier prices", () => {
+  it("drops the old box contents", () => {
+    const { container } = render(<SendACall />);
+    expect(container.textContent).not.toMatch(/sleep set|forever rose|body mist|call card|luxury box/i);
+  });
+
+  it("shows the owner's three box prices and contents", () => {
     render(<SendACall />);
-    expect(["$40.00", "$55.00", "$75.00"].map((p) => within(screen.getByRole("main")).queryByText(p) !== null)).toEqual([true, true, true]);
+    const main = within(screen.getByRole("main"));
+    expect(["$75.00", "$150.00", "$250.00"].map((p) => main.queryByText(p) !== null)).toEqual([true, true, true]);
+    expect(main.queryByText("$40.00")).toBeNull();
+    expect(main.queryByText("$55.00")).toBeNull();
+    expect(main.getByText("Three pieces, a satin robe, slippers, an eye mask, a scrunchie and a candle.")).toBeInTheDocument();
+  });
+
+  it("says the note is tucked inside the box", () => {
+    render(<SendACall />);
+    expect(screen.getByText("A personal note, tucked inside their box.")).toBeInTheDocument();
   });
 
   it("drops Price to come", () => {
@@ -66,14 +82,15 @@ describe("Send a Call page", () => {
     expect(screen.queryByText("Price to come")).toBeNull();
   });
 
-  it("tags only The Signature Call as most popular", () => {
+  it("tags no Call as most popular", () => {
     render(<SendACall />);
-    expect(screen.getAllByText("Most popular").map((t) => t.closest("article")?.querySelector("h3")?.textContent)).toEqual(["The Signature Call"]);
+    expect(screen.queryByText("Most popular")).toBeNull();
   });
 
-  it("shortens the tier note", () => {
+  it("says standard shipping is included", () => {
     render(<SendACall />);
-    expect(screen.getByText("Contents confirmed at launch.")).toBeInTheDocument();
+    expect(screen.getByText("Standard shipping included.")).toBeInTheDocument();
+    expect(screen.queryByText("Contents confirmed at launch.")).toBeNull();
   });
 
   it("keeps the ruled out words off Send a Call", () => {
@@ -109,7 +126,7 @@ describe("Send a Call close", () => {
 
   it("sets the box contents on blush", () => {
     render(<SendACall />);
-    expect(screen.getByRole("heading", { name: "Inside every Boujie Call" }).parentElement).toHaveClass("bg-blush");
+    expect(screen.getByRole("heading", { name: "Inside a Boujie Call" }).parentElement).toHaveClass("bg-blush");
   });
 
   it("sets the closing section on ink", () => {

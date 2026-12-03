@@ -56,9 +56,9 @@ export default function SendACall() {
           </div>
           <div className="bg-blush px-6 py-17 md:px-16 md:py-34">
             <h2 className="text-[clamp(2.25rem,3.8vw,3.75rem)] leading-[1.04] rise">
-              Inside every Boujie <em className="text-rose-deep">Call</em>
+              Inside a Boujie <em className="text-rose-deep">Call</em>
             </h2>
-            <ul aria-label="Inside every Boujie Call" className="mt-12 border-t-[0.5px] border-card-border">
+            <ul aria-label="Inside a Boujie Call" className="mt-12 border-t-[0.5px] border-card-border">
               {boxContents.map((item) => (
                 <li key={item.name} className="grid gap-1 border-b-[0.5px] border-card-border py-4 sm:grid-cols-[11rem_1fr] sm:gap-6 md:py-6">
                   <span className="font-serif text-[22px] font-medium">{item.name}</span>
@@ -75,12 +75,11 @@ export default function SendACall() {
               <h2 className="text-[clamp(2.25rem,4.4vw,4.25rem)] leading-[1.04] rise">
                 Three tiers. One <em className="text-rose">vibe.</em>
               </h2>
-              <p className="label max-w-xs text-muted md:text-right">Contents confirmed at launch.</p>
+              <p className="label max-w-xs text-muted md:text-right">Standard shipping included.</p>
             </div>
             <div className="mt-10 grid border-t-[0.5px] border-card-border md:mt-16 md:grid-cols-3 md:divide-x-[0.5px] md:divide-card-border">
               {tiers.map((tier) => (
                 <article key={tier.name} className="relative border-b-[0.5px] border-card-border py-6 rise md:border-b-0 md:px-10 md:py-14 md:first:pl-0 md:last:pr-0">
-                  {tier.popular && <p className="label mb-3 inline-block md:absolute md:top-5 md:mb-0 rounded-full bg-blush px-3 py-1 text-rose-deep">Most popular</p>}
                   <h3 className="text-[clamp(1.75rem,2.6vw,2.5rem)] leading-[1.05]">{tier.name}</h3>
                   <p className="mt-3 max-w-xs text-base leading-relaxed text-muted md:mt-5">{tier.contents}</p>
                   <p className="mt-4 text-[17px] font-medium text-rose md:mt-10">{formatPrice(tier.priceCents)}</p>
