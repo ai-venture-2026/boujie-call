@@ -20,9 +20,13 @@ describe("Holiday bar", () => {
     expect(bar).toHaveClass("h-12", "lg:h-9");
   });
 
-  it("shows the shorter line on phones and the full line from laptops", () => {
+  it("shows the shorter line on phones", () => {
     render(<HolidayBar now={new Date("2026-12-10T15:00:00Z")} />);
     expect(screen.getByText("Order by Dec 14 for Christmas delivery, or Dec 18 with expedited shipping.")).toHaveClass("lg:hidden");
+  });
+
+  it("shows the full line from laptop width", () => {
+    render(<HolidayBar now={new Date("2026-12-10T15:00:00Z")} />);
     expect(screen.getByText(/^10 Days of Christmas, Dec 10 to 19/)).toHaveClass("hidden", "lg:inline");
   });
 
