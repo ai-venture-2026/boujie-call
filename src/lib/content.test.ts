@@ -30,3 +30,34 @@ describe("siteUrl", () => {
     expect(siteUrl({ NEXT_PUBLIC_SITE_URL: "https://boujiecall.com", VERCEL_PROJECT_PRODUCTION_URL: "boujie-call.vercel.app" })).toBe("https://boujiecall.com");
   });
 });
+
+describe("holidayLine", () => {
+  const at = (iso: string) => new Date(iso);
+  const full = "10 Days of Christmas, Dec 10 to 19. Order by Dec 14 for Christmas delivery, or by Dec 18 with expedited shipping.";
+  const expedited = "Still time for Christmas: choose expedited shipping by noon ET, Dec 18.";
+  const closing = "10 Days of Christmas ends Dec 19. Christmas delivery has closed.";
+
+  it("gives both order-by dates until noon Eastern on Dec 14", async () => {
+    const { holidayLine } = await import("./content");
+    expect(holidayLine(at("2026-12-04T15:00:00Z"))).toBe(full);
+    expect(holidayLine(at("2026-12-14T16:59:59Z"))).toBe(full);
+  });
+
+  it("switches to expedited only from noon Eastern on Dec 14", async () => {
+    const { holidayLine } = await import("./content");
+    expect(holidayLine(at("2026-12-14T17:00:00Z"))).toBe(expedited);
+    expect(holidayLine(at("2026-12-18T16:59:59Z"))).toBe(expedited);
+  });
+
+  it("closes Christmas delivery from noon Eastern on Dec 18 through Dec 19", async () => {
+    const { holidayLine } = await import("./content");
+    expect(holidayLine(at("2026-12-18T17:00:00Z"))).toBe(closing);
+    expect(holidayLine(at("2026-12-20T04:59:59Z"))).toBe(closing);
+  });
+
+  it("shows nothing from Dec 20 Eastern", async () => {
+    const { holidayLine } = await import("./content");
+    expect(holidayLine(at("2026-12-20T05:00:00Z"))).toBeNull();
+    expect(holidayLine(at("2027-01-05T12:00:00Z"))).toBeNull();
+  });
+});

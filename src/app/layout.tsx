@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import { indexing, SITE_URL } from "@/lib/content";
+import { HolidayBar } from "@/components/holiday-bar";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -24,10 +25,16 @@ export const metadata: Metadata = {
 // cover lets the phone quick add bar read the home bar inset.
 export const viewport: Viewport = { viewportFit: "cover" };
 
+// Pages built ahead of time refresh within a minute, so the holiday bar changes at each cutoff.
+export const revalidate = 60;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${cormorant.variable} ${dmSans.variable}`}>
-      <body>{children}</body>
+      <body>
+        <HolidayBar />
+        {children}
+      </body>
     </html>
   );
 }
