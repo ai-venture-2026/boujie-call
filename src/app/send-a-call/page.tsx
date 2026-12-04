@@ -7,6 +7,7 @@ import { GiftButton } from "@/components/gift-button";
 import { boxContents, callsOpen, callSteps, formatPrice, tiers } from "@/lib/content";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/send-a-call" },
   title: "Send a Call | Boujie Call",
   description: "Place your Boujie Call. The gift experience that lets you say everything without saying a word.",
 };

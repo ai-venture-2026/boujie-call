@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About | Boujie Call",
   description: "Every girl deserves a Boujie Call. The story behind the luxury nightwear gift built for the moments worth celebrating.",
 };

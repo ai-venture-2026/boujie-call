@@ -9,6 +9,7 @@ import { products } from "@/lib/products";
 import { getCatalog, withLive } from "@/lib/shopify";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/shop" },
   title: "Shop | Boujie Call",
   description: "The Slip Dress, The Boujie Set and The Romper. Nightwear pieces in sizes S to XL.",
 };

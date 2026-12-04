@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { PolicyPage } from "@/components/policy-page";
 import { getHelp } from "@/lib/help";
 
-export const metadata: Metadata = { title: "Refunds and Exchanges | Boujie Call" };
+export const metadata: Metadata = { title: "Refunds and Exchanges | Boujie Call", alternates: { canonical: "/refunds" } };
 
 export default function RefundsPage() {
   const policy = getHelp().refunds;

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
@@ -11,6 +12,8 @@ import { AvailabilityPill } from "@/components/availability-pill";
 import { CardPhoto } from "@/components/card-photo";
 import { availability, getProduct, productHref, products, type Product } from "@/lib/products";
 import { getCatalog, withLive } from "@/lib/shopify";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export const revalidate = 60;
 
