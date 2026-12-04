@@ -46,13 +46,7 @@ describe("Offer before the owner confirms one", () => {
     expect(screen.queryByText("Any 2 for $85 applied at checkout")).toBeNull();
   });
 
-  it("claims no free shipping for two pieces", () => {
-    fill([slip, romper]);
-    render(<BagPage />);
-    expect(screen.queryByText("You've unlocked free shipping")).toBeNull();
-  });
-
-  it("does not nudge toward free shipping at one piece", () => {
+  it("never words free shipping as a piece count", () => {
     fill([slip]);
     render(<BagPage />);
     expect(screen.queryByText("Add one more piece for free shipping")).toBeNull();

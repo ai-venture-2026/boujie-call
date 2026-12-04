@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import BagPage from "./page";
 import * as checkoutModule from "@/lib/checkout";
-import * as productsModule from "@/lib/products";
 import { BAG_KEY, CHECKOUT_KEY, MAX_QTY, readBag, setQty } from "@/lib/bag";
 import { waitFor } from "@testing-library/react";
 
@@ -135,18 +134,55 @@ describe("Bag page", () => {
     vi.unstubAllGlobals();
   });
 
-  it("nudges toward free shipping at one piece once an offer is confirmed", () => {
-    vi.spyOn(productsModule, "getOffer").mockReturnValue("Free shipping on 2 or more. Any 2 for $85.");
+  it("says how much more a $48 bag needs for free shipping at $70", () => {
     fill([slip]);
     render(<BagPage />);
-    expect(screen.getByText("Add one more piece for free shipping")).toBeInTheDocument();
+    expect(screen.getByText("Add $22.00 more for free shipping")).toBeInTheDocument();
   });
 
-  it("confirms free shipping at two pieces once an offer is confirmed", () => {
-    vi.spyOn(productsModule, "getOffer").mockReturnValue("Free shipping on 2 or more. Any 2 for $85.");
+  it("confirms free shipping once the bag reaches $70", () => {
     fill([slip, romper]);
     render(<BagPage />);
     expect(screen.getByText("You've unlocked free shipping")).toBeInTheDocument();
+  });
+
+  it("leaves an unticked piece out of the free shipping total", () => {
+    fill([slip, romper]);
+    render(<BagPage />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Check out The Slip Dress, Rose, M" }));
+    expect(screen.getByText("Add $22.00 more for free shipping")).toBeInTheDocument();
+  });
+
+  it("shows the free shipping note while the promotional line stays off", () => {
+    fill([slip]);
+    render(<BagPage />);
+    expect(screen.queryByText(/Any 2 for/)).toBeNull();
+  });
+
+  it("announces the free shipping note as the bag changes", () => {
+    fill([slip]);
+    render(<BagPage />);
+    expect(screen.getByText("Add $22.00 more for free shipping").closest('[aria-live="polite"]')).not.toBeNull();
+  });
+
+  it("unlocks free shipping at exactly $70", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ "the-slip-dress": 7000 }) }));
+    fill([slip]);
+    render(<BagPage />);
+    expect(await screen.findByText("You've unlocked free shipping")).toBeInTheDocument();
+  });
+
+  it("counts quantity toward free shipping", () => {
+    fill([{ ...slip, qty: 2 }]);
+    render(<BagPage />);
+    expect(screen.getByText("You've unlocked free shipping")).toBeInTheDocument();
+  });
+
+  it("drops the free shipping note when every piece is unticked", () => {
+    fill([slip]);
+    render(<BagPage />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Check out The Slip Dress, Rose, M" }));
+    expect(screen.queryByText(/more for free shipping/)).toBeNull();
   });
 
   it("answers checkout with a note instead of a payment", async () => {
@@ -261,11 +297,10 @@ describe("Bag tick box hint for screen readers", () => {
   });
 });
 
-describe("Bag summary with an offer", () => {
+describe("Bag summary with the free shipping note", () => {
   beforeEach(() => localStorage.clear());
 
-  it("keeps the offer note clear of the summary's top edge on desktop", () => {
-    vi.spyOn(productsModule, "getOffer").mockReturnValue("Any 2 for $90.");
+  it("keeps the free shipping note clear of the summary's top edge on desktop", () => {
     fill([slip, romper]);
     render(<BagPage />);
     expect(screen.getByText("You've unlocked free shipping")).toHaveClass("md:pt-8");

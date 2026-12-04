@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { HolidayBar } from "./holiday-bar";
-import { offerNote } from "@/lib/bag";
+import { getOffer } from "@/lib/products";
 
 describe("Holiday bar", () => {
   it("links the season line to the Shipping Policy", () => {
@@ -35,7 +35,7 @@ describe("Holiday bar", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("leaves the bag's free shipping notes off", () => {
-    expect(offerNote(1)).toBeNull();
+  it("keeps the promotional offer line off", () => {
+    expect(getOffer()).toBeNull();
   });
 });

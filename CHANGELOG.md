@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Free shipping note: the bag and mini bag say how much more the ticked pieces need for free standard shipping at $70 ("Add $22.00 more for free shipping" with one piece) and "You've unlocked free shipping" from $70, from the owner's shipping policy. It counts the bag total, not pieces, and the site-wide offer line stays off.
 - Sold-out sizes in Send a Box: in the gift pop-up, a size Shopify reports sold out for the chosen colour is struck through, cannot be chosen and is read aloud as sold out, the same as on product pages. If stock cannot be read, every size stays open and checkout still refuses a sold-out size.
 - Text-message lines: the Privacy Policy gets a Text messages section and the Terms of Service a 12. Text messages section with the lines the owner approved on December 5, Contact moves to 13, and both policies are dated Dec 5, 2026. Phone carriers check these lines before approving texts.
 - Send a Box: the gift pop-up asks how the gift should arrive. With Send a Box the sender picks a box, then a piece, colour and size for each piece inside (1, 2 or 3), adds their name, the receiver's first name and a note, and goes to Shopify checkout to pay and enter the receiver's address; the choices appear on the order. Send a Call shows Coming soon. Help explains both. A box can be bought once its product exists in Shopify and checkout is switched on.

@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { orderPlaced } from "./checkout";
-import { forSale, getOffer, getProduct, MAX_QTY } from "./products";
+import { formatPrice } from "./content";
+import { forSale, getProduct, MAX_QTY } from "./products";
 
 // skip marks a piece the shopper unticked: it stays in the bag but is left out of checkout and totals.
 export type BagLine = { slug: string; colorway: string; size: string; qty: number; skip?: true };
@@ -163,7 +164,11 @@ export function useLivePrices(): Prices {
   return prices;
 }
 
-export const offerNote = (count: number) => (!getOffer() || count === 0 ? null : count === 1 ? "Add one more piece for free shipping" : "You've unlocked free shipping");
+// The owner's shipping policy: standard shipping is free on $70 or more.
+const FREE_SHIPPING_CENTS = 7000;
+
+export const offerNote = (subtotal: number) =>
+  subtotal <= 0 ? null : subtotal < FREE_SHIPPING_CENTS ? `Add ${formatPrice(FREE_SHIPPING_CENTS - subtotal)} more for free shipping` : "You've unlocked free shipping";
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

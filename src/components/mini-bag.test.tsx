@@ -72,6 +72,20 @@ describe("Mini bag", () => {
     expect(within(panel() as HTMLElement).getByText("Choose what to check out in your bag.")).toBeInTheDocument();
   });
 
+  it("says how much more the mini bag needs for free shipping", () => {
+    fill([slip]);
+    render(<SiteHeader />);
+    fireEvent.click(icon());
+    expect(within(panel()!).getByText("Add $22.00 more for free shipping")).toBeInTheDocument();
+  });
+
+  it("announces the mini bag's free shipping note as it changes", () => {
+    fill([slip]);
+    render(<SiteHeader />);
+    fireEvent.click(icon());
+    expect(within(panel()!).getByText("Add $22.00 more for free shipping").closest('[aria-live="polite"]')).not.toBeNull();
+  });
+
   it("links View bag to the bag page", () => {
     fill([slip]);
     render(<SiteHeader />);
