@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { getCatalog, withLive } from "./shopify";
 import { products } from "./products";
 import { GET } from "@/app/api/prices/route";
+import { GET as getStock } from "@/app/api/stock/route";
 
 const variant = (color: string, size: string, availableForSale: boolean, quantityAvailable: number | null, amount = "48.0") => ({
   availableForSale,
@@ -151,5 +152,26 @@ describe("Server boundary", () => {
 
   it("pins the Node major the build runs on", () => {
     expect(JSON.parse(readFileSync("package.json", "utf8")).engines.node).toBe("24.x");
+  });
+});
+
+describe("GET /api/stock", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("answers only the sold-out sizes of each piece", async () => {
+    vi.stubEnv("SHOPIFY_STORE_DOMAIN", "example.myshopify.com");
+    vi.stubEnv("SHOPIFY_STOREFRONT_PUBLIC_TOKEN", "test-token");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer([{ handle: "the-romper", variants: { nodes: [variant("Rose", "S", false, 0), variant("Rose", "M", true, 2), variant("Rose", "L", true, null)] } }])));
+    expect(await (await getStock()).json()).toEqual({ "the-romper": ["Rose/S"] });
+  });
+
+  it("leaves out handles the site does not sell", async () => {
+    vi.stubEnv("SHOPIFY_STORE_DOMAIN", "example.myshopify.com");
+    vi.stubEnv("SHOPIFY_STOREFRONT_PUBLIC_TOKEN", "test-token");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer([{ handle: "secret-drop", variants: { nodes: [variant("Rose", "S", false, 0)] } }])));
+    expect(await (await getStock()).json()).toEqual({});
   });
 });

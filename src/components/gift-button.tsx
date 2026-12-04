@@ -5,12 +5,12 @@ import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useLivePrices } from "@/lib/bag";
 import { callsOpen, formatPrice, tiers } from "@/lib/content";
-import { products } from "@/lib/products";
+import { products, stockKey } from "@/lib/products";
 import { startCall } from "@/lib/send-call";
 import { startBoxCheckout } from "@/lib/checkout";
 
 const field = "h-12 w-full border border-ink/40 bg-white/80 px-4 text-base text-ink focus:border-ink";
-const pill = "cursor-pointer rounded-full border-[0.5px] border-ink/25 px-4 py-2.5 text-base transition-colors hover:border-pink has-checked:border-pink has-checked:bg-blush has-focus-visible:outline-2";
+const pill = "cursor-pointer rounded-full border-[0.5px] border-ink/25 px-4 py-2.5 text-base transition-colors hover:border-pink has-checked:border-pink has-checked:bg-blush has-focus-visible:outline-2 has-disabled:cursor-not-allowed has-disabled:text-muted has-disabled:line-through has-disabled:hover:border-ink/25";
 
 // One pop-up for every gift button: step 1 picks how it arrives and the gift, step 2 who it is from and for.
 // Send a Box: the sender picks every piece and pays now. Send a Call: the receiver picks later.
@@ -36,10 +36,16 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
   const box = tiers.find((t) => t.name === tier);
   const chosen = Array.from({ length: way === "box" ? (box?.pieces ?? 1) : 0 }, (_, i) => slots[i] ?? { slug: "", colorway: "", size: "" });
   const slotPiece = (s: Slot) => pieces.find((p) => p.slug === s.slug);
+  const [soldOut, setSoldOut] = useState<Record<string, unknown>>({});
+  const isOut = (s: Slot, size: string) => {
+    const keys = soldOut[s.slug];
+    return Array.isArray(keys) && keys.includes(stockKey(s.colorway, size));
+  };
+  const gone = chosen.find((s) => s.size && isOut(s, s.size));
   const setSlot = (i: number, s: Slot) => setSlots(Object.assign([...chosen], { [i]: s }));
   const ready =
     way === "box"
-      ? Boolean(box) && chosen.every((s) => slotPiece(s)?.colorways.some((c) => c.name === s.colorway && !c.comingSoon) && slotPiece(s)?.sizes.includes(s.size))
+      ? Boolean(box) && chosen.every((s) => slotPiece(s)?.colorways.some((c) => c.name === s.colorway && !c.comingSoon) && slotPiece(s)?.sizes.includes(s.size) && !isOut(s, s.size))
       : Boolean(tier && pieces.some((p) => p.slug === slug) && colour);
   const [details, setDetails] = useState({ senderName: "", senderEmail: "", recipientName: "", recipientEmail: "", note: "" });
   const [answer, setAnswer] = useState<{ ok: boolean; text: string } | null>(null);
@@ -72,6 +78,10 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
   return (
     <>
       <button type="button" aria-haspopup="dialog" onClick={() => {
+          fetch("/api/stock")
+            .then((res) => (res.ok ? res.json() : {}))
+            .then((body: unknown) => setSoldOut(body && typeof body === "object" ? (body as Record<string, unknown>) : {}))
+            .catch(() => {});
           setOpened(true);
           dialog.current?.showModal();
         }} className={className}>
@@ -151,7 +161,7 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
                                 <div role="radiogroup" aria-label={`${n}: choose a size`} className="flex flex-wrap gap-2">
                                   {p.sizes.map((z) => (
                                     <label key={z} className={pill}>
-                                      <input type="radio" name={`${title}-${i}-size`} aria-label={z} className="sr-only" checked={s.size === z} onChange={() => setSlot(i, { ...s, size: z })} />
+                                      <input type="radio" name={`${title}-${i}-size`} aria-label={isOut(s, z) ? `${z}, sold out` : z} disabled={isOut(s, z)} className="sr-only" checked={s.size === z && !isOut(s, z)} onChange={() => setSlot(i, { ...s, size: z })} />
                                       {z}
                                     </label>
                                   ))}
@@ -191,6 +201,9 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
                       <button type="button" aria-disabled={!ready} aria-describedby={ready ? undefined : `${title}-missing`} onClick={() => ready && setStep(2)} className="cta cta-primary w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-40 sm:w-auto">
                         Next
                       </button>
+                      <p role="status" className="text-[15px] text-rose-deep">
+                        {gone && `${gone.size} is sold out in ${gone.colorway}. Choose another size.`}
+                      </p>
                       {!ready && (
                         <p id={`${title}-missing`} className="text-[15px] text-muted">
                           {way === "box" ? "Choose a box, then a piece, colour and size for each." : "Choose a Call, a piece and a colour."}

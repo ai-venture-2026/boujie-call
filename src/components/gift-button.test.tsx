@@ -328,3 +328,85 @@ describe("Send a Box in the gift pop-up", () => {
     expect(startBox).toHaveBeenCalledWith({ tier: "The Mini Call", pieces: [{ slug: "the-romper", colorway: "Mocha", size: "M" }], senderName: "Mia", recipientName: "Ana", note: "Happy holidays" });
   });
 });
+
+describe("Sold-out sizes in Send a Box", () => {
+  const prices = { "the-slip-dress": 4800, "the-romper": 4800 };
+  const answer = (body: unknown) => Promise.resolve({ ok: true, json: async () => body });
+  const stubStock = (stock: () => Promise<unknown>) =>
+    vi.stubGlobal("fetch", vi.fn((url: string) => (url === "/api/stock" ? stock() : answer(prices))));
+  const mochaRomper = () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    pick("How should it arrive?", "Send a Box");
+    pick("Choose a box", "The Mini Call");
+    pick("Piece 1: choose a piece", "The Romper");
+    pick("Piece 1: choose a colour", "Mocha");
+  };
+  const sizes = () => within(within(dialog()).getByRole("radiogroup", { name: "Piece 1: choose a size" }));
+
+  it("keeps a sold-out size out of reach", async () => {
+    stubStock(() => answer({ "the-romper": ["Mocha/M"] }));
+    mochaRomper();
+    expect(await sizes().findByRole("radio", { name: "M, sold out" })).toBeDisabled();
+  });
+
+  it("keeps a size in stock choosable", async () => {
+    stubStock(() => answer({ "the-romper": ["Mocha/M"] }));
+    mochaRomper();
+    await sizes().findByRole("radio", { name: "M, sold out" });
+    expect(sizes().getByRole("radio", { name: "S" })).toBeEnabled();
+  });
+
+  it("keeps every size choosable when stock cannot be read", async () => {
+    stubStock(() => Promise.reject(new Error("offline")));
+    mochaRomper();
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/stock"));
+    expect(sizes().getByRole("radio", { name: "M" })).toBeEnabled();
+  });
+
+  it("keeps Next unavailable when a chosen size turns out sold out", async () => {
+    let release: (body: unknown) => void = () => {};
+    stubStock(() => new Promise((resolve) => (release = (body) => resolve({ ok: true, json: async () => body }))));
+    mochaRomper();
+    pick("Piece 1: choose a size", "M");
+    expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "false");
+    release({ "the-romper": ["Mocha/M"] });
+    await waitFor(() => expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true"));
+  });
+
+  it("keeps the same size open in a colour where it is in stock", async () => {
+    stubStock(() => answer({ "the-romper": ["Mocha/M"] }));
+    mochaRomper();
+    await sizes().findByRole("radio", { name: "M, sold out" });
+    pick("Piece 1: choose a colour", "Rose");
+    expect(sizes().getByRole("radio", { name: "M" })).toBeEnabled();
+  });
+
+  it("says why a size was cleared when the new colour has none left", async () => {
+    stubStock(() => answer({ "the-romper": ["Mocha/M"] }));
+    mochaRomper();
+    pick("Piece 1: choose a colour", "Rose");
+    await sizes().findByRole("radio", { name: "M" });
+    pick("Piece 1: choose a size", "M");
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/stock"));
+    pick("Piece 1: choose a colour", "Mocha");
+    expect(within(dialog()).getByRole("status")).toHaveTextContent("M is sold out in Mocha. Choose another size.");
+  });
+
+  it("says why a chosen size was cleared when stock arrives", async () => {
+    let release: (body: unknown) => void = () => {};
+    stubStock(() => new Promise((resolve) => (release = (body) => resolve({ ok: true, json: async () => body }))));
+    mochaRomper();
+    pick("Piece 1: choose a size", "M");
+    release({ "the-romper": ["Mocha/M"] });
+    await waitFor(() => expect(within(dialog()).getByRole("status")).toHaveTextContent("M is sold out in Mocha. Choose another size."));
+  });
+
+  it("reads stock again each time the pop-up opens", async () => {
+    stubStock(() => answer({}));
+    mochaRomper();
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Close" }));
+    open();
+    await waitFor(() => expect(vi.mocked(fetch).mock.calls.filter(([url]) => url === "/api/stock")).toHaveLength(2));
+  });
+});

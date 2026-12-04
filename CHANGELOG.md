@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Sold-out sizes in Send a Box: in the gift pop-up, a size Shopify reports sold out for the chosen colour is struck through, cannot be chosen and is read aloud as sold out, the same as on product pages. If stock cannot be read, every size stays open and checkout still refuses a sold-out size.
 - Text-message lines: the Privacy Policy gets a Text messages section and the Terms of Service a 12. Text messages section with the lines the owner approved on December 5, Contact moves to 13, and both policies are dated Dec 5, 2026. Phone carriers check these lines before approving texts.
 - Send a Box: the gift pop-up asks how the gift should arrive. With Send a Box the sender picks a box, then a piece, colour and size for each piece inside (1, 2 or 3), adds their name, the receiver's first name and a note, and goes to Shopify checkout to pay and enter the receiver's address; the choices appear on the order. Send a Call shows Coming soon. Help explains both. A box can be bought once its product exists in Shopify and checkout is switched on.
 - Holiday bar: a Dusty Rose line above every page announces 10 Days of Christmas (Dec 10 to 19) with the order-by dates, Dec 14 for standard and Dec 18 for expedited shipping. It changes by itself at noon Eastern on Dec 14 and Dec 18, disappears from Dec 20, and opens the Shipping Policy when tapped. Phones and tablets show a shorter line, and the first-screen photos on Home, About and Send a Call shrink by the bar's height so they still fit the screen.
