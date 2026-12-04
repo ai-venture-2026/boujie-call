@@ -10,6 +10,7 @@ export type HelpContent = {
 };
 
 const updated = "Nov 28, 2026";
+const textLinesAdded = "Dec 5, 2026";
 const email = "Boujiecallsupport@gmail.com";
 
 // The owner's answers go here. A page and its footer link go live only once its text exists (Alex, 2026-11-13).
@@ -103,7 +104,7 @@ const content: HelpContent = {
     ],
   },
   terms: {
-    updated,
+    updated: textLinesAdded,
     sections: [
       {
         body: [
@@ -176,11 +177,17 @@ const content: HelpContent = {
           "We may update these terms and will post the new date here. Changes do not apply to Calls already placed. If any part is unenforceable, the rest remains in effect.",
         ],
       },
-      { heading: "12. Contact us", body: [email] },
+      {
+        heading: "12. Text messages",
+        body: [
+          "By signing up, you agree to receive recurring marketing texts from Boujie Call at the number you gave. Consent is not a condition of purchase. Message frequency varies. Message and data rates may apply. Reply STOP to cancel or HELP for help.",
+        ],
+      },
+      { heading: "13. Contact us", body: [email] },
     ],
   },
   privacy: {
-    updated,
+    updated: textLinesAdded,
     sections: [
       {
         body: [
@@ -209,6 +216,12 @@ const content: HelpContent = {
         body: [
           "We share it with companies that help us with hosting, payments, delivery, email, support and analytics, and with advertising and marketing partners. We may also share it with your permission, to meet legal duties, to protect rights or as part of a business sale.",
           "Our store is hosted by Shopify, which also processes information to run and improve its services. Learn more at the Shopify privacy portal.",
+        ],
+      },
+      {
+        heading: "Text messages",
+        body: [
+          "If you sign up for texts, we use your number only to send the messages you asked for. We do not sell or share your mobile number or text consent with third parties or affiliates for their marketing.",
         ],
       },
       {
