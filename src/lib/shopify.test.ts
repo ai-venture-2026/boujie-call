@@ -167,4 +167,11 @@ describe("GET /api/stock", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer([{ handle: "the-romper", variants: { nodes: [variant("Rose", "S", false, 0), variant("Rose", "M", true, 2), variant("Rose", "L", true, null)] } }])));
     expect(await (await getStock()).json()).toEqual({ "the-romper": ["Rose/S"] });
   });
+
+  it("leaves out handles the site does not sell", async () => {
+    vi.stubEnv("SHOPIFY_STORE_DOMAIN", "example.myshopify.com");
+    vi.stubEnv("SHOPIFY_STOREFRONT_PUBLIC_TOKEN", "test-token");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer([{ handle: "secret-drop", variants: { nodes: [variant("Rose", "S", false, 0)] } }])));
+    expect(await (await getStock()).json()).toEqual({});
+  });
 });

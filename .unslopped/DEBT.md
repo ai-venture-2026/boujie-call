@@ -45,3 +45,4 @@ copy; fix it before it spreads), soon (costs someone time while it exists), acce
 - [soon] Send a Box size pills do not grey out sold-out sizes; the sender learns at Continue to checkout (src/components/gift-button.tsx) :: logged 2026-12-03, cycle 20261203-37d132
 - [soon] Owner wording: Privacy sharing, use and choices sections should carve out mobile numbers and mention STOP, so they agree with the Dec 5 Text messages line (src/lib/help.ts) :: logged 2026-12-04, cycle 20261204-30891e
 - [soon] Text sign-up form with phone, consent and the Terms 12 disclosure is needed before Twilio carrier registration (src/lib/help.ts) :: logged 2026-12-04, cycle 20261204-30891e
+- [cleanup] Gift pop-up: share one /api/stock read across gift buttons and reuse product.stock on product pages; add tests for siteName-mapped stock keys and a sold-out Send as a gift prefill (src/components/gift-button.tsx) :: logged 2026-12-04, cycle 20261204-5c4ff9
