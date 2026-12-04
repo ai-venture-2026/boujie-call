@@ -147,9 +147,39 @@ describe("The owner's policies", () => {
     expect(screen.getByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
   });
 
-  it.each([PrivacyPage, TermsPage, ShippingPage, RefundsPage])("dates each policy Nov 28, 2026", (Page) => {
+  it.each([ShippingPage, RefundsPage])("dates the unchanged policies Nov 28, 2026", (Page) => {
     render(Page());
     expect(screen.getByText("Last updated Nov 28, 2026")).toBeInTheDocument();
+  });
+
+  it.each([PrivacyPage, TermsPage])("dates the policies with text-message lines Dec 5, 2026", (Page) => {
+    render(Page());
+    expect(screen.getByText("Last updated Dec 5, 2026")).toBeInTheDocument();
+  });
+
+  it("gives the Privacy Policy a Text messages section", () => {
+    render(PrivacyPage());
+    expect(screen.getByRole("heading", { level: 2, name: "Text messages" })).toBeInTheDocument();
+  });
+
+  it("shows the approved privacy line for texts", () => {
+    render(PrivacyPage());
+    expect(screen.getByText("If you sign up for texts, we use your number only to send the messages you asked for. We do not sell or share your mobile number or text consent with third parties or affiliates for their marketing.")).toBeInTheDocument();
+  });
+
+  it("gives the Terms a 12. Text messages section", () => {
+    render(TermsPage());
+    expect(screen.getByRole("heading", { level: 2, name: "12. Text messages" })).toBeInTheDocument();
+  });
+
+  it("states the text-message terms carriers require", () => {
+    render(TermsPage());
+    expect(screen.getByText("By signing up, you agree to receive recurring marketing texts from Boujie Call at the number you gave. Consent is not a condition of purchase. Message frequency varies. Message and data rates may apply. Reply STOP to cancel or HELP for help.")).toBeInTheDocument();
+  });
+
+  it("moves Terms contact to section 13", () => {
+    render(TermsPage());
+    expect(screen.getByRole("heading", { level: 2, name: "13. Contact us" })).toBeInTheDocument();
   });
 
   it("prices standard shipping at $10", () => {
