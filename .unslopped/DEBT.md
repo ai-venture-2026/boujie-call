@@ -43,3 +43,5 @@ copy; fix it before it spreads), soon (costs someone time while it exists), acce
 - [soon] Send a Call closing photo shows a black box with pink ribbon; swap for the owner's blush box photo (src/app/send-a-call/page.tsx) :: logged 2026-12-03, cycle 20261203-c04b8c
 - [accepted] Product photo column sized from 100svh minus 14rem ignores the holiday bar on laptops (36px) until Dec 20 (src/components/product-view.tsx) :: logged 2026-12-03, cycle 20261203-8e3526
 - [soon] Send a Box size pills do not grey out sold-out sizes; the sender learns at Continue to checkout (src/components/gift-button.tsx) :: logged 2026-12-03, cycle 20261203-37d132
+- [soon] Owner wording: Privacy sharing, use and choices sections should carve out mobile numbers and mention STOP, so they agree with the Dec 5 Text messages line (src/lib/help.ts) :: logged 2026-12-04, cycle 20261204-30891e
+- [soon] Text sign-up form with phone, consent and the Terms 12 disclosure is needed before Twilio carrier registration (src/lib/help.ts) :: logged 2026-12-04, cycle 20261204-30891e
