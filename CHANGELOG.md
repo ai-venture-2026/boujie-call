@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Search addresses: the 12 pages in the sitemap each name their own boujiecall.com address as canonical, so search engines treat boujiecall.com as the real site after the domain switch, and the page-not-found page's tab reads Page not found.
+- Search addresses: the 12 pages in the sitemap each name their own address on the site address as canonical (boujiecall.com once NEXT_PUBLIC_SITE_URL is set for Production), and the page-not-found page's tab reads Page not found.
 - Free shipping note: the bag and mini bag say how much more the ticked pieces need for free standard shipping at $70 ("Add $22.00 more for free shipping" with one piece) and "You've unlocked free shipping" from $70, from the owner's shipping policy. It counts the bag total, not pieces, and the site-wide offer line stays off.
 - Sold-out sizes in Send a Box: in the gift pop-up, a size Shopify reports sold out for the chosen colour is struck through, cannot be chosen and is read aloud as sold out, the same as on product pages. If stock cannot be read, every size stays open and checkout still refuses a sold-out size.
 - Text-message lines: the Privacy Policy gets a Text messages section and the Terms of Service a 12. Text messages section with the lines the owner approved on December 5, Contact moves to 13, and both policies are dated Dec 5, 2026. Phone carriers check these lines before approving texts.

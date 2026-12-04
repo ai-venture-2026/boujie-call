@@ -138,6 +138,14 @@ describe("canonical links", () => {
   it.each(paths)("points %s at its own address", async (path) => {
     expect((await byPath[path]()).alternates?.canonical).toBe(path);
   });
+
+  it("resolves a canonical against the site address", () => {
+    expect(new URL(about.alternates!.canonical as string, metadata.metadataBase!).href).toBe("https://boujiecall.com/about");
+  });
+
+  it("gives an unknown product no canonical", async () => {
+    expect((await product("no-such-piece")).alternates).toBeUndefined();
+  });
 });
 
 describe("404 title", () => {
