@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { BackLink } from "@/components/back-link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+
+export const metadata: Metadata = { title: "Page not found | Boujie Call" };
 
 export default function NotFound() {
   return (

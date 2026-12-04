@@ -1,11 +1,22 @@
 import { readFileSync } from "node:fs";
 import { fireEvent, render, screen } from "@testing-library/react";
-import NotFound from "./not-found";
+import NotFound, { metadata as notFoundMetadata } from "./not-found";
 import robots from "./robots";
 import ErrorPage from "./error";
 import { indexing } from "@/lib/content";
 import sitemap from "./sitemap";
 import { metadata } from "./layout";
+import { metadata as home } from "./page";
+import { metadata as shop } from "./shop/page";
+import { generateMetadata as productMetadata } from "./shop/[slug]/page";
+import { metadata as about } from "./about/page";
+import { metadata as sendACall } from "./send-a-call/page";
+import { metadata as help } from "./help/page";
+import { metadata as privacy } from "./privacy/page";
+import { metadata as terms } from "./terms/page";
+import { metadata as shipping } from "./shipping/page";
+import { metadata as refunds } from "./refunds/page";
+import type { Metadata } from "next";
 
 vi.mock("next/font/google", () => ({ Cormorant_Garamond: () => ({ variable: "" }), DM_Sans: () => ({ variable: "" }) }));
 
@@ -99,5 +110,46 @@ describe("404 button", () => {
   it("uses the slim pill", () => {
     const { container } = render(<NotFound />);
     expect(container.querySelector(".btn")).toBeNull();
+  });
+});
+
+describe("canonical links", () => {
+  const product = (slug: string) => productMetadata({ params: Promise.resolve({ slug }) });
+  const byPath: Record<string, () => Metadata | Promise<Metadata>> = {
+    "/": () => home,
+    "/shop": () => shop,
+    "/shop/the-slip-dress": () => product("the-slip-dress"),
+    "/shop/the-boujie-set": () => product("the-boujie-set"),
+    "/shop/the-romper": () => product("the-romper"),
+    "/about": () => about,
+    "/send-a-call": () => sendACall,
+    "/help": () => help,
+    "/privacy": () => privacy,
+    "/terms": () => terms,
+    "/shipping": () => shipping,
+    "/refunds": () => refunds,
+  };
+  const paths = sitemap().map((e) => new URL(e.url).pathname);
+
+  it("covers every page in the sitemap", () => {
+    expect(Object.keys(byPath).sort()).toEqual([...paths].sort());
+  });
+
+  it.each(paths)("points %s at its own address", async (path) => {
+    expect((await byPath[path]()).alternates?.canonical).toBe(path);
+  });
+
+  it("resolves a canonical against the site address", () => {
+    expect(new URL(about.alternates!.canonical as string, metadata.metadataBase!).href).toBe("https://boujiecall.com/about");
+  });
+
+  it("gives an unknown product no canonical", async () => {
+    expect((await product("no-such-piece")).alternates).toBeUndefined();
+  });
+});
+
+describe("404 title", () => {
+  it("names the missing page in the browser tab", () => {
+    expect(notFoundMetadata.title).toBe("Page not found | Boujie Call");
   });
 });

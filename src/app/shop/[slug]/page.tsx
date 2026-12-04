@@ -15,7 +15,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = getProduct((await params).slug);
-  return product ? { title: `${product.name} | Boujie Call`, description: product.description } : {};
+  return product ? { title: `${product.name} | Boujie Call`, description: product.description, alternates: { canonical: `/shop/${product.slug}` } } : {};
 }
 
 export const revalidate = 60;
