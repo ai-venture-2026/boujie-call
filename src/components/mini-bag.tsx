@@ -14,6 +14,8 @@ export function MiniBag({ id, onHover, onNavigate }: { id: string; onHover: (ove
   const lines = useBag();
   const prices = useLivePrices();
   const chosen = picked(lines);
+  const subtotal = subtotalCents(chosen, prices);
+  const shippingNote = offerNote(subtotal);
   const count = bagCount(chosen);
   const choosing = chosen.length < lines.length;
   const [note, setNote] = useState("");
@@ -78,10 +80,10 @@ export function MiniBag({ id, onHover, onNavigate }: { id: string; onHover: (ove
             })}
           </ul>
           {rest > 0 && <p className="mt-3 text-[15px] text-muted">+ {rest} more</p>}
-          {offerNote(subtotalCents(chosen, prices)) && <p className="mt-5 font-serif text-lg italic">{offerNote(subtotalCents(chosen, prices))}</p>}
+          <div aria-live="polite">{shippingNote && <p className="mt-5 font-serif text-lg italic">{shippingNote}</p>}</div>
           <div className="mt-4 flex items-baseline justify-between">
             <span className="label">Subtotal</span>
-            <span className="font-sans text-[17px] font-medium">{formatPrice(subtotalCents(chosen, prices))}</span>
+            <span className="font-sans text-[17px] font-medium">{formatPrice(subtotal)}</span>
           </div>
           {choosing && <p className="mt-4 text-[15px] text-muted">Choose what to check out in your bag.</p>}
           <div className={`mt-6 grid gap-3 ${choosing ? "" : "grid-cols-2"}`}>

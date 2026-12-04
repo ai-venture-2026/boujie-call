@@ -46,7 +46,7 @@ describe("Offer before the owner confirms one", () => {
     expect(screen.queryByText("Any 2 for $85 applied at checkout")).toBeNull();
   });
 
-  it("bases free shipping on the owner's $70 rule, not on a piece count", () => {
+  it("never words free shipping as a piece count", () => {
     fill([slip]);
     render(<BagPage />);
     expect(screen.queryByText("Add one more piece for free shipping")).toBeNull();

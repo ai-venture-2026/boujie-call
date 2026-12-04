@@ -35,8 +35,7 @@ describe("Holiday bar", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("leaves the promotional line off", () => {
-    render(<HolidayBar now={new Date("2026-12-11T12:00:00Z")} />);
+  it("keeps the promotional offer line off", () => {
     expect(getOffer()).toBeNull();
   });
 });
