@@ -87,7 +87,7 @@ export function BagView() {
         </ul>
 
         <section aria-label="Summary" className="self-start bg-white p-8 md:pt-0 max-md:bg-transparent max-md:p-0">
-          {offerNote(count) && <p className="font-serif text-xl italic md:pt-8">{offerNote(count)}</p>}
+          {offerNote(subtotalCents(chosen, prices)) && <p className="font-serif text-xl italic md:pt-8">{offerNote(subtotalCents(chosen, prices))}</p>}
           <div className="mt-8 first:mt-0 flex items-baseline justify-between border-t-[0.5px] border-card-border pt-6">
             <span className="label">Subtotal</span>
             <span className="font-sans text-xl font-medium">{formatPrice(subtotalCents(chosen, prices))}</span>

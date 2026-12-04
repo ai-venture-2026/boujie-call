@@ -78,7 +78,7 @@ export function MiniBag({ id, onHover, onNavigate }: { id: string; onHover: (ove
             })}
           </ul>
           {rest > 0 && <p className="mt-3 text-[15px] text-muted">+ {rest} more</p>}
-          {offerNote(count) && <p className="mt-5 font-serif text-lg italic">{offerNote(count)}</p>}
+          {offerNote(subtotalCents(chosen, prices)) && <p className="mt-5 font-serif text-lg italic">{offerNote(subtotalCents(chosen, prices))}</p>}
           <div className="mt-4 flex items-baseline justify-between">
             <span className="label">Subtotal</span>
             <span className="font-sans text-[17px] font-medium">{formatPrice(subtotalCents(chosen, prices))}</span>
