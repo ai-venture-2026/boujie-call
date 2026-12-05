@@ -1,6 +1,8 @@
 import type { CallStore } from "./calls";
+import { neonStore } from "./neon-store";
 
-// The developer returns the database adapter here (decision 0001); until then claiming is closed.
+// Decision 0001: Calls are stored in Neon Postgres; without DATABASE_URL claiming stays closed.
 export function getCallStore(): CallStore | null {
-  return null;
+  const url = process.env.DATABASE_URL;
+  return url ? neonStore(url) : null;
 }
