@@ -94,6 +94,47 @@ describe("Gift pop-up", () => {
     );
   });
 
+  it("says Saving and blocks a second press while the Call is saved", () => {
+    vi.spyOn(sendModule, "startCall").mockReturnValue(new Promise(() => {}));
+    render(<GiftButton label="Send a Call" />);
+    open();
+    toDetails();
+    fill();
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Continue" }));
+    expect(within(dialog()).getByRole("button", { name: "Saving…" })).toBeDisabled();
+  });
+
+  it("closes the pop-up once the Call is saved", async () => {
+    vi.spyOn(sendModule, "startCall").mockResolvedValue({ ok: true });
+    render(<GiftButton label="Send a Call" />);
+    open();
+    toDetails();
+    fill();
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(document.querySelector("dialog")).not.toHaveAttribute("open"));
+  });
+
+  it("confirms the saved Call on the page, naming the receiver", async () => {
+    vi.spyOn(sendModule, "startCall").mockResolvedValue({ ok: true });
+    render(<GiftButton label="Send a Call" />);
+    open();
+    toDetails();
+    fill();
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Continue" }));
+    expect(await screen.findByText("Your Call to Ana is saved.")).toBeVisible();
+  });
+
+  it("removes the confirmation on Dismiss", async () => {
+    vi.spyOn(sendModule, "startCall").mockResolvedValue({ ok: true });
+    render(<GiftButton label="Send a Call" />);
+    open();
+    toDetails();
+    fill();
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByText("Your Call to Ana is saved.")).toBeNull();
+  });
+
   it("shows the answer inside the pop-up", async () => {
     vi.spyOn(sendModule, "startCall").mockResolvedValue({ ok: false, message: "Send a Call opens soon." });
     render(<GiftButton label="Send a Call" />);

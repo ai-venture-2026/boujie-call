@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useLivePrices } from "@/lib/bag";
 import { callsOpen, formatPrice, tiers } from "@/lib/content";
@@ -48,8 +48,15 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
       ? Boolean(box) && chosen.every((s) => slotPiece(s)?.colorways.some((c) => c.name === s.colorway && !c.comingSoon) && slotPiece(s)?.sizes.includes(s.size) && !isOut(s, s.size))
       : Boolean(tier && pieces.some((p) => p.slug === slug) && colour);
   const [details, setDetails] = useState({ senderName: "", senderEmail: "", recipientName: "", recipientEmail: "", note: "" });
-  const [answer, setAnswer] = useState<{ ok: boolean; text: string } | null>(null);
+  const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  // The receiver's name once a Call is saved; shown on the page after the pop-up closes.
+  const [saved, setSaved] = useState("");
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(""), 8000);
+    return () => clearTimeout(timer);
+  }, [saved]);
   // The pop-up's contents are built on first open, so pages do not carry the tiers and pieces in their HTML.
   const [opened, setOpened] = useState(false);
   const set = (k: keyof typeof details) => (e: { target: { value: string } }) => setDetails({ ...details, [k]: e.target.value });
@@ -60,12 +67,17 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
       const result = await startBoxCheckout({ tier, pieces: chosen, senderName: details.senderName, recipientName: details.recipientName, note: details.note });
       setSending(false);
       if (result.ok) window.location.assign(result.url);
-      else setAnswer({ ok: false, text: result.message });
+      else setError(result.message);
       return;
     }
     const result = await startCall({ tier, slug, colorway, ...details });
     setSending(false);
-    setAnswer(result.ok ? { ok: true, text: "Your Call is saved. Checkout for Calls opens soon." } : { ok: false, text: result.message });
+    if (!result.ok) return setError(result.message);
+    setSaved(details.recipientName);
+    setError("");
+    setDetails({ senderName: "", senderEmail: "", recipientName: "", recipientEmail: "", note: "" });
+    setStep(1);
+    dialog.current?.close();
   }
 
   const input = (k: keyof typeof details, text: string, type = "text", max = 40) => (
@@ -238,9 +250,9 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
                   </span>
                   {way === "box" && <p className="text-[15px] text-muted">You&apos;ll enter their address at checkout.</p>}
                   {way === "call" && !callsOpen() && <p className="bg-blush px-4 py-3 text-[15px] text-rose-deep">Send a Call opens soon. You can look through the form, but nothing is sent yet.</p>}
-                  {answer && (
-                    <p role={answer.ok ? "status" : "alert"} className="text-base">
-                      {answer.text}
+                  {error && (
+                    <p role="alert" className="bg-blush px-4 py-3 text-base text-rose-deep">
+                      {error}
                     </p>
                   )}
                   <div className="flex flex-wrap gap-3">
@@ -248,13 +260,32 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
                       Back
                     </button>
                     <button type="submit" disabled={sending || (way === "call" && !callsOpen())} className="cta cta-primary disabled:cursor-not-allowed disabled:opacity-40">
-                      {way === "box" ? "Continue to checkout" : callsOpen() ? "Continue" : "Opens soon"}
+                      {sending ? (way === "box" ? "Opening checkout…" : "Saving…") : way === "box" ? "Continue to checkout" : callsOpen() ? "Continue" : "Opens soon"}
                     </button>
                   </div>
                 </form>
               )}
             </div>}
           </dialog>,
+          host,
+        )}
+      {host &&
+        createPortal(
+          <div role="status" className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md">
+            {saved && (
+              <div className="flex items-start justify-between gap-4 bg-blush px-5 py-4 text-ink shadow-lg">
+                <p>
+                  <span className="block text-base font-medium">Your Call to {saved} is saved.</span>
+                  <span className="block text-[15px] text-muted">Checkout for Calls opens soon.</span>
+                </p>
+                <button type="button" aria-label="Dismiss" onClick={() => setSaved("")} className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 28 28" stroke="currentColor" strokeWidth="1.25">
+                    <path d="M7 7l14 14M21 7L7 21" />
+                  </svg>
+                </button>
+              </div>
+            )}
+          </div>,
           host,
         )}
     </>
