@@ -66,9 +66,16 @@ export function SizeGuide({ sizes, tables }: { sizes: string[]; tables: SizeTabl
                             </th>
                             {columns.map((c, i) => {
                               // Phones stack inches over cm; the slash stays for screen readers so the pair reads as one value.
-                              const [inches, cm] = (chart[s]?.[i] ?? "").split(" / ");
+                              const value = chart[s]?.[i];
+                              const [inches, cm] = (value ?? "").split(" / ");
                               return (
                                 <td key={c} className="py-3 pr-3 whitespace-nowrap text-muted last:pr-0 max-md:pr-2">
+                                  {!value && (
+                                    <>
+                                      <span aria-hidden="true">–</span>
+                                      <span className="sr-only">Not measured</span>
+                                    </>
+                                  )}
                                   {inches}
                                   {cm && (
                                     <>

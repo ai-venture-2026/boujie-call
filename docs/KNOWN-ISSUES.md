@@ -26,8 +26,6 @@ Problems noticed while building and deliberately left for later. One line each, 
 
 ### Site
 - Home piece cards show the Boujie Set with a price while it is a draft in Shopify; Home reads the built-in product list, so it cannot show Coming soon or Sold out. (src/app/page.tsx) 2026-11-18
-- Send a Box size pills do not grey out sold-out sizes; the sender learns at Continue to checkout. (src/components/gift-button.tsx) 2026-12-03
-- The size guide shows a blank cell when the chart lacks a listed size; type chart keys against sizes or show a dash. (src/components/size-guide.tsx) 2026-11-13
 - Lighthouse (local build, simulated mobile): LCP 3.5 to 5.5 s on Home, Shop, product, Send a Call and About; render delay is 1 to 4 s. Re-measure with PageSpeed Insights on the live site before tuning; the hero carousel is the first suspect. (src/app/page.tsx) 2026-11-12
 - The Home detail Romper packshot has no contact shadow; add it once the new pink photos set the garment position. (src/app/page.tsx) 2026-10-29
 
