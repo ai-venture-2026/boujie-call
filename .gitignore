@@ -8,7 +8,7 @@ next-env.d.ts
 .DS_Store
 .vercel
 
-# Editor and AI assistant files stay on each machine
+# AI assistant and editor configs were removed from the repo; these entries only keep them from coming back
 .cursor/
 .windsurf/
 .vscode/
