@@ -32,8 +32,11 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
   const piece = products.find((p) => p.slug === slug);
   const [colorway, setColorway] = useState(start && products.find((p) => p.slug === start.slug)?.colorways.some((c) => c.name === start.colorway && !c.comingSoon) ? start.colorway : "");
   const colour = piece?.colorways.find((c) => c.name === colorway && !c.comingSoon);
-  const photo = colour?.gallery?.[0]?.src ?? colour?.images[0];
   const box = tiers.find((t) => t.name === tier);
+  // A Box shows the box it sends; a Call shows the chosen piece once it has one, the box until then.
+  const piecePhoto = way === "call" ? (colour?.gallery?.[0]?.src ?? colour?.images[0]) : undefined;
+  const photo = piecePhoto ?? box?.photo;
+  const photoAlt = piecePhoto ? `${piece?.name} in ${colorway}` : (box?.alt ?? "");
   const chosen = Array.from({ length: way === "box" ? (box?.pieces ?? 1) : 0 }, (_, i) => slots[i] ?? { slug: "", colorway: "", size: "" });
   const slotPiece = (s: Slot) => pieces.find((p) => p.slug === s.slug);
   const [soldOut, setSoldOut] = useState<Record<string, unknown>>({});
@@ -121,7 +124,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
               {step === 1 ? (
                 <div className="mt-6 grid gap-6 sm:grid-cols-[9rem_1fr]">
                   <div className="relative aspect-[3/4] overflow-hidden bg-stone max-sm:hidden">
-                    {photo && <Image src={photo} alt={`${piece?.name} in ${colorway}`} fill sizes="9rem" className="object-cover" />}
+                    {photo && <Image src={photo} alt={photoAlt} fill sizes="9rem" className="object-cover" />}
                   </div>
                   <div className="grid gap-5">
                     <div role="radiogroup" aria-label="How should it arrive?" className="grid gap-2">

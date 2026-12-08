@@ -322,6 +322,29 @@ describe("Send a Box in the gift pop-up", () => {
     expect(within(dialog()).getByText("Coming soon")).toBeInTheDocument();
   });
 
+  it("shows the chosen box's photo, and changes it with the box", () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    asBox();
+    expect(within(dialog()).queryByRole("img")).toBeNull();
+    pick("Choose a box", "The Signature Call");
+    pick("Piece 1: choose a piece", "The Romper");
+    pick("Piece 1: choose a colour", "Mocha");
+    expect(within(dialog()).getByRole("img")).toHaveAccessibleName(/rose piece and a black piece, slippers/);
+    pick("Choose a box", "The Mini Call");
+    expect(within(dialog()).getByRole("img").getAttribute("src")).toContain("mini-call");
+  });
+
+  it("shows the box's photo in a Call until a piece and colour are chosen", () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    pick("Choose a Call", "The Boujie Experience");
+    expect(within(dialog()).getByRole("img").getAttribute("src")).toContain("boujie-experience");
+    pick("Choose a piece", "The Romper");
+    pick("Choose a colour", "Mocha");
+    expect(within(dialog()).getByRole("img")).toHaveAccessibleName("The Romper in Mocha");
+  });
+
   it("asks for one piece slot per piece in the box", () => {
     render(<GiftButton label="Send a Call" />);
     open();
