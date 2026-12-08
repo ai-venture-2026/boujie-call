@@ -78,12 +78,18 @@ export default function SendACall() {
               </h2>
               <p className="label max-w-xs text-muted md:text-right">Standard shipping included.</p>
             </div>
-            <div className="mt-10 grid border-t-[0.5px] border-card-border md:mt-16 md:grid-cols-3 md:divide-x-[0.5px] md:divide-card-border">
+            <div className="mt-10 grid border-t-[0.5px] border-card-border md:mt-16 lg:grid-cols-3 lg:divide-x-[0.5px] lg:divide-card-border">
               {tiers.map((tier) => (
-                <article key={tier.name} className="relative border-b-[0.5px] border-card-border py-6 rise md:border-b-0 md:px-10 md:py-14 md:first:pl-0 md:last:pr-0">
+                <article key={tier.name} className="relative flex flex-col border-b-[0.5px] border-card-border py-6 rise md:py-10 lg:border-b-0 lg:px-6 lg:py-14 lg:first:pr-12 lg:first:pl-0 lg:last:pr-0 lg:last:pl-12">
+                  <div className="relative mb-6 aspect-[3/4] w-full max-w-md overflow-hidden bg-blush md:mb-8 lg:max-w-none">
+                    <Image src={tier.photo} alt={tier.alt} fill sizes="(min-width: 1280px) 380px, (min-width: 1024px) 30vw, (min-width: 448px) 448px, 100vw" className="object-cover" />
+                  </div>
                   <h3 className="text-[clamp(1.75rem,2.6vw,2.5rem)] leading-[1.05]">{tier.name}</h3>
                   <p className="mt-3 max-w-xs text-base leading-relaxed text-muted md:mt-5">{tier.contents}</p>
-                  <p className="mt-4 text-[17px] font-medium text-rose md:mt-10">{formatPrice(tier.priceCents)}</p>
+                  <p className="mt-4 text-[17px] font-medium text-rose lg:mt-auto lg:pt-8">{formatPrice(tier.priceCents)}</p>
+                  <div className="mt-5">
+                    <GiftButton label="Choose this box" hint={`, ${tier.name}`} box={tier.name} className="cta" />
+                  </div>
                 </article>
               ))}
             </div>

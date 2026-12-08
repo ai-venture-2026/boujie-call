@@ -14,7 +14,7 @@ const pill = "cursor-pointer rounded-full border-[0.5px] border-ink/25 px-4 py-2
 
 // One pop-up for every gift button: step 1 picks how it arrives and the gift, step 2 who it is from and for.
 // Send a Box: the sender picks every piece and pays now. Send a Call: the receiver picks later.
-export function GiftButton({ label, className = "cta cta-primary", start }: { label: string; className?: string; start?: { slug: string; colorway: string } }) {
+export function GiftButton({ label, className = "cta cta-primary", start, box: startBox, hint }: { label: string; className?: string; start?: { slug: string; colorway: string }; box?: string; hint?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const host = useSyncExternalStore(() => () => {}, () => document.body, () => null);
@@ -26,8 +26,8 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
   const [way, setWay] = useState<"box" | "call">(callsOpen() ? "call" : "box");
   type Slot = { slug: string; colorway: string; size: string };
   const [slots, setSlots] = useState<Slot[]>(start ? [{ slug: start.slug, colorway: start.colorway, size: "" }] : []);
-  // Nothing is chosen for the shopper; Send as a gift on a product page starts on that piece and colour.
-  const [tier, setTier] = useState("");
+  // Nothing is chosen for the shopper; Send as a gift on a product page starts on that piece and colour, a box's own button on that box.
+  const [tier, setTier] = useState(startBox ?? "");
   const [slug, setSlug] = useState(start?.slug ?? "");
   const piece = products.find((p) => p.slug === slug);
   const [colorway, setColorway] = useState(start && products.find((p) => p.slug === start.slug)?.colorways.some((c) => c.name === start.colorway && !c.comingSoon) ? start.colorway : "");
@@ -98,6 +98,7 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
           dialog.current?.showModal();
         }} className={className}>
         {label}
+        {hint && <span className="sr-only">{hint}</span>}
       </button>
       {host &&
         createPortal(

@@ -1,4 +1,4 @@
-export type Tier = { name: string; priceCents: number | null; contents: string; handle: string; pieces: number };
+export type Tier = { name: string; priceCents: number | null; contents: string; handle: string; pieces: number; photo: string; alt: string };
 export type Social = { label: string; handle: string; url: string };
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -49,9 +49,18 @@ export const steps = [
 
 // The owner's gift boxes, 2026-12-02. Names stay as saved Calls reference them; handle is the box product in Shopify.
 export const tiers: Tier[] = [
-  { name: "The Mini Call", handle: "mini-call", pieces: 1, priceCents: 7500, contents: "One piece, a satin eye mask and a scrunchie." },
-  { name: "The Signature Call", handle: "signature-call", pieces: 2, priceCents: 15000, contents: "Two pieces, an eye mask, a scrunchie and slippers." },
-  { name: "The Boujie Experience", handle: "boujie-experience", pieces: 3, priceCents: 25000, contents: "Three pieces, a satin robe, slippers, an eye mask, a scrunchie and a candle." },
+  {
+    name: "The Mini Call", handle: "mini-call", pieces: 1, priceCents: 7500, contents: "One piece, a satin eye mask and a scrunchie.",
+    photo: "/images/send-a-call/mini-call.webp", alt: "An open blush box holding a folded rose piece, a satin eye mask, a scrunchie and a note",
+  },
+  {
+    name: "The Signature Call", handle: "signature-call", pieces: 2, priceCents: 15000, contents: "Two pieces, an eye mask, a scrunchie and slippers.",
+    photo: "/images/send-a-call/signature-call.webp", alt: "An open blush box holding a rose piece and a black piece, slippers, an eye mask, a scrunchie and a note",
+  },
+  {
+    name: "The Boujie Experience", handle: "boujie-experience", pieces: 3, priceCents: 25000, contents: "Three pieces, a satin robe, slippers, an eye mask, a scrunchie and a candle.",
+    photo: "/images/send-a-call/boujie-experience.webp", alt: "An open blush box holding rose, blue and black pieces, a satin robe, slippers, an eye mask, a scrunchie, a candle and a note",
+  },
 ];
 
 // Placeholder handles: confirm both with the owner before launch.
