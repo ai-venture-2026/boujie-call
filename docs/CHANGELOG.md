@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gift pop-up photo: the photo beside the gift choices shows the chosen box, so it is no longer blank with Send a Box. In a Call it shows the box until a piece and colour are chosen, then that piece. Before any choice it stays empty, and phones still hide it.
 - Gift box photos on Send a Call: each of the three boxes shows an open-box photo of what it holds, on the site pink, with a Choose this box button that opens the gift pop-up with that box already chosen. Screen readers hear which box each button is for. The boxes sit in three columns from 1024px wide and stack below that. The photos are generated stand-ins until photos of the owner's sample box arrive.
 
 - Send a Call storage: gifts are saved in Neon Postgres when DATABASE_URL is set, and a claim link can be claimed once even when two claims arrive together. `npm run db:migrate` creates the calls table on a Neon branch. Without DATABASE_URL, Send a Call stays closed as before. Shoppers see no change until payment and delivery are wired.
