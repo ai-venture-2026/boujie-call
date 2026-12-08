@@ -93,6 +93,25 @@ describe("Send a Call page", () => {
     expect(screen.queryByText("Contents confirmed at launch.")).toBeNull();
   });
 
+  it("shows each box open, with its own photo", () => {
+    render(<SendACall />);
+    const boxes = screen.getAllByRole("article");
+    expect(boxes.map((b) => within(b).getByRole("img").getAttribute("src"))).toEqual([
+      expect.stringContaining("mini-call"),
+      expect.stringContaining("signature-call"),
+      expect.stringContaining("boujie-experience"),
+    ]);
+    expect(within(boxes[2]).getByRole("img")).toHaveAccessibleName(/robe.*candle/);
+  });
+
+  it("gives each box a button that opens the gift pop-up", () => {
+    render(<SendACall />);
+    const buttons = screen.getAllByRole("article").map((b) => within(b).getByRole("button"));
+    expect(buttons.map((b) => b.firstChild?.textContent)).toEqual(["Choose this box", "Choose this box", "Choose this box"]);
+    expect(buttons.map((b) => b.textContent)).toEqual(["Choose this box, The Mini Call", "Choose this box, The Signature Call", "Choose this box, The Boujie Experience"]);
+    expect(buttons.every((b) => b.getAttribute("aria-haspopup") === "dialog")).toBe(true);
+  });
+
   it("keeps the ruled out words off Send a Call", () => {
     const { container } = render(<SendACall />);
     expect(container.textContent).not.toMatch(/purchase|\bitems?\b|\bcart\b|\border\b|!/i);

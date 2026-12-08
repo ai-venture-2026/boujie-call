@@ -54,6 +54,12 @@ describe("Gift pop-up", () => {
     expect(prices).toEqual([true, true, true]);
   });
 
+  it("starts on the box its button names", () => {
+    render(<GiftButton label="Send a Call" box="The Boujie Experience" />);
+    open();
+    expect(checked("Choose a Call")).toHaveAttribute("aria-label", "The Boujie Experience");
+  });
+
   it("offers only pieces Shopify prices", async () => {
     render(<GiftButton label="Send a Call" />);
     open();
