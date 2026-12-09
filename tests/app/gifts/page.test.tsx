@@ -223,3 +223,12 @@ describe("Gifts page address", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Place your Boujie Call.");
   });
 });
+
+describe("Two ways spacing", () => {
+  it("uses the standard section spacing, not the large one", () => {
+    render(<SendACall />);
+    const section = screen.getByRole("heading", { name: /Two ways to send/ }).closest("section");
+    expect(section).toHaveClass("py-14", "md:py-section");
+    expect(section).not.toHaveClass("md:py-section-lg");
+  });
+});

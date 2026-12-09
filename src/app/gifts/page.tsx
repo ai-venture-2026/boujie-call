@@ -33,7 +33,7 @@ export default function Gifts() {
           </div>
         </section>
 
-        <section className="bg-cream py-19 md:py-section-lg">
+        <section className="bg-cream py-14 md:py-section">
           <div className={wrap}>
             <h2 className="max-w-2xl text-[clamp(2.25rem,4.4vw,4.25rem)] leading-[1.04] rise">
               Two ways to send. One <em className="text-rose">unforgettable</em> moment.
