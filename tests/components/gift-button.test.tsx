@@ -75,6 +75,26 @@ describe("Gift pop-up", () => {
     expect(within(dialog()).getByLabelText("Their mobile number")).toBeInTheDocument();
   });
 
+  it("says beside their number that texts are coming soon and the link is emailed for now", () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    toDetails();
+    expect(within(dialog()).getByLabelText("Their mobile number")).toHaveAccessibleDescription("Texts are coming soon. For now we email them the link, so check their email below.");
+  });
+
+  it("shows the texts note when the info button is pressed, and hides it again", () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    toDetails();
+    const info = within(dialog()).getByRole("button", { name: "About text messages" });
+    expect(within(dialog()).queryByRole("tooltip")).toBeNull();
+    fireEvent.click(info);
+    expect(within(dialog()).getByRole("tooltip")).toHaveTextContent("Texts are coming soon.");
+    expect(info).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(info);
+    expect(within(dialog()).queryByRole("tooltip")).toBeNull();
+  });
+
   it("says before payment that an unclaimed Call becomes store credit, not a refund", () => {
     render(<GiftButton label="Send a Call" />);
     open();

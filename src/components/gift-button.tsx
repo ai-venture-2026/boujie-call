@@ -49,6 +49,7 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
   const [details, setDetails] = useState({ senderName: "", senderEmail: "", recipientName: "", recipientPhone: "", recipientEmail: "", note: "" });
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  const [textTip, setTextTip] = useState(false);
   // The pop-up's contents are built on first open, so pages do not carry the tiers and pieces in their HTML.
   const [opened, setOpened] = useState(false);
   const set = (k: keyof typeof details) => (e: { target: { value: string } }) => setDetails({ ...details, [k]: e.target.value });
@@ -198,7 +199,32 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
                     {input("senderName", "Your name")}
                     {way === "call" && input("senderEmail", "Your email", "email", 254)}
                     {input("recipientName", "Their first name")}
-                    {way === "call" && input("recipientPhone", "Their mobile number", "tel", 20)}
+                    {way === "call" && (
+                      // Until the owner's Twilio number is registered with carriers, the link goes by email (sendLink).
+                      // Take this note out once texts are live.
+                      <div className="grid gap-1 text-[15px]">
+                        <span className="relative flex items-center gap-2">
+                          <label htmlFor={`${title}-phone`}>Their mobile number</label>
+                          <button
+                            type="button"
+                            aria-label="About text messages"
+                            aria-expanded={textTip}
+                            aria-controls={`${title}-phone-tip`}
+                            onClick={() => setTextTip(!textTip)}
+                            onMouseEnter={() => setTextTip(true)}
+                            onMouseLeave={() => setTextTip(false)}
+                            onBlur={() => setTextTip(false)}
+                            className="grid size-6 place-items-center rounded-full border border-ink/40 text-[13px] leading-none text-muted hover:border-ink hover:text-ink"
+                          >
+                            i
+                          </button>
+                          <span id={`${title}-phone-tip`} role="tooltip" hidden={!textTip} className="absolute top-full left-0 z-10 mt-2 w-64 bg-ink px-3 py-2 text-[14px] leading-snug text-cream shadow-lg">
+                            Texts are coming soon. For now we email them the link, so check their email below.
+                          </span>
+                        </span>
+                        <input id={`${title}-phone`} type="tel" required maxLength={20} value={details.recipientPhone} onChange={set("recipientPhone")} aria-describedby={`${title}-phone-tip`} className={field} />
+                      </div>
+                    )}
                     {way === "call" && input("recipientEmail", "Their email", "email", 254)}
                   </div>
                   <label className="grid gap-1 text-[15px]">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { US_STATES } from "@/lib/us-states";
 import type { ClaimPiece } from "@/lib/call-view";
 import { claimCall } from "@/lib/claim";
@@ -13,9 +13,17 @@ export function ClaimForm({ token, recipientName, pieces }: { token: string; rec
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const [sending, setSending] = useState(false);
+  const alertRef = useRef<HTMLParagraphElement>(null);
+  // A refused claim scrolls its reason into view, since the button can sit below the fold on phones.
+  useEffect(() => {
+    if (error) alertRef.current?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+  }, [error]);
 
+  // Submitted by hand, not through a form action: React clears a form after its action runs, which would
+  // wipe the address the receiver typed whenever a claim is refused.
   async function submit(form: FormData) {
     setSending(true);
+    setError("");
     const value = (k: string) => String(form.get(k) ?? "");
     const address = { name: value("name"), line1: value("line1"), line2: value("line2"), city: value("city"), state: value("state"), zip: value("zip") };
     const result = await claimCall(token, { sizes, address });
@@ -27,7 +35,13 @@ export function ClaimForm({ token, recipientName, pieces }: { token: string; rec
   if (done) return <p role="status" className="mt-10 font-serif text-3xl">{done}</p>;
 
   return (
-    <form action={submit} className="mt-10 grid gap-6">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit(new FormData(e.currentTarget));
+      }}
+      className="mt-10 grid gap-6"
+    >
       {pieces.map((p, i) => (
         <fieldset key={i}>
           <legend className="text-base">
@@ -79,15 +93,15 @@ export function ClaimForm({ token, recipientName, pieces }: { token: string; rec
           </label>
           <label className="grid gap-1 text-[15px]">
             ZIP code
-            <input name="zip" autoComplete="postal-code" inputMode="numeric" required maxLength={10} className={field} />
+            <input name="zip" autoComplete="postal-code" inputMode="numeric" required maxLength={10} pattern="\d{5}(-\d{4})?" title="5 digit ZIP code, like 10001" className={field} />
           </label>
         </div>
       </fieldset>
-      <p role="alert" className="text-base empty:hidden">
+      <p ref={alertRef} role="alert" className="bg-blush px-4 py-3 text-base text-rose-deep empty:hidden">
         {error}
       </p>
       <button type="submit" disabled={sending} className="cta cta-primary w-full sm:w-auto">
-        Claim my gift
+        {sending ? "Claiming…" : "Claim my gift"}
       </button>
     </form>
   );

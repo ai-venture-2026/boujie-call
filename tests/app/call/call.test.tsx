@@ -66,6 +66,28 @@ describe("Claim page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Claim my gift" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Choose your size."));
   });
+
+  it("keeps the address they typed when a claim is refused", async () => {
+    vi.spyOn(claimModule, "claimCall").mockResolvedValue({ ok: false, message: "Enter a 5 digit ZIP code." });
+    await page();
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: "Claim my gift" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Enter a 5 digit ZIP code."));
+    expect(screen.getByLabelText("Street address")).toHaveValue("12 Main St");
+    expect(screen.getByLabelText("City")).toHaveValue("Atlanta");
+  });
+
+  it("clears the old reason when they try again", async () => {
+    const claim = vi.spyOn(claimModule, "claimCall").mockResolvedValueOnce({ ok: false, message: "Choose your size." });
+    claim.mockImplementationOnce(() => new Promise(() => {}));
+    await page();
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: "Claim my gift" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Choose your size."));
+    fireEvent.click(screen.getByRole("button", { name: "Claim my gift" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toBeEmptyDOMElement());
+    expect(screen.getByRole("button", { name: "Claiming…" })).toBeDisabled();
+  });
 });
 
 describe("Claim page for a Call with several pieces", () => {
