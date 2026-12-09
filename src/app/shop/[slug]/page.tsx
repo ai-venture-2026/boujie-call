@@ -6,6 +6,9 @@ import { SiteHeader } from "@/components/site-header";
 import { Price, ProductView } from "@/components/product-view";
 import { getProduct, products } from "@/lib/products";
 import { getCatalog, withLive } from "@/lib/shopify";
+import { JsonLd } from "@/components/json-ld";
+import { productLd } from "@/lib/schema";
+import { formatPrice } from "@/lib/content";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -15,7 +18,26 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = getProduct((await params).slug);
-  return product ? { title: `${product.name} | Boujie Call`, description: product.description, alternates: { canonical: `/shop/${product.slug}` } } : {};
+  if (!product) return {};
+  const title = `${product.name} | Boujie Call`;
+  const description = metaDescription(product);
+  const shown = product.colorways.find((c) => !c.comingSoon && c.images[0]);
+  // A shared product link shows the piece itself, not the site-wide gift box image.
+  const images = shown ? [{ url: shown.images[0], alt: `${product.name} in ${shown.name}` }] : undefined;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/shop/${product.slug}` },
+    openGraph: { title, description, url: `/shop/${product.slug}`, ...(images && { images }) },
+    twitter: { title, description, ...(images && { images }) },
+  };
+}
+
+// Search and AI tools quote the description, so it states the facts: price, fabric, sizes, colours.
+function metaDescription(product: NonNullable<ReturnType<typeof getProduct>>): string {
+  const colours = product.colorways.filter((c) => !c.comingSoon).map((c) => c.name);
+  const facts = [`${formatPrice(product.priceCents)}`, product.fabric, `sizes ${product.sizes[0]} to ${product.sizes.at(-1)}`, colours.length ? `in ${colours.join(", ")}` : null].filter(Boolean).join(", ");
+  return `${product.description} ${product.name}: ${facts}. Ships in the US.`;
 }
 
 export const revalidate = 60;
@@ -27,6 +49,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
+      <JsonLd data={productLd(product)} />
       <SiteHeader />
       <main className="mx-auto max-w-7xl px-6 pt-10 pb-28 md:px-12 md:pt-8 short:pt-6">
         <BackLink href="/shop" className="cta group gap-3 px-6">

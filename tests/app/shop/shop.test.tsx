@@ -24,6 +24,13 @@ const unphotographed: Product = { ...set, colorways: set.colorways.map((c) => ({
 const shopCard = (href: string) => within(screen.getByRole("region", { name: "Collection" })).getAllByRole("listitem").find((c) => c.querySelector("a")?.getAttribute("href") === href);
 const modelPhoto = (card: HTMLElement | undefined, name: string) => [...(card?.querySelectorAll("img") ?? [])].find((img) => new RegExp(`studio(/|%2F)${name}`).test(img.getAttribute("src") ?? ""));
 
+// Words shoppers see: structured data scripts are for search engines and use schema.org terms.
+const visibleText = (c: Element) => {
+  const copy = c.cloneNode(true) as Element;
+  copy.querySelectorAll("script").forEach((s) => s.remove());
+  return copy.textContent ?? "";
+};
+
 describe("Shop", () => {
   it("links every colorway card to its product page", async () => {
     render(await Shop());
@@ -261,7 +268,7 @@ describe("Product button", () => {
 
   it("keeps the words the owner ruled out off the product page", async () => {
     const { container } = await renderProduct("the-romper");
-    expect(container.textContent).not.toMatch(/purchase|\bitems?\b|\bcart\b|\border\b|!/i);
+    expect(visibleText(container)).not.toMatch(/purchase|\bitems?\b|\bcart\b|\border\b|!/i);
   });
 });
 
