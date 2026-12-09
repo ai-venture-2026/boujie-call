@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import Home from "@/app/page";
 import About from "@/app/about/page";
-import SendACall from "@/app/send-a-call/page";
+import SendACall from "@/app/gifts/page";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { BAG_KEY } from "@/lib/bag";
@@ -21,7 +21,7 @@ describe("Home", () => {
   it("lists the three steps in order", async () => {
     render(await Home());
     const steps = within(screen.getByRole("list", { name: "How it works" })).getAllByRole("heading");
-    expect(steps.map((s) => s.textContent)).toEqual(["Place the Call", "They get the Call", "They pick up"]);
+    expect(steps.map((s) => s.textContent)).toEqual(["Choose the box", "Choose who chooses", "We ship to them"]);
   });
 
   it("links TikTok to the placeholder handle", () => {
@@ -50,7 +50,7 @@ describe("Home", () => {
   });
 });
 
-const pages = ["Home", "Shop", "Send a Call", "About"];
+const pages = ["Home", "Shop", "Gifts", "About"];
 const linkNames = (nav: HTMLElement) => within(nav).getAllByRole("link").map((l) => l.textContent);
 
 describe("SiteHeader", () => {
@@ -179,19 +179,19 @@ describe("Home how it works", () => {
   it("ends on a Send a Call button that opens the gift pop-up", async () => {
     render(await Home());
     const how = screen.getByRole("list", { name: "How it works" }).closest("section") as HTMLElement;
-    expect(within(how).getByRole("button", { name: "Send a Call" })).toHaveAttribute("aria-haspopup", "dialog");
+    expect(within(how).getByRole("button", { name: "Send a gift" })).toHaveAttribute("aria-haspopup", "dialog");
   });
 });
 
 describe("Menu while Send a Call is closed", () => {
   it("keeps the main menu label plain", () => {
     render(<SiteHeader />);
-    expect(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Send a Call" })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Gifts" })).toBeInTheDocument();
   });
 
   it("keeps the footer label plain", () => {
     render(<SiteFooter />);
-    expect(within(screen.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Send a Call" })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Gifts" })).toBeInTheDocument();
   });
 });
 
@@ -382,7 +382,7 @@ describe("Strict pass", () => {
   it("sets step body text at 16px", async () => {
     render(await Home());
     const list = screen.getByRole("list", { name: "How it works" });
-    expect(within(list).getByText(/Choose a gift tier/)).toHaveClass("text-base");
+    expect(within(list).getByText(/Pick a gift box/)).toHaveClass("text-base");
   });
 
   it("drops the line above the closing line", async () => {
@@ -422,7 +422,7 @@ describe("Typography", () => {
 
   it("sets step titles in Cormorant 500", async () => {
     render(await Home());
-    expect(screen.getByRole("heading", { name: "Place the Call" })).toHaveClass("font-medium");
+    expect(screen.getByRole("heading", { name: "Choose the box" })).toHaveClass("font-medium");
   });
 
   it("sets Home prices in DM Sans 500", async () => {

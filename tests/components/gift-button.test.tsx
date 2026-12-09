@@ -56,6 +56,12 @@ describe("Gift pop-up", () => {
     expect(prices).toEqual([true, true, true]);
   });
 
+  it("starts on the box its button names", () => {
+    render(<GiftButton label="Send a Call" box="The Boujie Experience" />);
+    open();
+    expect(checked("Choose a Call")).toHaveAttribute("aria-label", "The Boujie Experience");
+  });
+
   it("offers only pieces Shopify prices", async () => {
     render(<GiftButton label="Send a Call" />);
     open();
@@ -348,6 +354,29 @@ describe("Send a Box in the gift pop-up", () => {
     expect(within(dialog()).getByText("Coming soon")).toBeInTheDocument();
   });
 
+  it("shows the chosen box's photo, and changes it with the box", () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    asBox();
+    expect(within(dialog()).queryByRole("img")).toBeNull();
+    pick("Choose a box", "The Signature Call");
+    pick("Piece 1: choose a piece", "The Romper");
+    pick("Piece 1: choose a colour", "Mocha");
+    expect(within(dialog()).getByRole("img")).toHaveAccessibleName(/rose piece and a black piece, slippers/);
+    pick("Choose a box", "The Mini Call");
+    expect(within(dialog()).getByRole("img").getAttribute("src")).toContain("mini-call");
+  });
+
+  it("shows the box's photo in a Call until a piece and colour are chosen", () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    pick("Choose a Call", "The Boujie Experience");
+    expect(within(dialog()).getByRole("img").getAttribute("src")).toContain("boujie-experience");
+    pick("Choose a piece", "The Romper");
+    pick("Choose a colour", "Mocha");
+    expect(within(dialog()).getByRole("img")).toHaveAccessibleName("The Romper in Mocha");
+  });
+
   it("asks for one piece slot per piece in the box", () => {
     render(<GiftButton label="Send a Call" />);
     open();
@@ -481,5 +510,26 @@ describe("Sold-out sizes in Send a Box", () => {
     fireEvent.click(within(dialog()).getByRole("button", { name: "Close" }));
     open();
     await waitFor(() => expect(vi.mocked(fetch).mock.calls.filter(([url]) => url === "/api/stock")).toHaveLength(2));
+  });
+});
+
+describe("Gift pop-up tells the two ways apart", () => {
+  it("says who chooses in each way, with no channel named", async () => {
+    const { GiftButton } = await import("@/components/gift-button");
+    const { render, screen, fireEvent } = await import("@testing-library/react");
+    render(<GiftButton label="Send a gift" />);
+    fireEvent.click(screen.getByRole("button", { name: "Send a gift" }));
+    expect(screen.getByText("You choose their pieces, sizes and colours, and enter their address. We ship straight to them.")).toBeInTheDocument();
+    expect(screen.getByText("They choose their own size, colour and address from a private link.")).toBeInTheDocument();
+  });
+
+  it("opens a Send a Box button on Send a Box even once Calls open", async () => {
+    vi.stubEnv("NEXT_PUBLIC_CALLS_OPEN", "true");
+    const { GiftButton } = await import("@/components/gift-button");
+    const { render, screen, fireEvent } = await import("@testing-library/react");
+    render(<GiftButton label="Send a Box" way="box" />);
+    fireEvent.click(screen.getByRole("button", { name: "Send a Box" }));
+    vi.unstubAllEnvs();
+    expect(screen.getByRole("radio", { name: "Send a Box" })).toBeChecked();
   });
 });

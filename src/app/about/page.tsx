@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { GiftButton } from "@/components/gift-button";
+import { giftLabel } from "@/lib/content";
 import { ClosingBanner } from "@/components/closing-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -46,7 +47,7 @@ export default function About() {
             <div className="mt-10 max-w-md space-y-6 text-base leading-relaxed text-muted md:text-lg">
               <p>
                 A Boujie Call isn&apos;t just a gift. It&apos;s a feeling. That moment when a beautifully wrapped box arrives and you already know: someone was thinking about you. We created
-                Boujie Call so that feeling could be sent to anyone, anywhere, anytime.
+                Boujie Call so that feeling could be sent to anyone, anywhere in the United States, anytime.
               </p>
               <p>Whether it&apos;s from your person, your best friend, or yourself, a Boujie Call says: you deserve softness, luxury, and a moment that&apos;s completely yours.</p>
             </div>
@@ -88,7 +89,7 @@ export default function About() {
           }
           line="Choose their gift and write your note. We handle the rest."
         >
-          <GiftButton label="Send a Call" />
+          <GiftButton label={giftLabel()} />
         </ClosingBanner>
       </main>
       <SiteFooter />

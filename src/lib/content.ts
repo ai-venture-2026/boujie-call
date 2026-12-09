@@ -1,4 +1,4 @@
-export type Tier = { name: string; priceCents: number | null; contents: string; handle: string; pieces: number };
+export type Tier = { name: string; priceCents: number | null; contents: string; handle: string; pieces: number; photo: string; alt: string };
 export type Social = { label: string; handle: string; url: string };
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -32,26 +32,36 @@ export const holidayLines = (now: Date) => holiday.find((h) => now.getTime() < h
 
 export const holidayLine = (now: Date): string | null => holidayLines(now)?.line ?? null;
 
+// Home: one gift, two ways to send it (Alex, 2026-12-09). Neither way names a channel until texts are approved.
 export const steps = [
   {
-    title: "Place the Call",
-    body: "Choose a gift tier and write them a personal message. All you need is their first name and email.",
+    title: "Choose the box",
+    body: "Pick a gift box and write them a personal note.",
   },
   {
-    title: "They get the Call",
-    body: "They get an email with your message inside and a link to claim their gift.",
+    title: "Choose who chooses",
+    body: "Send a Box and you pick their pieces, sizes and colours. Send a Call and they pick their own from a private link.",
   },
   {
-    title: "They pick up",
-    body: "They choose their size and style, and we ship it, beautifully wrapped, to their door.",
+    title: "We ship to them",
+    body: "In our blush box with black satin ribbon, straight to their door.",
   },
 ];
 
 // The owner's gift boxes, 2026-12-02. Names stay as saved Calls reference them; handle is the box product in Shopify.
 export const tiers: Tier[] = [
-  { name: "The Mini Call", handle: "mini-call", pieces: 1, priceCents: 7500, contents: "One piece, a satin eye mask and a scrunchie." },
-  { name: "The Signature Call", handle: "signature-call", pieces: 2, priceCents: 15000, contents: "Two pieces, an eye mask, a scrunchie and slippers." },
-  { name: "The Boujie Experience", handle: "boujie-experience", pieces: 3, priceCents: 25000, contents: "Three pieces, a satin robe, slippers, an eye mask, a scrunchie and a candle." },
+  {
+    name: "The Mini Call", handle: "mini-call", pieces: 1, priceCents: 7500, contents: "One piece, a satin eye mask and a scrunchie.",
+    photo: "/images/send-a-call/mini-call.webp", alt: "An open blush box holding a folded rose piece, a satin eye mask, a scrunchie and a note",
+  },
+  {
+    name: "The Signature Call", handle: "signature-call", pieces: 2, priceCents: 15000, contents: "Two pieces, an eye mask, a scrunchie and slippers.",
+    photo: "/images/send-a-call/signature-call.webp", alt: "An open blush box holding a rose piece and a black piece, slippers, an eye mask, a scrunchie and a note",
+  },
+  {
+    name: "The Boujie Experience", handle: "boujie-experience", pieces: 3, priceCents: 25000, contents: "Three pieces, a satin robe, slippers, an eye mask, a scrunchie and a candle.",
+    photo: "/images/send-a-call/boujie-experience.webp", alt: "An open blush box holding rose, blue and black pieces, a satin robe, slippers, an eye mask, a scrunchie, a candle and a note",
+  },
 ];
 
 // Placeholder handles: confirm both with the owner before launch.
@@ -63,7 +73,7 @@ export const socials: Social[] = [
 export const pages = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
-  { href: "/send-a-call", label: "Send a Call" },
+  { href: "/gifts", label: "Gifts" },
   { href: "/about", label: "About" },
 ];
 
@@ -93,13 +103,34 @@ export const heroSlides: HeroSlide[] = [
   { src: "/images/hero/brown-romper-studio.webp", alt: "A woman sits with one knee raised in The Romper in Mocha", slug: "the-romper", piece: "The Romper", colorway: "Mocha", focus: "52% 40%", text: "ink" },
 ];
 
-// Send a Call page. From the owner's prompts; add-ons stay out until confirmed.
-export const callSteps = [
-  { title: "You choose their tier", body: "Pick the gift tier that feels like them." },
-  { title: "You write your message", body: "A personal note, tucked inside their box." },
-  { title: "They get the Call", body: "They get an email with your note and a link to claim their gift." },
-  { title: "They pick up", body: "They open their claim link, choose their size and style, and we ship to their door." },
-];
+// Send a Call page: the two ways to send, side by side, so a Box is never mistaken for a Call (Alex, 2026-12-09).
+export const giftWays = [
+  {
+    way: "box",
+    name: "Send a Box",
+    line: "You choose everything.",
+    steps: [
+      { title: "Choose the box", body: "Pick the box and the pieces inside." },
+      { title: "Choose for them", body: "Their sizes and colours, and your note." },
+      { title: "Add their address", body: "You type it at checkout." },
+      { title: "We ship to them", body: "Straight to their door." },
+    ],
+  },
+  {
+    way: "call",
+    name: "Send a Call",
+    line: "They choose.",
+    steps: [
+      { title: "Choose the box", body: "Pick the box and write your note." },
+      { title: "They get a private link", body: "No size or address needed from you." },
+      { title: "They choose", body: "Their own size, colour and address." },
+      { title: "We ship to them", body: "They have 30 days to claim. If they don't, its value comes back to you as credit." },
+    ],
+  },
+] as const;
+
+// Main gift buttons stay neutral while Calls are closed, because they open on Send a Box.
+export const giftLabel = () => (callsOpen() ? "Send a Call" : "Send a gift");
 
 export const boxContents = [
   { name: "The pieces", note: "One in the Mini Call, two in the Signature Call, three in the Boujie Experience." },

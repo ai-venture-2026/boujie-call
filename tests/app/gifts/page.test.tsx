@@ -1,6 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
-import SendACall from "@/app/send-a-call/page";
+import SendACall from "@/app/gifts/page";
 import Home from "@/app/page";
+
+// Words shoppers see: structured data scripts are for search engines and use schema.org terms.
+const visibleText = (c: Element) => {
+  const copy = c.cloneNode(true) as Element;
+  copy.querySelectorAll("script").forEach((s) => s.remove());
+  return copy.textContent ?? "";
+};
 
 describe("Send a Call page", () => {
   it("titles the page Place your Boujie Call.", () => {
@@ -20,23 +27,37 @@ describe("Send a Call page", () => {
     expect(within(hero).getByRole("img").getAttribute("src")).toContain("hero-rose-slip");
   });
 
-  it("opens the gift pop-up from the hero", () => {
+  it("opens the gift pop-up from the hero, with a neutral label while Calls are closed", () => {
     render(<SendACall />);
     const hero = screen.getByRole("heading", { level: 1 }).closest("section") as HTMLElement;
-    expect(within(hero).getByRole("button", { name: "Send a Call" })).toHaveAttribute("aria-haspopup", "dialog");
+    expect(within(hero).getByText("Gift boxes")).toBeInTheDocument();
+    expect(within(hero).getByRole("button", { name: "Send a gift" })).toHaveAttribute("aria-haspopup", "dialog");
   });
 
-  it("marks the page Coming soon while it is closed", () => {
+  it("names the hero button Send a Call once Calls open", () => {
+    vi.stubEnv("NEXT_PUBLIC_CALLS_OPEN", "true");
     render(<SendACall />);
+    vi.unstubAllEnvs();
     const hero = screen.getByRole("heading", { level: 1 }).closest("section") as HTMLElement;
-    expect(within(hero).getByText("Send a Call, Coming soon")).toBeInTheDocument();
+    expect(within(hero).getByRole("button", { name: "Send a Call" })).toBeInTheDocument();
+  });
+
+  it("marks only Send a Call Coming soon while it is closed", () => {
+    const { container } = render(<SendACall />);
+    const call = container.querySelector('[data-way="call"]') as HTMLElement;
+    const box = container.querySelector('[data-way="box"]') as HTMLElement;
+    expect(within(call).getByText("Coming soon")).toBeInTheDocument();
+    expect(within(call).getByRole("button", { name: "Opens soon" })).toBeDisabled();
+    expect(within(box).queryByText("Coming soon")).toBeNull();
+    expect(within(box).getByRole("button", { name: "Send a Box" })).toHaveAttribute("aria-haspopup", "dialog");
   });
 
   it("drops Coming soon once it opens", () => {
     vi.stubEnv("NEXT_PUBLIC_CALLS_OPEN", "true");
-    render(<SendACall />);
+    const { container } = render(<SendACall />);
     vi.unstubAllEnvs();
     expect(screen.queryByText(/Coming soon/)).toBeNull();
+    expect(within(container.querySelector('[data-way="call"]') as HTMLElement).getByRole("button", { name: "Send a Call" })).toHaveAttribute("aria-haspopup", "dialog");
   });
 
   it("never offers the waitlist", () => {
@@ -45,10 +66,18 @@ describe("Send a Call page", () => {
   });
 
 
-  it("lists the four steps in order", () => {
+  it("sets Send a Box and Send a Call side by side, each with its own steps", () => {
     render(<SendACall />);
-    const steps = within(screen.getByRole("list", { name: "How a Call works" })).getAllByRole("heading");
-    expect(steps.map((s) => s.textContent)).toEqual(["You choose their tier", "You write your message", "They get the Call", "They pick up"]);
+    const titles = (name: string) => within(screen.getByRole("list", { name })).getAllByRole("listitem").map((li) => li.querySelector("span > span")?.textContent);
+    expect(titles("How Send a Box works")).toEqual(["Choose the box", "Choose for them", "Add their address", "We ship to them"]);
+    expect(titles("How Send a Call works")).toEqual(["Choose the box", "They get a private link", "They choose", "We ship to them"]);
+  });
+
+  it("says who chooses in each way", () => {
+    render(<SendACall />);
+    expect(screen.getByText("You choose everything.")).toBeInTheDocument();
+    expect(screen.getByText("They choose.")).toBeInTheDocument();
+    expect(screen.getByText("Their own size, colour and address.")).toBeInTheDocument();
   });
 
   it("lists the seven things across the boxes, each with the boxes that hold it", () => {
@@ -72,9 +101,9 @@ describe("Send a Call page", () => {
     expect(main.getByText("Three pieces, a satin robe, slippers, an eye mask, a scrunchie and a candle.")).toBeInTheDocument();
   });
 
-  it("says the note is tucked inside the box", () => {
+  it("says unclaimed Calls come back as credit after 30 days", () => {
     render(<SendACall />);
-    expect(screen.getByText("A personal note, tucked inside their box.")).toBeInTheDocument();
+    expect(screen.getByText(/30 days to claim.*credit/)).toBeInTheDocument();
   });
 
   it("drops Price to come", () => {
@@ -93,14 +122,34 @@ describe("Send a Call page", () => {
     expect(screen.queryByText("Contents confirmed at launch.")).toBeNull();
   });
 
-  it("keeps the ruled out words off Send a Call", () => {
-    const { container } = render(<SendACall />);
-    expect(container.textContent).not.toMatch(/purchase|\bitems?\b|\bcart\b|\border\b|!/i);
+  it("shows each box open, with its own photo", () => {
+    render(<SendACall />);
+    const boxes = screen.getAllByRole("article");
+    expect(boxes.map((b) => within(b).getByRole("img").getAttribute("src"))).toEqual([
+      expect.stringContaining("mini-call"),
+      expect.stringContaining("signature-call"),
+      expect.stringContaining("boujie-experience"),
+    ]);
+    expect(within(boxes[2]).getByRole("img")).toHaveAccessibleName(/robe.*candle/);
   });
 
-  it("describes the Call as an email", () => {
+  it("gives each box a button that opens the gift pop-up", () => {
+    render(<SendACall />);
+    const buttons = screen.getAllByRole("article").map((b) => within(b).getByRole("button"));
+    expect(buttons.map((b) => b.firstChild?.textContent)).toEqual(["Choose this box", "Choose this box", "Choose this box"]);
+    expect(buttons.map((b) => b.textContent)).toEqual(["Choose this box, The Mini Call", "Choose this box, The Signature Call", "Choose this box, The Boujie Experience"]);
+    expect(buttons.every((b) => b.getAttribute("aria-haspopup") === "dialog")).toBe(true);
+  });
+
+  it("keeps the ruled out words off Send a Call", () => {
     const { container } = render(<SendACall />);
-    expect(container.textContent).toMatch(/get an email/);
+    expect(visibleText(container)).not.toMatch(/purchase|\bitems?\b|\bcart\b|\border\b|!/i);
+  });
+
+  it("names no channel for the Call link until texts are approved", () => {
+    const { container } = render(<SendACall />);
+    expect(container.textContent).toMatch(/private link/);
+    expect(container.textContent).not.toMatch(/\bemail\b|\btext\b/i);
   });
 });
 
@@ -117,9 +166,9 @@ describe("Send a Call on phones", () => {
     expect(hero.firstElementChild).toHaveClass("h-[calc(100svh_-_6.75rem_-_var(--holiday-bar,0px))]");
   });
 
-  it("lays the four steps in one column on phones", () => {
-    render(<SendACall />);
-    expect(screen.getByRole("list", { name: "How a Call works" })).toHaveClass("grid-cols-1");
+  it("stacks the two ways in one column on phones", () => {
+    const { container } = render(<SendACall />);
+    expect(container.querySelector('[data-way="box"]')?.parentElement).toHaveClass("grid-cols-1", "md:grid-cols-2");
   });
 });
 
@@ -148,7 +197,7 @@ describe("Send a Call close", () => {
 
   it("ends on the gift button", () => {
     const { container } = render(<SendACall />);
-    expect(within(close(container)).getByRole("button", { name: "Send a Call" })).toHaveAttribute("aria-haspopup", "dialog");
+    expect(within(close(container)).getByRole("button", { name: "Send a gift" })).toHaveAttribute("aria-haspopup", "dialog");
   });
 });
 
@@ -161,5 +210,32 @@ describe("Call channel across pages", () => {
   it("drops the old email wording on Send a Call", () => {
     const { container } = render(<SendACall />);
     expect(container.textContent).not.toMatch(/name and number/);
+  });
+});
+
+describe("Gifts page address", () => {
+  it("lives at /gifts under the title Gifts", async () => {
+    const { metadata } = await import("@/app/gifts/page");
+    expect(metadata.title).toBe("Gifts | Boujie Call");
+    expect(metadata.alternates?.canonical).toBe("/gifts");
+  });
+
+  it("sends the old /send-a-call address to /gifts for good", async () => {
+    const config = (await import("../../../next.config")).default;
+    expect(await config.redirects?.()).toEqual([{ source: "/send-a-call", destination: "/gifts", permanent: true }]);
+  });
+
+  it("keeps the owner's heading", () => {
+    render(<SendACall />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Place your Boujie Call.");
+  });
+});
+
+describe("Two ways spacing", () => {
+  it("uses the standard section spacing, not the large one", () => {
+    render(<SendACall />);
+    const section = screen.getByRole("heading", { name: /Two ways to send/ }).closest("section");
+    expect(section).toHaveClass("py-14", "md:py-section");
+    expect(section).not.toHaveClass("md:py-section-lg");
   });
 });

@@ -10,7 +10,7 @@ import { metadata as home } from "@/app/page";
 import { metadata as shop } from "@/app/shop/page";
 import { generateMetadata as productMetadata } from "@/app/shop/[slug]/page";
 import { metadata as about } from "@/app/about/page";
-import { metadata as sendACall } from "@/app/send-a-call/page";
+import { metadata as sendACall } from "@/app/gifts/page";
 import { metadata as help } from "@/app/help/page";
 import { metadata as privacy } from "@/app/privacy/page";
 import { metadata as terms } from "@/app/terms/page";
@@ -37,7 +37,7 @@ describe("sitemap", () => {
     expect(sitemap().map((e) => e.url)).toEqual([
       "https://boujiecall.com/",
       "https://boujiecall.com/shop",
-      "https://boujiecall.com/send-a-call",
+      "https://boujiecall.com/gifts",
       "https://boujiecall.com/about",
       "https://boujiecall.com/shop/the-slip-dress",
       "https://boujiecall.com/shop/the-boujie-set",
@@ -122,7 +122,7 @@ describe("canonical links", () => {
     "/shop/the-boujie-set": () => product("the-boujie-set"),
     "/shop/the-romper": () => product("the-romper"),
     "/about": () => about,
-    "/send-a-call": () => sendACall,
+    "/gifts": () => sendACall,
     "/help": () => help,
     "/privacy": () => privacy,
     "/terms": () => terms,

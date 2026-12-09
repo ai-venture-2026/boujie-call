@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import Shop from "@/app/shop/page";
 import Home from "@/app/page";
-import SendACall from "@/app/send-a-call/page";
+import SendACall from "@/app/gifts/page";
 import ProductPage from "@/app/shop/[slug]/page";
 import * as productsModule from "@/lib/products";
 import { colorwaySlug, products, type Product } from "@/lib/products";
@@ -23,6 +23,13 @@ afterEach(() => vi.restoreAllMocks());
 const unphotographed: Product = { ...set, colorways: set.colorways.map((c) => ({ ...c, images: [], gallery: undefined })) };
 const shopCard = (href: string) => within(screen.getByRole("region", { name: "Collection" })).getAllByRole("listitem").find((c) => c.querySelector("a")?.getAttribute("href") === href);
 const modelPhoto = (card: HTMLElement | undefined, name: string) => [...(card?.querySelectorAll("img") ?? [])].find((img) => new RegExp(`studio(/|%2F)${name}`).test(img.getAttribute("src") ?? ""));
+
+// Words shoppers see: structured data scripts are for search engines and use schema.org terms.
+const visibleText = (c: Element) => {
+  const copy = c.cloneNode(true) as Element;
+  copy.querySelectorAll("script").forEach((s) => s.remove());
+  return copy.textContent ?? "";
+};
 
 describe("Shop", () => {
   it("links every colorway card to its product page", async () => {
@@ -261,7 +268,7 @@ describe("Product button", () => {
 
   it("keeps the words the owner ruled out off the product page", async () => {
     const { container } = await renderProduct("the-romper");
-    expect(container.textContent).not.toMatch(/purchase|\bitems?\b|\bcart\b|\border\b|!/i);
+    expect(visibleText(container)).not.toMatch(/purchase|\bitems?\b|\bcart\b|\border\b|!/i);
   });
 });
 
@@ -282,12 +289,12 @@ describe("Shop collection", () => {
 
   it("opens the gift pop-up from below the grid", async () => {
     render(await Shop());
-    expect(screen.getByRole("button", { name: "Sending it as a gift? Place a Call" })).toHaveAttribute("aria-haspopup", "dialog");
+    expect(screen.getByRole("button", { name: "Send it as a gift" })).toHaveAttribute("aria-haspopup", "dialog");
   });
 
   it("draws the gift button as an outlined pill", async () => {
     render(await Shop());
-    expect(screen.getByRole("button", { name: "Sending it as a gift? Place a Call" })).toHaveClass("cta");
+    expect(screen.getByRole("button", { name: "Send it as a gift" })).toHaveClass("cta");
   });
 
   it("heads the cards by piece", async () => {

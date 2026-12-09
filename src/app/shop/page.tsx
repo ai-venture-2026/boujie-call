@@ -5,13 +5,16 @@ import { ShopGrid, ShopGridLive } from "@/components/shop-grid";
 import { GiftButton } from "@/components/gift-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { callsOpen } from "@/lib/content";
 import { products } from "@/lib/products";
 import { getCatalog, withLive } from "@/lib/shopify";
+import { JsonLd } from "@/components/json-ld";
+import { shopLd } from "@/lib/schema";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/shop" },
   title: "Shop | Boujie Call",
-  description: "The Slip Dress, The Boujie Set and The Romper. Nightwear pieces in sizes S to XL.",
+  description: "The Slip Dress, The Boujie Set and The Romper: soft stretch nightwear in 76% nylon, 24% spandex, sizes S to XL. Free US shipping on $70 or more.",
 };
 
 export const revalidate = 60;
@@ -20,6 +23,7 @@ export default async function Shop() {
   const live = withLive(products, await getCatalog());
   return (
     <>
+      <JsonLd data={shopLd(live)} />
       <SiteHeader />
       <main>
         <section data-nav="dark" className="grid bg-ribbon text-blush md:h-[60svh] md:min-h-[460px] md:grid-cols-[38fr_62fr]">
@@ -35,7 +39,7 @@ export default async function Shop() {
           <ShopGridLive products={live} />
         </Suspense>
         <p className="-mt-6 pb-20 text-center md:-mt-10 md:pb-28">
-          <GiftButton label="Sending it as a gift? Place a Call" className="cta" />
+          <GiftButton label={callsOpen() ? "Sending it as a gift? Place a Call" : "Send it as a gift"} className="cta" />
         </p>
       </main>
       <SiteFooter />

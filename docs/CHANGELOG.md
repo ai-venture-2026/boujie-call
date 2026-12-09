@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Gift pop-up photo: the photo beside the gift choices shows the chosen box, so it is no longer blank with Send a Box. In a Call it shows the box until a piece and colour are chosen, then that piece. Before any choice it stays empty, and phones still hide it.
+- Gift box photos on Send a Call: each of the three boxes shows an open-box photo of what it holds, on the site pink, with a Choose this box button that opens the gift pop-up with that box already chosen. Screen readers hear which box each button is for. The boxes sit in three columns from 1024px wide and stack below that. The photos are generated stand-ins until photos of the owner's sample box arrive.
+
 - Claim page: when a claim is refused, the address the receiver typed stays in the form instead of being cleared, the reason shows in a pink box scrolled into view, and the button reads Claiming… while it works.
 - Texts coming soon: in the gift pop-up, an info button beside Their mobile number says texts are coming soon and the link is emailed for now, until the owner's Twilio number is registered with carriers. It opens on hover, focus or tap, and screen readers read it with the field.
 - Send a Call's Shopify sign-in: making the shipping order and the store credit now uses an app from Shopify's Dev Dashboard, through its Client ID and secret (`SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`), in place of a permanent Admin token, which Shopify stopped issuing to new store apps in January 2026. The site gets a token that lasts about 24 hours and renews it by itself. Shoppers see no change.

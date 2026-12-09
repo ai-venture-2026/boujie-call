@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { ClosingBanner } from "@/components/closing-banner";
 import { GiftButton } from "@/components/gift-button";
 import { HeroCarousel } from "@/components/hero-carousel";
-import { steps } from "@/lib/content";
+import { giftLabel, steps } from "@/lib/content";
 import { Price } from "@/components/product-view";
 import { AvailabilityPill } from "@/components/availability-pill";
 import { CardPhoto } from "@/components/card-photo";
@@ -33,7 +33,7 @@ function PieceCard({ product }: { product: Product }) {
   const status = product.comingSoon ? "Coming soon" : product.colorways.filter((c) => !c.comingSoon).every((c) => availability(product, c.name) === "Sold out") ? "Sold out" : null;
   return (
     <Link href={productHref(product.slug, first.name)} className="group block">
-      <CardPhoto ghost={first.images[0]} model={first.gallery?.[0]?.src} sizes="(min-width: 1280px) 400px, (min-width: 640px) 30vw, 50vw" className="relative aspect-[4/5] overflow-hidden border-[0.5px] border-card-border bg-stone">
+      <CardPhoto ghost={first.images[0]} alt={`${product.name} in ${first.name}`} model={first.gallery?.[0]?.src} sizes="(min-width: 1280px) 400px, (min-width: 640px) 30vw, 50vw" className="relative aspect-[4/5] overflow-hidden border-[0.5px] border-card-border bg-stone">
         <AvailabilityPill label={status} />
       </CardPhoto>
       <h3 className="mt-3 truncate text-xl font-medium md:mt-5 md:text-[26px]">{product.name}</h3>
@@ -103,7 +103,7 @@ export default async function Home() {
             ))}
           </ol>
           <div className="mt-14 flex justify-center px-6 md:mt-20">
-            <GiftButton label="Send a Call" className="cta" />
+            <GiftButton label={giftLabel()} className="cta" />
           </div>
         </section>
 

@@ -85,12 +85,7 @@ describe("Owner's help answers", () => {
 
   it("explains what happens to a gift that is never claimed", () => {
     render(HelpPage());
-    expect(screen.getByText(/full amount comes back to you as store credit that never expires/)).toHaveTextContent("90 days");
-  });
-
-  it("says unclaimed Calls are not refunded", () => {
-    render(HelpPage());
-    expect(screen.getByText(/full amount comes back to you as store credit/)).toHaveTextContent("Calls are not refunded.");
+    expect(screen.getByText("If your gift isn't claimed within 30 days, its value comes back to you as credit toward your next gift.")).toBeInTheDocument();
   });
 
   it("answers how to find your size", () => {
@@ -109,7 +104,7 @@ describe("Owner's help answers", () => {
   });
 
   it("describes only the answered topics to search engines", () => {
-    expect(helpMetadata.description).toBe("How Send a Call works, shipping, returns, what happens to an unclaimed gift, and how to reach us.");
+    expect(helpMetadata.description).toBe("Shipping times and costs, returns, Send a Box and Send a Call, what happens to an unclaimed gift, and how to reach us.");
   });
 });
 

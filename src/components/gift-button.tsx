@@ -13,9 +13,8 @@ const field = "h-12 w-full border border-ink/40 bg-white/80 px-4 text-base text-
 const pill = "cursor-pointer rounded-full border-[0.5px] border-ink/25 px-4 py-2.5 text-base transition-colors hover:border-pink has-checked:border-pink has-checked:bg-blush has-focus-visible:outline-2 has-disabled:cursor-not-allowed has-disabled:text-muted has-disabled:line-through has-disabled:hover:border-ink/25";
 
 // One pop-up for every gift button: step 1 picks how it arrives and the gift, step 2 who it is from and for.
-// Both ways: the sender picks a piece and colour for each piece in the box and pays now. Send a Box adds sizes and
-// ships to the address typed at checkout; with Send a Call the receiver picks sizes and address from a texted link.
-export function GiftButton({ label, className = "cta cta-primary", start }: { label: string; className?: string; start?: { slug: string; colorway: string } }) {
+// Send a Box: the sender picks every piece and pays now. Send a Call: the receiver picks later.
+export function GiftButton({ label, className = "cta cta-primary", start, box: startBox, hint, way: startWay }: { label: string; className?: string; start?: { slug: string; colorway: string }; box?: string; hint?: string; way?: "box" | "call" }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const host = useSyncExternalStore(() => () => {}, () => document.body, () => null);
@@ -24,14 +23,21 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
   const pieces = priced.length ? priced : products;
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [way, setWay] = useState<"box" | "call">(callsOpen() ? "call" : "box");
+  const [way, setWay] = useState<"box" | "call">(startWay === "box" || !callsOpen() ? "box" : "call");
   type Slot = { slug: string; colorway: string; size: string };
-  const startColour = start && products.find((p) => p.slug === start.slug)?.colorways.some((c) => c.name === start.colorway && !c.comingSoon) ? start.colorway : "";
-  const [slots, setSlots] = useState<Slot[]>(start ? [{ slug: start.slug, colorway: startColour, size: "" }] : []);
-  // Nothing is chosen for the shopper; Send as a gift on a product page starts piece 1 on that piece and colour.
-  const [tier, setTier] = useState("");
+  const [slots, setSlots] = useState<Slot[]>(start ? [{ slug: start.slug, colorway: start.colorway, size: "" }] : []);
+  // Nothing is chosen for the shopper; Send as a gift on a product page starts on that piece and colour, a box's own button on that box.
+  const [tier, setTier] = useState(startBox ?? "");
+  const [slug, setSlug] = useState(start?.slug ?? "");
+  const piece = products.find((p) => p.slug === slug);
+  const [colorway, setColorway] = useState(start && products.find((p) => p.slug === start.slug)?.colorways.some((c) => c.name === start.colorway && !c.comingSoon) ? start.colorway : "");
+  const colour = piece?.colorways.find((c) => c.name === colorway && !c.comingSoon);
   const box = tiers.find((t) => t.name === tier);
-  const chosen = Array.from({ length: box?.pieces ?? 1 }, (_, i) => slots[i] ?? { slug: "", colorway: "", size: "" });
+  // A Box shows the box it sends; a Call shows the chosen piece once it has one, the box until then.
+  const piecePhoto = way === "call" ? (colour?.gallery?.[0]?.src ?? colour?.images[0]) : undefined;
+  const photo = piecePhoto ?? box?.photo;
+  const photoAlt = piecePhoto ? `${piece?.name} in ${colorway}` : (box?.alt ?? "");
+  const chosen = Array.from({ length: way === "box" ? (box?.pieces ?? 1) : 0 }, (_, i) => slots[i] ?? { slug: "", colorway: "", size: "" });
   const slotPiece = (s: Slot) => pieces.find((p) => p.slug === s.slug);
   const slotColour = (s: Slot) => slotPiece(s)?.colorways.find((c) => c.name === s.colorway && !c.comingSoon);
   const piece = slotPiece(chosen[0]);
@@ -83,6 +89,7 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
           dialog.current?.showModal();
         }} className={className}>
         {label}
+        {hint && <span className="sr-only">{hint}</span>}
       </button>
       {host &&
         createPortal(
@@ -105,11 +112,11 @@ export function GiftButton({ label, className = "cta cta-primary", start }: { la
               {step === 1 ? (
                 <div className="mt-6 grid gap-6 sm:grid-cols-[9rem_1fr]">
                   <div className="relative aspect-[3/4] overflow-hidden bg-stone max-sm:hidden">
-                    {photo && <Image src={photo} alt={`${piece?.name} in ${colorway}`} fill sizes="9rem" className="object-cover" />}
+                    {photo && <Image src={photo} alt={photoAlt} fill sizes="9rem" className="object-cover" />}
                   </div>
                   <div className="grid gap-5">
                     <div role="radiogroup" aria-label="How should it arrive?" className="grid gap-2">
-                      {([["box", "Send a Box", "You choose their pieces. We ship to their door."], ["call", "Send a Call", "They choose their size, from a link we text them."]] as const).map(([w, name, line]) => (
+                      {([["box", "Send a Box", "You choose their pieces, sizes and colours, and enter their address. We ship straight to them."], ["call", "Send a Call", "They choose their own size, colour and address from a private link."]] as const).map(([w, name, line]) => (
                         <label key={w} className="flex cursor-pointer items-start justify-between gap-4 border-[0.5px] border-ink/20 px-4 py-3 has-checked:border-pink has-checked:bg-blush has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:outline-2">
                           <input type="radio" name={`${title}-way`} aria-label={name} className="sr-only" disabled={w === "call" && !callsOpen()} checked={way === w} onChange={() => (w === "box" || callsOpen()) && setWay(w)} />
                           <span>
