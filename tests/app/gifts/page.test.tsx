@@ -73,11 +73,12 @@ describe("Send a Call page", () => {
     expect(titles("How Send a Call works")).toEqual(["Choose the box", "They get a private link", "They choose", "We ship to them"]);
   });
 
-  it("says who chooses in each way", () => {
+  it("says who chooses in each way: the sender picks a Call's pieces and colours, the receiver the size and address", () => {
     render(<SendACall />);
     expect(screen.getByText("You choose everything.")).toBeInTheDocument();
-    expect(screen.getByText("They choose.")).toBeInTheDocument();
-    expect(screen.getByText("Their own size, colour and address.")).toBeInTheDocument();
+    expect(screen.getByText("They choose their size.")).toBeInTheDocument();
+    expect(screen.getByText("Pick the box, the pieces and their colours, and write your note.")).toBeInTheDocument();
+    expect(screen.getByText("Their own size and address.")).toBeInTheDocument();
   });
 
   it("lists the seven things across the boxes, each with the boxes that hold it", () => {
@@ -101,9 +102,9 @@ describe("Send a Call page", () => {
     expect(main.getByText("Three pieces, a satin robe, slippers, an eye mask, a scrunchie and a candle.")).toBeInTheDocument();
   });
 
-  it("says unclaimed Calls come back as credit after 30 days", () => {
+  it("says unclaimed Calls come back as store credit that never expires after 90 days", () => {
     render(<SendACall />);
-    expect(screen.getByText(/30 days to claim.*credit/)).toBeInTheDocument();
+    expect(screen.getByText(/90 days to claim.*store credit that never expires/)).toBeInTheDocument();
   });
 
   it("drops Price to come", () => {

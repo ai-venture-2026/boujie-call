@@ -25,6 +25,15 @@
 }
 
 @layer base {
+  /* Tailwind v4 leaves buttons on the default arrow; every action shows the hand. Disabled ones keep the arrow,
+     and a cursor set on the element itself (cursor-not-allowed on sold-out sizes) still wins over this layer. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  label:has(> input:is([type="radio"], [type="checkbox"]):not(:disabled)) {
+    cursor: pointer;
+  }
   body:has(> [data-holiday-bar]) {
     --holiday-bar: 3rem;
   }

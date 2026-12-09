@@ -9,8 +9,10 @@ Problems noticed while building and deliberately left for later. One line each, 
 ## Soon
 
 ### Send a Call
-- The Neon claim update must also require `expires_at > now()`, so a link that expires between the check and the write cannot be claimed. (src/lib/neon-store.ts) 2026-11-12
-- Set `expiresAt` 30 days after the gift message and email the sender a code to resend an unclaimed gift (owner rule 2026-11-24). Help already promises it, so this blocks switching gifting on. (src/lib/send-call.ts) 2026-11-24
+- The day 75 email asks the sender to email support to resend or redirect a Call; build a sender page with its own link so they can do it themselves. (src/lib/call-messages.ts) 2026-12-09
+- Two receivers can both claim the last unit of a size; the second claim's Shopify order may oversell. Check Shopify's oversell setting on draft orders, or re-read stock just before the order. (src/lib/call-jobs.ts) 2026-12-09
+- The daily job runs once a day (Vercel Hobby limit), so the 48 hour reminder goes out between 48 and 72 hours; move to hourly on a Pro plan if the owner wants it exact. (vercel.json) 2026-12-09
+- Untested against live Shopify: the draft order and gift card mutations (2026-07 Admin API) are written from the docs and covered by mocked tests only. Run one real claim and one forced expiry on a test Call before launch. (src/lib/shopify-admin.ts) 2026-12-09
 - `claimCall` has no rate limit; an anonymous caller can force unlimited store lookups with well formed tokens. Throttle per IP at the action or the edge. (src/lib/claim.ts) 2026-11-12
 - A text sign-up form with phone, consent and the Terms 12 disclosure is needed before Twilio carrier registration. (src/lib/help.ts) 2026-12-04
 - Privacy sharing, use and choices sections should carve out mobile numbers and mention STOP, so they agree with the Dec 5 Text messages line. (src/lib/help.ts) 2026-12-04
@@ -44,7 +46,6 @@ Problems noticed while building and deliberately left for later. One line each, 
 - The product photo test checks border pixels only; add an interior garment patch compared against the white originals. (src/lib/product-photos.test.ts) 2026-11-03
 
 ## Accepted
-- Two receivers can both claim the last unit of a size; nothing reserves stock without writing to Shopify. Revisit when claims become Shopify orders. (src/lib/claim.ts) 2026-11-12
 - Claims accept the 50 states and DC only; APO/FPO and territories (PR, GU, VI) are refused and the ZIP is not matched to the state. Owner to confirm. (src/lib/claim.ts) 2026-11-12
 - A second checkout overwrites bc-checkout; if the first cart was paid in another tab its pieces stay in the bag. (src/lib/bag.ts) 2026-11-12
 - Shopify answers null for an expired cart as well as a completed one; a cart expiring inside the 7 day window would clear an abandoned bag. An orders/create webhook would remove the guess. (src/lib/checkout.ts) 2026-11-12

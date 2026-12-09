@@ -1,8 +1,8 @@
 "use server";
 
 import { getCallStore } from "./call-store";
-import { hashToken, isExpired, TOKEN_SHAPE, type Address, type Call } from "./calls";
-import { sendEmail } from "./mail";
+import { claimed } from "./call-jobs";
+import { hashToken, isExpired, TOKEN_SHAPE, type Address } from "./calls";
 import { getProduct, stockKey } from "./products";
 import { getCatalog } from "./shopify";
 import { clean } from "./text-input";
@@ -25,39 +25,38 @@ function readAddress(raw: unknown): Address | string {
   return address as Address;
 }
 
-const ownerEmail = (call: Call, size: string, a: Address) => {
-  const piece = getProduct(call.slug)?.name ?? call.slug;
-  const lines = [`${call.recipientName} claimed their Call from ${call.senderName}.`, "", `${piece}, ${call.colorway}, size ${size}`, `Tier: ${call.tier}`, "", "Ship to:", a.name, a.line1, ...(a.line2 ? [a.line2] : []), `${a.city}, ${a.state} ${a.zip}`];
-  const text = lines.join("\n");
-  const html = `<pre style="font-family:Arial,sans-serif;font-size:15px">${text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] as string)}</pre>`;
-  return { subject: `Ship a Call: ${piece} in ${call.colorway}, ${size}`, text, html };
-};
-
-export async function claimCall(token: string, input: { size?: unknown; address?: unknown }): Promise<ClaimResult> {
+// sizes line up with the Call's pieces, one size each.
+export async function claimCall(token: string, input: { sizes?: unknown; address?: unknown }): Promise<ClaimResult> {
   const store = getCallStore();
-  const owner = process.env.OWNER_EMAIL;
-  if (!store || !owner) return fail("Claiming opens soon.");
+  if (!store || !process.env.OWNER_EMAIL) return fail("Claiming opens soon.");
   if (typeof token !== "string" || !TOKEN_SHAPE.test(token)) return fail(NO_GIFT);
   const hash = hashToken(token);
   const call = await store.byTokenHash(hash);
   if (!call || call.status === "pending") return fail(NO_GIFT);
   if (call.status === "claimed") return fail("This gift has already been claimed.");
-  if (isExpired(call)) return fail("This gift link has expired.");
+  const now = new Date();
+  if (isExpired(call, now)) return fail("This gift link has expired.");
 
-  const product = getProduct(call.slug);
-  const size = clean(input?.size, 4);
-  if (!size || !product?.sizes.includes(size)) return fail("Choose your size.");
+  const raw = Array.isArray(input?.sizes) ? input.sizes : [];
+  const sizes: string[] = [];
+  for (const [i, p] of call.pieces.entries()) {
+    const size = clean(raw[i], 4);
+    const product = getProduct(p.slug);
+    if (!size || !product?.sizes.includes(size)) return fail(call.pieces.length === 1 ? "Choose your size." : `Choose your size for ${product?.name ?? "each piece"}.`);
+    sizes.push(size);
+  }
   const address = readAddress(input?.address);
   if (typeof address === "string") return fail(address);
   const catalog = await getCatalog();
-  const stock = catalog?.[call.slug]?.stock;
-  const key = stockKey(call.colorway, size);
-  if (!stock || !(key in stock)) return fail("We couldn't check your size. Please try again.");
-  if (stock[key] === 0) return fail(`${size} is sold out in ${call.colorway}. Choose another size.`);
+  for (const [i, p] of call.pieces.entries()) {
+    const stock = catalog?.[p.slug]?.stock;
+    const key = stockKey(p.colorway, sizes[i]);
+    if (!stock || !(key in stock)) return fail("We couldn't check your size. Please try again.");
+    if (stock[key] === 0) return fail(`${getProduct(p.slug)?.name} in ${p.colorway} is sold out in ${sizes[i]}. Choose another size.`);
+  }
 
-  if (!(await store.claim(hash, { size, address, claimedAt: new Date().toISOString(), notified: false }))) return fail("This gift has already been claimed.");
-  const sent = await sendEmail({ to: owner, ...ownerEmail(call, size, address) });
-  if (sent.ok) await store.markNotified(hash);
-  else console.error("Claim saved but the owner email was not sent; it stays marked notified false", call.id);
+  const claim = { sizes, address, claimedAt: now.toISOString(), notified: false };
+  if (!(await store.claim(hash, claim, now))) return fail("This gift has already been claimed.");
+  await claimed({ ...call, status: "claimed", claim }, store, catalog);
   return { ok: true };
 }

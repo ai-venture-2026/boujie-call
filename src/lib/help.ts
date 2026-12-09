@@ -9,8 +9,9 @@ export type HelpContent = {
   refunds: Policy | null;
 };
 
-const updated = "Nov 28, 2026";
 const textLinesAdded = "Dec 5, 2026";
+// Send a Call rules from the owner, Dec 8: 90 days to claim, unclaimed value becomes store credit, no refunds.
+const callRules = "Dec 9, 2026";
 const email = "Boujiecallsupport@gmail.com";
 
 // The owner's answers go here. A page and its footer link go live only once its text exists (Alex, 2026-11-13).
@@ -31,24 +32,25 @@ const content: HelpContent = {
     },
     {
       q: "What is the difference between Send a Box and Send a Call?",
-      a: "Both send one of our gift boxes with your note. With Send a Box, you choose everything: their pieces, sizes and colours, and you enter their address at checkout. We ship it straight to them. With Send a Call (coming soon), they choose: they get a private link, pick their own size, colour and address, and we ship it once they claim it.",
+      a: "Both send one of our gift boxes with your note. With Send a Box, you choose everything: their pieces, sizes and colours, and you enter their address at checkout. We ship it straight to them. With Send a Call (coming soon), you choose their pieces and colours, they get a private link to pick their own size and address, and we ship it once they claim it.",
     },
     {
       q: "Do I need their address to send a gift?",
-      a: "For Send a Box, yes: you enter it at checkout. For Send a Call, no: they enter their own size, colour and address when they open their private link, so the surprise stays a surprise.",
+      a: "For Send a Box, yes: you enter it at checkout. For Send a Call, no: you give us their mobile number and email, and they enter their own size and address when they open their private link, so the surprise stays a surprise.",
     },
     {
       q: "What if they never claim their gift?",
-      a: "If your gift isn't claimed within 30 days, its value comes back to you as credit toward your next gift.",
+      a: "They have 90 days to claim it. We send one reminder email 48 hours after the link, and we email you on day 75 if it's still waiting, so you can resend it or send it to someone else. If it isn't claimed within 90 days, the full amount comes back to you as store credit that never expires and can be used on anything in the store. Calls are not refunded.",
     },
   ],
   refunds: {
-    updated,
+    updated: callRules,
     sections: [
       {
         body: [
           "Every Boujie Call is made to feel personal. Because our pieces are intimates, all Calls are final, and we do not offer returns, refunds or exchanges. This keeps every piece fresh, private and hers alone.",
           "This applies to Send a Call, Send a Box and everything sent directly to you. Changes of mind, size or color choices, and Calls already placed are not eligible for a refund, exchange or cancellation. Please take a moment with our size charts before you choose.",
+          "A Send a Call that isn't claimed within 90 days is not refunded: its full amount comes back to the sender as store credit that never expires.",
         ],
       },
       {
@@ -65,7 +67,7 @@ const content: HelpContent = {
     ],
   },
   shipping: {
-    updated,
+    updated: callRules,
     sections: [
       {
         body: [
@@ -84,7 +86,7 @@ const content: HelpContent = {
       {
         heading: "Delivery options",
         body: [
-          "Send a Call: we email her a link to choose her size, color and address. She has 30 days to claim it, and it ships after she does.",
+          "Send a Call: you choose the pieces and colors, and we text them a private link to choose their size and address. They have 90 days to claim it, and it ships after they do.",
           "Send a Box: you choose her size and color, and we ship straight to her address.",
         ],
       },
@@ -104,7 +106,7 @@ const content: HelpContent = {
     ],
   },
   terms: {
-    updated: textLinesAdded,
+    updated: callRules,
     sections: [
       {
         body: [
@@ -132,7 +134,7 @@ const content: HelpContent = {
       {
         heading: "4. Send a Call and Send a Box",
         body: [
-          "The sender is responsible for giving the correct email or shipping address and for having permission to share it. With Send a Call, the recipient has 30 days to claim. Unclaimed value returns to the sender as credit toward a new Call. Keep claim links private.",
+          "The sender is responsible for giving the correct mobile number, email or shipping address and for having permission to share them. With Send a Call, the recipient has 90 days to claim. If a Call is not claimed in time, its full value returns to the sender as store credit that never expires; unclaimed Calls are not refunded. Keep claim links private.",
         ],
       },
       {
