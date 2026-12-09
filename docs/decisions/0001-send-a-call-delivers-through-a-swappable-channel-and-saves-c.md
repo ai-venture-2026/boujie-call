@@ -1,6 +1,6 @@
 # Decision 0001: Send a Call delivers through a swappable channel and saves Calls through a storage slot
 
-Status: accepted
+Status: accepted; link tokens and delivery order refined by 0002
 Date: 2026-11-13
 Cycle: 20261112-4d20b1
 

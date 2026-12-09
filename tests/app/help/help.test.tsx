@@ -85,7 +85,12 @@ describe("Owner's help answers", () => {
 
   it("explains what happens to a gift that is never claimed", () => {
     render(HelpPage());
-    expect(screen.getByText("If your gift isn't claimed within 30 days, its value comes back to you as credit toward a new Call.")).toBeInTheDocument();
+    expect(screen.getByText(/full amount comes back to you as store credit that never expires/)).toHaveTextContent("90 days");
+  });
+
+  it("says unclaimed Calls are not refunded", () => {
+    render(HelpPage());
+    expect(screen.getByText(/full amount comes back to you as store credit/)).toHaveTextContent("Calls are not refunded.");
   });
 
   it("answers how to find your size", () => {
@@ -147,13 +152,13 @@ describe("The owner's policies", () => {
     expect(screen.getByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
   });
 
-  it.each([ShippingPage, RefundsPage])("dates the unchanged policies Nov 28, 2026", (Page) => {
+  it.each([ShippingPage, RefundsPage, TermsPage])("dates the policies with the Send a Call rules Dec 9, 2026", (Page) => {
     render(Page());
-    expect(screen.getByText("Last updated Nov 28, 2026")).toBeInTheDocument();
+    expect(screen.getByText("Last updated Dec 9, 2026")).toBeInTheDocument();
   });
 
-  it.each([PrivacyPage, TermsPage])("dates the policies with text-message lines Dec 5, 2026", (Page) => {
-    render(Page());
+  it("dates the Privacy Policy with its text-message lines Dec 5, 2026", () => {
+    render(PrivacyPage());
     expect(screen.getByText("Last updated Dec 5, 2026")).toBeInTheDocument();
   });
 
@@ -212,6 +217,10 @@ describe("Help on the two ways to send a gift", () => {
   });
 
   it("says Send a Call lets them enter their own address", () => {
-    expect(answer("Do I need their address to send a gift?")).toMatch(/Send a Call, no: they enter their own size, colour and address/);
+    expect(answer("Do I need their address to send a gift?")).toMatch(/Send a Call, no: .* they enter their own size and address/);
+  });
+
+  it("says the sender chooses the pieces and colours of a Call", () => {
+    expect(answer("How does Send a Call work?")).toMatch(/With Send a Call .*you choose their pieces and colours/);
   });
 });

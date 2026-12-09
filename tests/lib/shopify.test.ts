@@ -42,6 +42,27 @@ describe("getCatalog", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  describe("gift boxes", () => {
+    const boxVariant = (id: string, options: { name: string; value: string }[], availableForSale = true) => ({ id, availableForSale, quantityAvailable: null, price: { amount: "150.0" }, selectedOptions: options });
+    const box = (nodes: unknown[]) => connect(vi.fn().mockResolvedValue(answer([{ handle: "signature-call", variants: { nodes } }])));
+
+    it("keeps a box's only variant for Send a Box, with no Send a Call", async () => {
+      box([boxVariant("gid://v/1", [{ name: "Title", value: "Default Title" }])]);
+      expect((await getCatalog())?.["signature-call"]).toMatchObject({ single: "gid://v/1", priceCents: 15000 });
+      expect((await getCatalog())?.["signature-call"].call).toBeUndefined();
+    });
+
+    it("tells the Send a Call variant from the Send a Box one, in any order and case", async () => {
+      box([boxVariant("gid://v/call", [{ name: "Delivery", value: " send a CALL " }]), boxVariant("gid://v/box", [{ name: "Delivery", value: "Ship to me" }])]);
+      expect((await getCatalog())?.["signature-call"]).toMatchObject({ single: "gid://v/box", call: "gid://v/call" });
+    });
+
+    it("leaves out a Send a Call variant that is not for sale", async () => {
+      box([boxVariant("gid://v/box", [{ name: "Delivery", value: "Ship to me" }]), boxVariant("gid://v/call", [{ name: "Delivery", value: "Send a Call" }], false)]);
+      expect((await getCatalog())?.["signature-call"].call).toBeUndefined();
+    });
+  });
+
   it("returns null when the request fails", async () => {
     connect(vi.fn().mockRejectedValue(new Error("offline")));
     expect(await getCatalog()).toBeNull();

@@ -3,47 +3,21 @@
 import type { BagLine } from "./bag";
 import { tiers } from "./content";
 import { forSale, getProduct, MAX_QTY, stockKey } from "./products";
-import { API_VERSION, getCatalog } from "./shopify";
+import { getCatalog } from "./shopify";
+import { createCart, RETRY, storefront, type CartResult } from "./storefront";
 import { clean, hasControl } from "./text-input";
 
-export type CheckoutResult = { ok: true; url: string; cart?: string } | { ok: false; message: string };
+export type CheckoutResult = CartResult;
 
 const SOON = "Checkout opens soon. Your bag is saved for launch.";
-const RETRY = "We couldn't open checkout. Please try again.";
 const GONE = "A piece in your bag is no longer available. Remove it and try again.";
 const PICK_AGAIN = "A chosen piece is no longer available. Choose another.";
 const MAX_LINES = 20;
-const CART = `mutation ($lines: [CartLineInput!]!) { cartCreate(input: { lines: $lines }) { cart { id checkoutUrl } userErrors { message } } }`;
-
 const ORDER = `query ($id: ID!) { cart(id: $id) { id } }`;
 const CART_ID = /^gid:\/\/shopify\/Cart\/[^\s/]{1,300}$/;
 const on = () => process.env.SHOPIFY_CHECKOUT_ENABLED === "true";
 
 const fail = (message: string): CheckoutResult => ({ ok: false, message });
-
-// One cart call for the bag and for gift boxes; any Shopify doubt answers RETRY.
-async function createCart(lines: object[]): Promise<CheckoutResult> {
-  try {
-    const res = await storefront(CART, { lines });
-    const result = res.ok ? (await res.json())?.data?.cartCreate : null;
-    const url: unknown = result?.cart?.checkoutUrl;
-    if (result?.userErrors?.length || typeof url !== "string" || !url.startsWith("https://")) return fail(RETRY);
-    const id: unknown = result?.cart?.id;
-    return { ok: true, url, ...(typeof id === "string" && { cart: id }) };
-  } catch (error) {
-    console.error("Shopify checkout unavailable", error);
-    return fail(RETRY);
-  }
-}
-
-const storefront = (query: string, variables: object) =>
-  fetch(`https://${process.env.SHOPIFY_STORE_DOMAIN}/api/${API_VERSION}/graphql.json`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": process.env.SHOPIFY_STOREFRONT_PUBLIC_TOKEN ?? "" },
-    body: JSON.stringify({ query, variables }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  });
 
 // Lines come from browser storage, so every field is checked before Shopify sees it.
 const valid = (l: BagLine) => {

@@ -1,9 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ShopGrid } from "@/components/shop-grid";
 import { ProductView } from "@/components/product-view";
-import { SendCallForm } from "@/components/send-call-form";
 import { GiftButton } from "@/components/gift-button";
-import { tiers } from "@/lib/content";
 import Home from "@/app/page";
 import { availability, products, stockKey, type Product } from "@/lib/products";
 import * as shopifyModule from "@/lib/shopify";
@@ -199,7 +197,7 @@ describe("A Coming soon colour", () => {
     render(<GiftButton label="Send as a gift" start={{ slug: "the-boujie-set", colorway: "Red" }} />);
     fireEvent.click(screen.getByRole("button", { name: "Send as a gift" }));
     await screen.findByRole("radio", { name: "Rose" });
-    expect(within(screen.getByRole("radiogroup", { name: "Choose a colour" })).getByText("choose one")).toBeInTheDocument();
+    expect(within(screen.getByRole("radiogroup", { name: "Piece 1: choose a colour" })).getByText("Choose a colour")).toBeInTheDocument();
   });
 
   it("marks The Boujie Set sold out on Home once every sellable colour is gone", async () => {
@@ -221,12 +219,6 @@ describe("A Coming soon colour", () => {
     render(<GiftButton label="Send as a gift" start={{ slug: "the-boujie-set", colorway: "Rose" }} />);
     fireEvent.click(screen.getByRole("button", { name: "Send as a gift" }));
     await screen.findByRole("radio", { name: "Rose" });
-    expect(screen.queryByRole("radio", { name: "Red" })).toBeNull();
-  });
-
-  it("leaves Red out of the Send a Call form", () => {
-    render(<SendCallForm tiers={tiers} pieces={[set]} />);
-    fireEvent.click(screen.getByRole("radio", { name: "The Boujie Set" }));
     expect(screen.queryByRole("radio", { name: "Red" })).toBeNull();
   });
 });

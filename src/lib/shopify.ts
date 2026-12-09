@@ -1,7 +1,7 @@
 import "server-only";
 import { getProduct, stockKey, type Product } from "./products";
 
-export type Catalog = Record<string, { priceCents: number | null; stock: Record<string, number | null>; variants?: Record<string, string>; single?: string }>;
+export type Catalog = Record<string, { priceCents: number | null; stock: Record<string, number | null>; variants?: Record<string, string>; single?: string; call?: string }>;
 
 type Variant = {
   id?: string;
@@ -49,9 +49,12 @@ export async function getCatalog(): Promise<Catalog | null> {
           stock[stockKey(color, size)] = !v.availableForSale ? 0 : typeof qty === "number" && qty > 0 ? qty : null;
         }
         const cents = Math.round(Number(p.variants.nodes[0]?.price.amount) * 100);
-        // Gift boxes have no Color or Size, so their one variant is kept on its own.
-        const single = p.variants.nodes[0]?.availableForSale ? p.variants.nodes[0].id : undefined;
-        return [p.handle, { priceCents: Number.isFinite(cents) && cents > 0 ? cents : null, stock, variants, ...(single && { single }) }];
+        // Gift boxes have no Color or Size. A box's "Send a Call" variant ships nothing at checkout, so the sender
+        // gives no address; its other variant (or its only one) is Send a Box.
+        const forCall = (v: Variant) => v.selectedOptions.some((o) => o.value.trim().toLowerCase() === "send a call");
+        const single = p.variants.nodes.find((v) => v.availableForSale && !forCall(v))?.id;
+        const call = p.variants.nodes.find((v) => v.availableForSale && forCall(v))?.id;
+        return [p.handle, { priceCents: Number.isFinite(cents) && cents > 0 ? cents : null, stock, variants, ...(single && { single }), ...(call && { call }) }];
       }),
     );
   } catch (error) {
