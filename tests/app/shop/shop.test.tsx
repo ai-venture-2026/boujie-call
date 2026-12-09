@@ -282,12 +282,12 @@ describe("Shop collection", () => {
 
   it("opens the gift pop-up from below the grid", async () => {
     render(await Shop());
-    expect(screen.getByRole("button", { name: "Sending it as a gift? Place a Call" })).toHaveAttribute("aria-haspopup", "dialog");
+    expect(screen.getByRole("button", { name: "Send it as a gift" })).toHaveAttribute("aria-haspopup", "dialog");
   });
 
   it("draws the gift button as an outlined pill", async () => {
     render(await Shop());
-    expect(screen.getByRole("button", { name: "Sending it as a gift? Place a Call" })).toHaveClass("cta");
+    expect(screen.getByRole("button", { name: "Send it as a gift" })).toHaveClass("cta");
   });
 
   it("heads the cards by piece", async () => {

@@ -85,7 +85,7 @@ describe("Owner's help answers", () => {
 
   it("explains what happens to a gift that is never claimed", () => {
     render(HelpPage());
-    expect(screen.getByText("If your gift isn't claimed within 30 days, its value comes back to you as credit toward a new Call.")).toBeInTheDocument();
+    expect(screen.getByText("If your gift isn't claimed within 30 days, its value comes back to you as credit toward your next gift.")).toBeInTheDocument();
   });
 
   it("answers how to find your size", () => {

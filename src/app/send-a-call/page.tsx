@@ -4,7 +4,7 @@ import { ClosingBanner } from "@/components/closing-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { GiftButton } from "@/components/gift-button";
-import { boxContents, callsOpen, callSteps, formatPrice, tiers } from "@/lib/content";
+import { boxContents, callsOpen, formatPrice, giftLabel, giftWays, tiers } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/send-a-call" },
@@ -24,30 +24,54 @@ export default function SendACall() {
             <Image src="/images/send-a-call/hero-rose-slip.webp" alt="A woman in a pale pink slip with lace trim leans on a soft pink wall, arms raised" fill priority sizes="(min-width: 768px) 62vw, 150vh" style={{ objectPosition: "70% 25%" }} className="object-cover" />
           </div>
           <div className="flex flex-col items-start justify-center px-6 py-14 md:order-1 max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:bg-[linear-gradient(to_top,color-mix(in_srgb,var(--color-ribbon)_90%,transparent),color-mix(in_srgb,var(--color-ribbon)_75%,transparent)_calc(100%-10rem),transparent)] max-md:pt-40 max-md:pb-10 md:px-12 lg:pl-[max(3rem,calc((100vw-80rem)/2+3rem))]">
-            <p className="label">{callsOpen() ? "Send a Call" : "Send a Call, Coming soon"}</p>
+            <p className="label">Gift boxes</p>
             <h1 className="mt-6 text-[clamp(2.75rem,4vw,4.75rem)] leading-[1.02]">
               Place your Boujie <em className="text-pink">Call.</em>
             </h1>
             <p className="mt-6 max-w-sm text-base leading-relaxed md:text-lg">The gift experience that lets you say everything without saying a word.</p>
-            <GiftButton label="Send a Call" className="cta cta-primary mt-8 md:mt-10" />
+            <GiftButton label={giftLabel()} className="cta cta-primary mt-8 md:mt-10" />
           </div>
         </section>
 
         <section className="bg-cream py-19 md:py-section-lg">
           <div className={wrap}>
             <h2 className="max-w-2xl text-[clamp(2.25rem,4.4vw,4.25rem)] leading-[1.04] rise">
-              Four steps. One <em className="text-rose">unforgettable</em> moment.
+              Two ways to send. One <em className="text-rose">unforgettable</em> moment.
             </h2>
-            <ol aria-label="How a Call works" className="mt-10 grid grid-cols-1 gap-x-4 border-t-[0.5px] border-card-border md:mt-16 md:grid-cols-4 md:gap-x-0 md:divide-x-[0.5px] md:divide-card-border">
-              {callSteps.map((step, i) => (
-                <li key={step.title} className="border-b-[0.5px] border-card-border py-6 rise md:border-b-0 md:px-8 md:py-10 md:first:pl-0 md:last:pr-0">
-                  <span className="label text-rose">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="mt-6 text-[26px] font-medium">{step.title}</h3>
-                  <p className="mt-3 text-base leading-relaxed text-muted">{step.body}</p>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-10 font-serif text-2xl italic rise md:mt-14">You only need their first name and email. We handle the rest, beautifully.</p>
+            <div className="mt-10 grid grid-cols-1 border-t-[0.5px] border-card-border md:mt-16 md:grid-cols-2 md:divide-x-[0.5px] md:divide-card-border">
+              {giftWays.map((g) => {
+                const soon = g.way === "call" && !callsOpen();
+                return (
+                  <div key={g.way} data-way={g.way} className="flex flex-col border-b-[0.5px] border-card-border py-8 rise md:border-b-0 md:py-12 md:first:pr-12 md:last:pl-12">
+                    <p className="label text-rose">{soon ? "Coming soon" : g.way === "box" ? "You choose" : "They choose"}</p>
+                    <h3 id={`way-${g.way}`} className="mt-4 text-[clamp(2rem,3vw,2.75rem)] leading-[1.05]">
+                      {g.name}
+                    </h3>
+                    <p className="mt-2 font-serif text-xl italic">{g.line}</p>
+                    <ol aria-label={`How ${g.name} works`} className="mt-8 grid gap-5">
+                      {g.steps.map((step, i) => (
+                        <li key={step.title} className="grid grid-cols-[2.5rem_1fr]">
+                          <span className="label pt-1 text-rose">{String(i + 1).padStart(2, "0")}</span>
+                          <span>
+                            <span className="block text-[20px] font-medium">{step.title}</span>
+                            <span className="mt-1 block text-base leading-relaxed text-muted">{step.body}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                    <div className="mt-8 md:mt-auto md:pt-10">
+                      {soon ? (
+                        <button type="button" disabled className="cta cursor-not-allowed opacity-40">
+                          Opens soon
+                        </button>
+                      ) : (
+                        <GiftButton label={g.name} way={g.way} className="cta" />
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
 
@@ -109,7 +133,7 @@ export default function SendACall() {
           }
           line="Choose their gift and write your note. We handle the rest."
         >
-          <GiftButton label="Send a Call" />
+          <GiftButton label={giftLabel()} />
         </ClosingBanner>
       </main>
       <SiteFooter />

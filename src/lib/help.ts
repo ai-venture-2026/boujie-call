@@ -30,16 +30,16 @@ const content: HelpContent = {
       a: "Every product page has a Size guide with the garment measurements in inches and cm. The fabric stretches, so each size fits a body a little larger than its numbers. The Boujie Set guide has one table for the top and one for the shorts.",
     },
     {
-      q: "How does Send a Call work?",
-      a: "There are two ways to send a gift box. With Send a Box, you choose their pieces, colours and sizes, add your note and enter their address at checkout, and we ship it straight to them. With Send a Call (coming soon), they get an email with your note and a private link, choose their size, colour and address, and we ship it, beautifully wrapped, to their door.",
+      q: "What is the difference between Send a Box and Send a Call?",
+      a: "Both send one of our gift boxes with your note. With Send a Box, you choose everything: their pieces, sizes and colours, and you enter their address at checkout. We ship it straight to them. With Send a Call (coming soon), they choose: they get a private link, pick their own size, colour and address, and we ship it once they claim it.",
     },
     {
       q: "Do I need their address to send a gift?",
-      a: "For Send a Box, yes: you enter it at checkout. For Send a Call, no: they enter their own size, colour and address when they open their gift link, so the surprise stays a surprise.",
+      a: "For Send a Box, yes: you enter it at checkout. For Send a Call, no: they enter their own size, colour and address when they open their private link, so the surprise stays a surprise.",
     },
     {
       q: "What if they never claim their gift?",
-      a: "If your gift isn't claimed within 30 days, its value comes back to you as credit toward a new Call.",
+      a: "If your gift isn't claimed within 30 days, its value comes back to you as credit toward your next gift.",
     },
   ],
   refunds: {

@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { ClosingBanner } from "@/components/closing-banner";
 import { GiftButton } from "@/components/gift-button";
 import { HeroCarousel } from "@/components/hero-carousel";
-import { steps } from "@/lib/content";
+import { giftLabel, steps } from "@/lib/content";
 import { Price } from "@/components/product-view";
 import { AvailabilityPill } from "@/components/availability-pill";
 import { CardPhoto } from "@/components/card-photo";
@@ -103,7 +103,7 @@ export default async function Home() {
             ))}
           </ol>
           <div className="mt-14 flex justify-center px-6 md:mt-20">
-            <GiftButton label="Send a Call" className="cta" />
+            <GiftButton label={giftLabel()} className="cta" />
           </div>
         </section>
 

@@ -31,12 +31,12 @@ describe("About", () => {
 
   it("opens the gift pop-up from the closing button", () => {
     render(<About />);
-    expect(screen.getByRole("button", { name: "Send a Call" })).toHaveAttribute("aria-haspopup", "dialog");
+    expect(screen.getByRole("button", { name: "Send a gift" })).toHaveAttribute("aria-haspopup", "dialog");
   });
 
   it("fills the closing button in pink", () => {
     render(<About />);
-    expect(screen.getByRole("button", { name: "Send a Call" })).toHaveClass("cta-primary");
+    expect(screen.getByRole("button", { name: "Send a gift" })).toHaveClass("cta-primary");
   });
 
   it("keeps the ruled out words off About", () => {
@@ -46,13 +46,13 @@ describe("About", () => {
 
   it("sets the closing section on Cream Lace", () => {
     render(<About />);
-    expect(screen.getByRole("button", { name: "Send a Call" }).closest("section")).toHaveClass("bg-cream");
+    expect(screen.getByRole("button", { name: "Send a gift" }).closest("section")).toHaveClass("bg-cream");
   });
 
 
   it("closes on the rose dress banner", () => {
     render(<About />);
-    const close = screen.getByRole("button", { name: "Send a Call" }).closest("section") as HTMLElement;
+    const close = screen.getByRole("button", { name: "Send a gift" }).closest("section") as HTMLElement;
     expect(within(close).getByRole("img").getAttribute("src")).toContain("rose-dress-banner");
   });
 

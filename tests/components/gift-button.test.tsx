@@ -480,3 +480,24 @@ describe("Sold-out sizes in Send a Box", () => {
     await waitFor(() => expect(vi.mocked(fetch).mock.calls.filter(([url]) => url === "/api/stock")).toHaveLength(2));
   });
 });
+
+describe("Gift pop-up tells the two ways apart", () => {
+  it("says who chooses in each way, with no channel named", async () => {
+    const { GiftButton } = await import("@/components/gift-button");
+    const { render, screen, fireEvent } = await import("@testing-library/react");
+    render(<GiftButton label="Send a gift" />);
+    fireEvent.click(screen.getByRole("button", { name: "Send a gift" }));
+    expect(screen.getByText("You choose their pieces, sizes and colours, and enter their address. We ship straight to them.")).toBeInTheDocument();
+    expect(screen.getByText("They choose their own size, colour and address from a private link.")).toBeInTheDocument();
+  });
+
+  it("opens a Send a Box button on Send a Box even once Calls open", async () => {
+    vi.stubEnv("NEXT_PUBLIC_CALLS_OPEN", "true");
+    const { GiftButton } = await import("@/components/gift-button");
+    const { render, screen, fireEvent } = await import("@testing-library/react");
+    render(<GiftButton label="Send a Box" way="box" />);
+    fireEvent.click(screen.getByRole("button", { name: "Send a Box" }));
+    vi.unstubAllEnvs();
+    expect(screen.getByRole("radio", { name: "Send a Box" })).toBeChecked();
+  });
+});
