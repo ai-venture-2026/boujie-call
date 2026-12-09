@@ -2,22 +2,76 @@ import "server-only";
 import type { Address } from "./calls";
 import { API_VERSION } from "./shopify";
 
-// The Admin API needs a custom app's token (SHOPIFY_ADMIN_TOKEN) with write_draft_orders, write_orders and
-// write_gift_cards. Without it these answer "not configured" and the owner is told to act by hand.
+// The Admin API is reached through a Dev Dashboard app installed on the store, with the scopes
+// read_products, read_orders, write_draft_orders and write_gift_cards. Its Client ID and secret
+// (SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET) are traded for a token that lasts about 24 hours. Without them
+// these answer "not configured" and the owner is told to act by hand.
 export type AdminResult<T> = { ok: true; value: T } | { ok: false; reason: "not configured" | "failed" };
 
-async function admin(query: string, variables: object): Promise<Record<string, unknown> | null | "not configured"> {
-  const token = process.env.SHOPIFY_ADMIN_TOKEN;
-  const domain = process.env.SHOPIFY_STORE_DOMAIN;
-  if (!token || !domain) return "not configured";
+// Renew a few minutes early so a token never runs out mid-request.
+const EARLY_MS = 5 * 60 * 1000;
+let cached: { token: string; expiresAt: number } | null = null;
+let pending: Promise<string | null> | null = null;
+
+export function forgetAdminToken() {
+  cached = null;
+  pending = null;
+}
+
+async function requestToken(domain: string, id: string, secret: string): Promise<string | null> {
   try {
-    const res = await fetch(`https://${domain}/admin/api/${API_VERSION}/graphql.json`, {
+    const res = await fetch(`https://${domain}/admin/oauth/access_token`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": token },
-      body: JSON.stringify({ query, variables }),
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret }),
       cache: "no-store",
       signal: AbortSignal.timeout(10000),
     });
+    const body = res.ok ? await res.json() : null;
+    if (!body?.access_token) {
+      console.error("Shopify refused the app's Client ID and secret", res.status);
+      return null;
+    }
+    const seconds = Number(body.expires_in) || 24 * 60 * 60;
+    cached = { token: body.access_token, expiresAt: Date.now() + seconds * 1000 - EARLY_MS };
+    return cached.token;
+  } catch (error) {
+    console.error("Shopify token endpoint unavailable", error);
+    return null;
+  }
+}
+
+// One request for a token at a time: callers that arrive while one is on its way share it.
+function adminToken(domain: string, id: string, secret: string): Promise<string | null> {
+  if (cached && cached.expiresAt > Date.now()) return Promise.resolve(cached.token);
+  pending ??= requestToken(domain, id, secret).finally(() => (pending = null));
+  return pending;
+}
+
+async function admin(query: string, variables: object): Promise<Record<string, unknown> | null | "not configured"> {
+  const id = process.env.SHOPIFY_CLIENT_ID;
+  const secret = process.env.SHOPIFY_CLIENT_SECRET;
+  const domain = process.env.SHOPIFY_STORE_DOMAIN;
+  if (!id || !secret || !domain) return "not configured";
+  try {
+    const post = async () => {
+      const token = await adminToken(domain, id, secret);
+      if (!token) return null;
+      return fetch(`https://${domain}/admin/api/${API_VERSION}/graphql.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": token },
+        body: JSON.stringify({ query, variables }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000),
+      });
+    };
+    let res = await post();
+    // A token revoked or expired early: get a fresh one and try once more.
+    if (res?.status === 401) {
+      cached = null;
+      res = await post();
+    }
+    if (!res) return null;
     const body = res.ok ? await res.json() : null;
     if (!body?.data || body.errors?.length) {
       console.error("Shopify Admin API refused", res.status, JSON.stringify(body?.errors ?? null));

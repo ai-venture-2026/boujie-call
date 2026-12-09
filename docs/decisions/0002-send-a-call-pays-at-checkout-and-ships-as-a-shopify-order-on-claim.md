@@ -35,5 +35,5 @@ The sender never knows the receiver's address, and the owner ships from Shopify.
 ## Consequences
 
 - Changing `CALL_LINK_SECRET` breaks every open link and changes every future credit code. Set it once.
-- The Shopify Admin API needs a custom app token (`SHOPIFY_ADMIN_TOKEN`) with draft order, order and gift card write access.
+- The Shopify Admin API needs an app made in Shopify's Dev Dashboard and installed on the store, with the scopes `read_products`, `read_orders`, `write_draft_orders` and `write_gift_cards`. Since January 2026 Shopify no longer issues permanent tokens to new store apps. The site trades the app's `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` for a token that lasts about 24 hours, renews it before it runs out, and asks again once if Shopify rejects it.
 - The day-75 email asks the sender to email support to resend or redirect, until a sender page exists.
