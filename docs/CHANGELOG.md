@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Send a Call wording, after merging the Gifts page: the gift pop-up, Gifts page, Help and llms.txt all say the sender chooses a Call's pieces and colours and the receiver their size and address, with 90 days to claim and the full amount then returned as store credit that never expires, instead of the older wording that let the receiver choose the colour and gave 30 days and credit toward a new gift. The pop-up keeps the Gifts page's box photo and its buttons that open on a chosen box or way.
 - Gift pop-up photo: the photo beside the gift choices shows the chosen box, so it is no longer blank with Send a Box. In a Call it shows the box until a piece and colour are chosen, then that piece. Before any choice it stays empty, and phones still hide it.
 - Gift box photos on Send a Call: each of the three boxes shows an open-box photo of what it holds, on the site pink, with a Choose this box button that opens the gift pop-up with that box already chosen. Screen readers hear which box each button is for. The boxes sit in three columns from 1024px wide and stack below that. The photos are generated stand-ins until photos of the owner's sample box arrive.
 

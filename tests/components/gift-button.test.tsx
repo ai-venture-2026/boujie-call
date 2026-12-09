@@ -372,8 +372,8 @@ describe("Send a Box in the gift pop-up", () => {
     open();
     pick("Choose a Call", "The Boujie Experience");
     expect(within(dialog()).getByRole("img").getAttribute("src")).toContain("boujie-experience");
-    pick("Choose a piece", "The Romper");
-    pick("Choose a colour", "Mocha");
+    pick("Piece 1: choose a piece", "The Romper");
+    pick("Piece 1: choose a colour", "Mocha");
     expect(within(dialog()).getByRole("img")).toHaveAccessibleName("The Romper in Mocha");
   });
 
@@ -520,7 +520,7 @@ describe("Gift pop-up tells the two ways apart", () => {
     render(<GiftButton label="Send a gift" />);
     fireEvent.click(screen.getByRole("button", { name: "Send a gift" }));
     expect(screen.getByText("You choose their pieces, sizes and colours, and enter their address. We ship straight to them.")).toBeInTheDocument();
-    expect(screen.getByText("They choose their own size, colour and address from a private link.")).toBeInTheDocument();
+    expect(screen.getByText("You choose their pieces and colours. They choose their size and address from a private link.")).toBeInTheDocument();
   });
 
   it("opens a Send a Box button on Send a Box even once Calls open", async () => {

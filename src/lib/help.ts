@@ -32,15 +32,15 @@ const content: HelpContent = {
     },
     {
       q: "What is the difference between Send a Box and Send a Call?",
-      a: "Both send one of our gift boxes with your note. With Send a Box, you choose everything: their pieces, sizes and colours, and you enter their address at checkout. We ship it straight to them. With Send a Call (coming soon), they choose: they get a private link, pick their own size, colour and address, and we ship it once they claim it.",
+      a: "Both send one of our gift boxes with your note. With Send a Box, you choose everything: their pieces, sizes and colours, and you enter their address at checkout. We ship it straight to them. With Send a Call (coming soon), you choose their pieces and colours, they get a private link to pick their own size and address, and we ship it once they claim it.",
     },
     {
       q: "Do I need their address to send a gift?",
-      a: "For Send a Box, yes: you enter it at checkout. For Send a Call, no: they enter their own size, colour and address when they open their private link, so the surprise stays a surprise.",
+      a: "For Send a Box, yes: you enter it at checkout. For Send a Call, no: you give us their mobile number and email, and they enter their own size and address when they open their private link, so the surprise stays a surprise.",
     },
     {
       q: "What if they never claim their gift?",
-      a: "If your gift isn't claimed within 30 days, its value comes back to you as credit toward your next gift.",
+      a: "They have 90 days to claim it. We send one reminder email 48 hours after the link, and we email you on day 75 if it's still waiting, so you can resend it or send it to someone else. If it isn't claimed within 90 days, the full amount comes back to you as store credit that never expires and can be used on anything in the store. Calls are not refunded.",
     },
   ],
   refunds: {

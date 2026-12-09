@@ -85,7 +85,12 @@ describe("Owner's help answers", () => {
 
   it("explains what happens to a gift that is never claimed", () => {
     render(HelpPage());
-    expect(screen.getByText("If your gift isn't claimed within 30 days, its value comes back to you as credit toward your next gift.")).toBeInTheDocument();
+    expect(screen.getByText(/full amount comes back to you as store credit that never expires/)).toHaveTextContent("90 days");
+  });
+
+  it("says unclaimed Calls are not refunded", () => {
+    render(HelpPage());
+    expect(screen.getByText(/full amount comes back to you as store credit/)).toHaveTextContent("Calls are not refunded.");
   });
 
   it("answers how to find your size", () => {
@@ -216,6 +221,6 @@ describe("Help on the two ways to send a gift", () => {
   });
 
   it("says the sender chooses the pieces and colours of a Call", () => {
-    expect(answer("How does Send a Call work?")).toMatch(/With Send a Call .*you choose their pieces and colours/);
+    expect(answer("What is the difference between Send a Box and Send a Call?")).toMatch(/With Send a Call .*you choose their pieces and colours/);
   });
 });
