@@ -25,6 +25,14 @@
 }
 
 @layer base {
+  body:has(> [data-holiday-bar]) {
+    --holiday-bar: 3rem;
+  }
+  @media (width >= 64rem) {
+    body:has(> [data-holiday-bar]) {
+      --holiday-bar: 2.25rem;
+    }
+  }
   body {
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);

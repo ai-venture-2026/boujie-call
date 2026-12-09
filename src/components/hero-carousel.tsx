@@ -2,31 +2,39 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { heroSlides } from "@/lib/content";
+import { productHref } from "@/lib/products";
 
 const INTERVAL = 5000;
+
+const onPageLoad = (done: () => void) => {
+  window.addEventListener("load", done);
+  return () => window.removeEventListener("load", done);
+};
 
 export function HeroCarousel({ children }: { children: ReactNode }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const slide = heroSlides[index];
   const running = !paused;
+  // Hidden slides sit in the viewport, so lazy loading would fetch them with the first; wait for the page load, and only then start advancing.
+  const loaded = useSyncExternalStore(onPageLoad, () => document.readyState === "complete", () => false);
 
   useEffect(() => {
-    if (!running || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!running || !loaded || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => setIndex((i) => (i + 1) % heroSlides.length), INTERVAL);
     return () => clearInterval(id);
-  }, [running]);
+  }, [running, loaded]);
 
   return (
     <section
       aria-labelledby="hero-title"
       aria-roledescription="carousel"
       data-nav="dark"
-      className="relative flex flex-col bg-ribbon text-blush md:grid md:h-[calc(100svh-7rem)] md:min-h-[600px] md:grid-cols-[38fr_62fr]"
+      className="relative flex flex-col bg-ribbon text-blush md:grid md:h-[calc(100svh_-_7rem_-_var(--holiday-bar,0px))] md:min-h-[600px] md:grid-cols-[38fr_62fr]"
     >
-      <div className="relative h-[calc(100svh-6.75rem)] min-h-[560px] overflow-hidden md:order-2 md:h-auto md:min-h-0">
+      <div className="relative h-[calc(100svh_-_6.75rem_-_var(--holiday-bar,0px))] min-h-[560px] overflow-hidden md:order-2 md:h-auto md:min-h-0">
         {heroSlides.map((s, i) => (
           <div
             key={s.src}
@@ -36,15 +44,17 @@ export function HeroCarousel({ children }: { children: ReactNode }) {
             aria-hidden={i !== index}
             className={`absolute inset-0 transition-opacity duration-[1200ms] ease-out motion-reduce:transition-none ${i === index ? "opacity-100" : "opacity-0"}`}
           >
-            <Image
-              src={s.src}
-              alt={s.alt}
-              fill
-              priority={i === 0}
-              sizes="(min-width: 768px) 62vw, 150vh"
-              style={{ objectPosition: s.focus }}
-              className={`object-cover transition-transform duration-[9000ms] ease-out motion-reduce:transition-none ${i === index ? "scale-100" : "scale-[1.04]"}`}
-            />
+            {(i === 0 || i === index || loaded) && (
+              <Image
+                src={s.src}
+                alt={s.alt}
+                fill
+                priority={i === 0}
+                sizes="(min-width: 768px) 62vw, 150vh"
+                style={{ objectPosition: s.focus }}
+                className={`object-cover transition-transform duration-[9000ms] ease-out motion-reduce:transition-none ${i === index ? "scale-100" : "scale-[1.04]"}`}
+              />
+            )}
           </div>
         ))}
       </div>
@@ -52,7 +62,7 @@ export function HeroCarousel({ children }: { children: ReactNode }) {
       <div data-hero-words className="flex flex-col justify-between px-6 pt-10 pb-4 max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:bg-[linear-gradient(to_top,color-mix(in_srgb,var(--color-ribbon)_90%,transparent),color-mix(in_srgb,var(--color-ribbon)_75%,transparent)_calc(100%-10rem),transparent)] max-md:pt-40 md:order-1 md:bg-ribbon md:px-12 md:pt-12 md:pb-8 lg:pl-[max(3rem,calc((100vw-80rem)/2+3rem))]">
         <div className="flex flex-1 flex-col items-start justify-center">{children}</div>
         <div className="mt-6 flex items-center justify-between gap-4 md:mt-0">
-          <Link href={`/shop/${slide.slug}`} className="label flex min-h-11 min-w-0 items-center text-blush/75 hover:text-blush md:whitespace-nowrap">
+          <Link href={productHref(slide.slug, slide.colorway)} className="label flex min-h-11 min-w-0 items-center text-blush/75 hover:text-blush md:whitespace-nowrap">
             {slide.piece} · {slide.colorway}
           </Link>
           <div className="flex items-center gap-1">

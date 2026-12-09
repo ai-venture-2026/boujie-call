@@ -1,4 +1,4 @@
-export type Tier = { name: string; priceCents: number | null; contents: string; popular?: boolean };
+export type Tier = { name: string; priceCents: number | null; contents: string; handle: string; pieces: number; photo: string; alt: string };
 export type Social = { label: string; handle: string; url: string };
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -9,26 +9,59 @@ export function formatPrice(cents: number | null): string {
   return usd.format(cents / 100);
 }
 
-export const steps = [
+// 10 Days of Christmas, Dec 10 to 19, 2026. Cutoffs are noon Eastern from the owner's shipping policy, five hours behind UTC in December.
+const holiday = [
   {
-    title: "Place the Call",
-    body: "Choose a gift tier and write her a personal message. All you need is her first name and number.",
+    until: Date.UTC(2026, 11, 14, 17),
+    line: "10 Days of Christmas, Dec 10 to 19. Order by Dec 14 for Christmas delivery, or by Dec 18 with expedited shipping.",
+    short: "Order by Dec 14 for Christmas delivery, or Dec 18 with expedited shipping.",
   },
   {
-    title: "She gets the Call",
-    body: "She gets a text with your message inside and a link to claim her gift.",
+    until: Date.UTC(2026, 11, 18, 17),
+    line: "Still time for Christmas: choose expedited shipping by noon ET, Dec 18.",
+    short: "Still time for Christmas: expedited shipping by noon ET, Dec 18.",
   },
   {
-    title: "She picks up",
-    body: "She chooses her size and style, and we ship it, beautifully wrapped, to her door.",
+    until: Date.UTC(2026, 11, 20, 5),
+    line: "10 Days of Christmas ends Dec 19. Christmas delivery has closed.",
+    short: "Christmas delivery has closed. 10 Days of Christmas ends Dec 19.",
   },
 ];
 
-// Prices from the 2026-10-29 design brief.
+export const holidayLines = (now: Date) => holiday.find((h) => now.getTime() < h.until) ?? null;
+
+export const holidayLine = (now: Date): string | null => holidayLines(now)?.line ?? null;
+
+// Home: one gift, two ways to send it (Alex, 2026-12-09). Neither way names a channel until texts are approved.
+export const steps = [
+  {
+    title: "Choose the box",
+    body: "Pick a gift box and write them a personal note.",
+  },
+  {
+    title: "Choose who chooses",
+    body: "Send a Box and you pick their pieces, sizes and colours. Send a Call and they pick their own from a private link.",
+  },
+  {
+    title: "We ship to them",
+    body: "In our blush box with black satin ribbon, straight to their door.",
+  },
+];
+
+// The owner's gift boxes, 2026-12-02. Names stay as saved Calls reference them; handle is the box product in Shopify.
 export const tiers: Tier[] = [
-  { name: "The Mini Call", priceCents: 4000, contents: "Satin sleep set, body mist, message card, luxury box." },
-  { name: "The Signature Call", priceCents: 5500, contents: "Everything in the Mini, plus a forever rose and black satin ribbon.", popular: true },
-  { name: "The Boujie Experience", priceCents: 7500, contents: "Everything in the Signature, plus a silk mask, mini candle and premium box." },
+  {
+    name: "The Mini Call", handle: "mini-call", pieces: 1, priceCents: 7500, contents: "One piece, a satin eye mask and a scrunchie.",
+    photo: "/images/send-a-call/mini-call.webp", alt: "An open blush box holding a folded rose piece, a satin eye mask, a scrunchie and a note",
+  },
+  {
+    name: "The Signature Call", handle: "signature-call", pieces: 2, priceCents: 15000, contents: "Two pieces, an eye mask, a scrunchie and slippers.",
+    photo: "/images/send-a-call/signature-call.webp", alt: "An open blush box holding a rose piece and a black piece, slippers, an eye mask, a scrunchie and a note",
+  },
+  {
+    name: "The Boujie Experience", handle: "boujie-experience", pieces: 3, priceCents: 25000, contents: "Three pieces, a satin robe, slippers, an eye mask, a scrunchie and a candle.",
+    photo: "/images/send-a-call/boujie-experience.webp", alt: "An open blush box holding rose, blue and black pieces, a satin robe, slippers, an eye mask, a scrunchie, a candle and a note",
+  },
 ];
 
 // Placeholder handles: confirm both with the owner before launch.
@@ -53,6 +86,13 @@ export function siteUrl(env: Record<string, string | undefined>): string {
 
 export const SITE_URL = siteUrl(process.env);
 
+// Send a Call takes gifts only once SEND_A_CALL_ENABLED is true (mapped for the browser in next.config.ts).
+export const callsOpen = () => process.env.NEXT_PUBLIC_CALLS_OPEN === "true";
+
+// Only production is open to search engines, so staging and previews are never indexed as copies.
+export const isLive = (env: Record<string, string | undefined>) => env.VERCEL_ENV === "production";
+export const indexing = (env: Record<string, string | undefined>) => (isLive(env) ? undefined : { index: false, follow: false });
+
 // Home hero photos. "text" is the type colour that reads on the photo's empty left side.
 export type HeroSlide = { src: string; alt: string; slug: string; piece: string; colorway: string; focus: string; text: "ink" | "cream" };
 
@@ -63,18 +103,41 @@ export const heroSlides: HeroSlide[] = [
   { src: "/images/hero/brown-romper-studio.webp", alt: "A woman sits with one knee raised in The Romper in Mocha", slug: "the-romper", piece: "The Romper", colorway: "Mocha", focus: "52% 40%", text: "ink" },
 ];
 
-// Send a Call page. From the owner's prompts; add-ons stay out until confirmed.
-export const callSteps = [
-  { title: "You choose her tier", body: "Pick the gift tier that feels like her." },
-  { title: "You write her message", body: "A personal note printed on her call card inside the box." },
-  { title: "She gets the Call", body: "She gets a text with your note and a link to claim her gift." },
-  { title: "She picks up", body: "She clicks her claim link, chooses her size and style, and we ship to her door." },
-];
+// Send a Call page: the two ways to send, side by side, so a Box is never mistaken for a Call (Alex, 2026-12-09).
+export const giftWays = [
+  {
+    way: "box",
+    name: "Send a Box",
+    line: "You choose everything.",
+    steps: [
+      { title: "Choose the box", body: "Pick the box and the pieces inside." },
+      { title: "Choose for them", body: "Their sizes and colours, and your note." },
+      { title: "Add their address", body: "You type it at checkout." },
+      { title: "We ship to them", body: "Straight to their door." },
+    ],
+  },
+  {
+    way: "call",
+    name: "Send a Call",
+    line: "They choose.",
+    steps: [
+      { title: "Choose the box", body: "Pick the box and write your note." },
+      { title: "They get a private link", body: "No size or address needed from you." },
+      { title: "They choose", body: "Their own size, colour and address." },
+      { title: "We ship to them", body: "They have 30 days to claim. If they don't, its value comes back to you as credit." },
+    ],
+  },
+] as const;
+
+// Main gift buttons stay neutral while Calls are closed, because they open on Send a Box.
+export const giftLabel = () => (callsOpen() ? "Send a Call" : "Send a gift");
 
 export const boxContents = [
-  { name: "Satin sleep set", note: "The hero piece. Soft, cute, and completely her." },
-  { name: "Forever rose", note: "A preserved rose with a Boujie Calling branded tag." },
-  { name: "Body mist", note: "A mini fragrance spray that smells like the brand." },
-  { name: "Her call card", note: "Your personal message, printed beautifully inside." },
-  { name: "Luxury box", note: "A blush pink rigid box with black satin ribbon and a BC wax seal." },
+  { name: "The pieces", note: "One in the Mini Call, two in the Signature Call, three in the Boujie Experience." },
+  { name: "Eye mask", note: "In every box." },
+  { name: "Scrunchie", note: "In every box." },
+  { name: "Slippers", note: "In the Signature Call and the Boujie Experience." },
+  { name: "Satin robe", note: "In the Boujie Experience." },
+  { name: "Candle", note: "In the Boujie Experience." },
+  { name: "Blush box", note: "Every Call arrives in our blush box with black satin ribbon and your personal note." },
 ];

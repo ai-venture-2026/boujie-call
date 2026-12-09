@@ -1,13 +1,3 @@
-.unslopped/state.json
-.unslopped/cycles/
-.unslopped/history.jsonl
-.unslopped/logs/
-.unslopped/worktrees/
-.unslopped/proposals/
-.unslopped/graph.json
-.unslopped/graph.html
-.unslopped/GRAPH.md
-
 node_modules/
 .next/
 out/
@@ -17,3 +7,13 @@ next-env.d.ts
 !.env.example
 .DS_Store
 .vercel
+
+# AI assistant and editor configs were removed from the repo; these entries only keep them from coming back
+.cursor/
+.windsurf/
+.vscode/
+.idea/
+.claude/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
