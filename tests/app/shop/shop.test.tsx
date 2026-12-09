@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import Shop from "@/app/shop/page";
 import Home from "@/app/page";
-import SendACall from "@/app/send-a-call/page";
+import SendACall from "@/app/gifts/page";
 import ProductPage from "@/app/shop/[slug]/page";
 import * as productsModule from "@/lib/products";
 import { colorwaySlug, products, type Product } from "@/lib/products";

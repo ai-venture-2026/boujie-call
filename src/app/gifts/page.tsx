@@ -7,14 +7,14 @@ import { GiftButton } from "@/components/gift-button";
 import { boxContents, callsOpen, formatPrice, giftLabel, giftWays, tiers } from "@/lib/content";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/send-a-call" },
-  title: "Send a Call | Boujie Call",
+  alternates: { canonical: "/gifts" },
+  title: "Gifts | Boujie Call",
   description: "Place your Boujie Call. The gift experience that lets you say everything without saying a word.",
 };
 
 const wrap = "mx-auto max-w-7xl px-6 md:px-12";
 
-export default function SendACall() {
+export default function Gifts() {
   return (
     <>
       <SiteHeader />
@@ -33,7 +33,7 @@ export default function SendACall() {
           </div>
         </section>
 
-        <section className="bg-cream py-19 md:py-section-lg">
+        <section className="bg-cream py-14 md:py-section">
           <div className={wrap}>
             <h2 className="max-w-2xl text-[clamp(2.25rem,4.4vw,4.25rem)] leading-[1.04] rise">
               Two ways to send. One <em className="text-rose">unforgettable</em> moment.
