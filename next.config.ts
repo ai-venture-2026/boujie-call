@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // One Vercel variable opens Send a Call on the server and drops the Coming soon marks in the browser.
   env: { NEXT_PUBLIC_CALLS_OPEN: process.env.SEND_A_CALL_ENABLED ?? "" },
+  // The gifting page holds Send a Box and Send a Call, so it moved to /gifts (Alex, 2026-12-09). Old links keep working.
+  async redirects() {
+    return [{ source: "/send-a-call", destination: "/gifts", permanent: true }];
+  },
 };
 
 export default nextConfig;

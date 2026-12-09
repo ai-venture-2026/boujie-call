@@ -7,14 +7,14 @@ import { GiftButton } from "@/components/gift-button";
 import { boxContents, callsOpen, formatPrice, giftLabel, giftWays, tiers } from "@/lib/content";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/send-a-call" },
-  title: "Send a Call | Boujie Call",
+  alternates: { canonical: "/gifts" },
+  title: "Gifts | Boujie Call",
   description: "Place your Boujie Call. The gift experience that lets you say everything without saying a word.",
 };
 
 const wrap = "mx-auto max-w-7xl px-6 md:px-12";
 
-export default function SendACall() {
+export default function Gifts() {
   return (
     <>
       <SiteHeader />
