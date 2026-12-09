@@ -104,7 +104,7 @@ describe("Owner's help answers", () => {
   });
 
   it("describes only the answered topics to search engines", () => {
-    expect(helpMetadata.description).toBe("How Send a Call works, shipping, returns, what happens to an unclaimed gift, and how to reach us.");
+    expect(helpMetadata.description).toBe("Shipping times and costs, returns, Send a Box and Send a Call, what happens to an unclaimed gift, and how to reach us.");
   });
 });
 

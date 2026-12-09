@@ -1,6 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
-import SendACall from "@/app/send-a-call/page";
+import SendACall from "@/app/gifts/page";
 import Home from "@/app/page";
+
+// Words shoppers see: structured data scripts are for search engines and use schema.org terms.
+const visibleText = (c: Element) => {
+  const copy = c.cloneNode(true) as Element;
+  copy.querySelectorAll("script").forEach((s) => s.remove());
+  return copy.textContent ?? "";
+};
 
 describe("Send a Call page", () => {
   it("titles the page Place your Boujie Call.", () => {
@@ -136,7 +143,7 @@ describe("Send a Call page", () => {
 
   it("keeps the ruled out words off Send a Call", () => {
     const { container } = render(<SendACall />);
-    expect(container.textContent).not.toMatch(/purchase|\bitems?\b|\bcart\b|\border\b|!/i);
+    expect(visibleText(container)).not.toMatch(/purchase|\bitems?\b|\bcart\b|\border\b|!/i);
   });
 
   it("names no channel for the Call link until texts are approved", () => {
@@ -203,5 +210,32 @@ describe("Call channel across pages", () => {
   it("drops the old email wording on Send a Call", () => {
     const { container } = render(<SendACall />);
     expect(container.textContent).not.toMatch(/name and number/);
+  });
+});
+
+describe("Gifts page address", () => {
+  it("lives at /gifts under the title Gifts", async () => {
+    const { metadata } = await import("@/app/gifts/page");
+    expect(metadata.title).toBe("Gifts | Boujie Call");
+    expect(metadata.alternates?.canonical).toBe("/gifts");
+  });
+
+  it("sends the old /send-a-call address to /gifts for good", async () => {
+    const config = (await import("../../../next.config")).default;
+    expect(await config.redirects?.()).toEqual([{ source: "/send-a-call", destination: "/gifts", permanent: true }]);
+  });
+
+  it("keeps the owner's heading", () => {
+    render(<SendACall />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Place your Boujie Call.");
+  });
+});
+
+describe("Two ways spacing", () => {
+  it("uses the standard section spacing, not the large one", () => {
+    render(<SendACall />);
+    const section = screen.getByRole("heading", { name: /Two ways to send/ }).closest("section");
+    expect(section).toHaveClass("py-14", "md:py-section");
+    expect(section).not.toHaveClass("md:py-section-lg");
   });
 });

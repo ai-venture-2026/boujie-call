@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import Home from "@/app/page";
 import About from "@/app/about/page";
-import SendACall from "@/app/send-a-call/page";
+import SendACall from "@/app/gifts/page";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { BAG_KEY } from "@/lib/bag";
@@ -50,7 +50,7 @@ describe("Home", () => {
   });
 });
 
-const pages = ["Home", "Shop", "Send a Call", "About"];
+const pages = ["Home", "Shop", "Gifts", "About"];
 const linkNames = (nav: HTMLElement) => within(nav).getAllByRole("link").map((l) => l.textContent);
 
 describe("SiteHeader", () => {
@@ -186,12 +186,12 @@ describe("Home how it works", () => {
 describe("Menu while Send a Call is closed", () => {
   it("keeps the main menu label plain", () => {
     render(<SiteHeader />);
-    expect(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Send a Call" })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Gifts" })).toBeInTheDocument();
   });
 
   it("keeps the footer label plain", () => {
     render(<SiteFooter />);
-    expect(within(screen.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Send a Call" })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "Footer" })).getByRole("link", { name: "Gifts" })).toBeInTheDocument();
   });
 });
 

@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getHelp } from "@/lib/help";
+import { JsonLd } from "@/components/json-ld";
+import { faqLd } from "@/lib/schema";
 
-export const metadata: Metadata = { title: "Help | Boujie Call", description: "How Send a Call works, shipping, returns, what happens to an unclaimed gift, and how to reach us.", alternates: { canonical: "/help" } };
+export const metadata: Metadata = { title: "Help | Boujie Call", description: "Shipping times and costs, returns, Send a Box and Send a Call, what happens to an unclaimed gift, and how to reach us.", alternates: { canonical: "/help" } };
 
 export default function HelpPage() {
   const { contactEmail, topics } = getHelp();
@@ -13,6 +15,7 @@ export default function HelpPage() {
 
   return (
     <>
+      <JsonLd data={faqLd(getHelp())} />
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-6 pt-16 pb-28 md:pt-24">
         <p className="label text-rose-deep">Help</p>

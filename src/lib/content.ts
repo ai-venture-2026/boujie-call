@@ -73,7 +73,7 @@ export const socials: Social[] = [
 export const pages = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
-  { href: "/send-a-call", label: "Send a Call" },
+  { href: "/gifts", label: "Gifts" },
   { href: "/about", label: "About" },
 ];
 

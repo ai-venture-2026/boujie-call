@@ -4,19 +4,22 @@ import { ClosingBanner } from "@/components/closing-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { GiftButton } from "@/components/gift-button";
+import { JsonLd } from "@/components/json-ld";
+import { giftBoxesLd } from "@/lib/schema";
 import { boxContents, callsOpen, formatPrice, giftLabel, giftWays, tiers } from "@/lib/content";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/send-a-call" },
-  title: "Send a Call | Boujie Call",
-  description: "Place your Boujie Call. The gift experience that lets you say everything without saying a word.",
+  alternates: { canonical: "/gifts" },
+  title: "Gifts | Boujie Call",
+  description: "Luxury nightwear gift boxes with your personal note: The Mini Call $75, The Signature Call $150, The Boujie Experience $250. Standard US shipping included.",
 };
 
 const wrap = "mx-auto max-w-7xl px-6 md:px-12";
 
-export default function SendACall() {
+export default function Gifts() {
   return (
     <>
+      <JsonLd data={giftBoxesLd()} />
       <SiteHeader />
       <main>
         <section data-nav="dark" className="relative flex flex-col bg-ribbon text-blush md:grid md:h-[calc(100svh_-_7rem_-_var(--holiday-bar,0px))] md:min-h-[600px] md:grid-cols-2 lg:grid-cols-[38fr_62fr]">
@@ -33,7 +36,7 @@ export default function SendACall() {
           </div>
         </section>
 
-        <section className="bg-cream py-19 md:py-section-lg">
+        <section className="bg-cream py-14 md:py-section">
           <div className={wrap}>
             <h2 className="max-w-2xl text-[clamp(2.25rem,4.4vw,4.25rem)] leading-[1.04] rise">
               Two ways to send. One <em className="text-rose">unforgettable</em> moment.
