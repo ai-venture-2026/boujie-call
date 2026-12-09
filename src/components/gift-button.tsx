@@ -218,7 +218,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                             onMouseEnter={() => setTextTip(true)}
                             onMouseLeave={() => setTextTip(false)}
                             onBlur={() => setTextTip(false)}
-                            className="grid size-6 place-items-center rounded-full border border-ink/40 text-[13px] leading-none text-muted hover:border-ink hover:text-ink"
+                            className="relative grid size-4 place-items-center rounded-full border border-ink/40 text-[10px] leading-none text-muted after:absolute after:-inset-3 after:content-[''] hover:border-ink hover:text-ink"
                           >
                             i
                           </button>
