@@ -21,7 +21,7 @@ describe("Home", () => {
   it("lists the three steps in order", async () => {
     render(await Home());
     const steps = within(screen.getByRole("list", { name: "How it works" })).getAllByRole("heading");
-    expect(steps.map((s) => s.textContent)).toEqual(["Place the Call", "They get the Call", "They pick up"]);
+    expect(steps.map((s) => s.textContent)).toEqual(["Choose the box", "Choose who chooses", "We ship to them"]);
   });
 
   it("links TikTok to the placeholder handle", () => {
@@ -179,7 +179,7 @@ describe("Home how it works", () => {
   it("ends on a Send a Call button that opens the gift pop-up", async () => {
     render(await Home());
     const how = screen.getByRole("list", { name: "How it works" }).closest("section") as HTMLElement;
-    expect(within(how).getByRole("button", { name: "Send a Call" })).toHaveAttribute("aria-haspopup", "dialog");
+    expect(within(how).getByRole("button", { name: "Send a gift" })).toHaveAttribute("aria-haspopup", "dialog");
   });
 });
 
@@ -382,7 +382,7 @@ describe("Strict pass", () => {
   it("sets step body text at 16px", async () => {
     render(await Home());
     const list = screen.getByRole("list", { name: "How it works" });
-    expect(within(list).getByText(/Choose a gift tier/)).toHaveClass("text-base");
+    expect(within(list).getByText(/Pick a gift box/)).toHaveClass("text-base");
   });
 
   it("drops the line above the closing line", async () => {
@@ -422,7 +422,7 @@ describe("Typography", () => {
 
   it("sets step titles in Cormorant 500", async () => {
     render(await Home());
-    expect(screen.getByRole("heading", { name: "Place the Call" })).toHaveClass("font-medium");
+    expect(screen.getByRole("heading", { name: "Choose the box" })).toHaveClass("font-medium");
   });
 
   it("sets Home prices in DM Sans 500", async () => {

@@ -14,7 +14,7 @@ const pill = "cursor-pointer rounded-full border-[0.5px] border-ink/25 px-4 py-2
 
 // One pop-up for every gift button: step 1 picks how it arrives and the gift, step 2 who it is from and for.
 // Send a Box: the sender picks every piece and pays now. Send a Call: the receiver picks later.
-export function GiftButton({ label, className = "cta cta-primary", start, box: startBox, hint }: { label: string; className?: string; start?: { slug: string; colorway: string }; box?: string; hint?: string }) {
+export function GiftButton({ label, className = "cta cta-primary", start, box: startBox, hint, way: startWay }: { label: string; className?: string; start?: { slug: string; colorway: string }; box?: string; hint?: string; way?: "box" | "call" }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const host = useSyncExternalStore(() => () => {}, () => document.body, () => null);
@@ -23,7 +23,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
   const pieces = priced.length ? priced : products;
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [way, setWay] = useState<"box" | "call">(callsOpen() ? "call" : "box");
+  const [way, setWay] = useState<"box" | "call">(startWay === "box" || !callsOpen() ? "box" : "call");
   type Slot = { slug: string; colorway: string; size: string };
   const [slots, setSlots] = useState<Slot[]>(start ? [{ slug: start.slug, colorway: start.colorway, size: "" }] : []);
   // Nothing is chosen for the shopper; Send as a gift on a product page starts on that piece and colour, a box's own button on that box.
@@ -128,7 +128,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                   </div>
                   <div className="grid gap-5">
                     <div role="radiogroup" aria-label="How should it arrive?" className="grid gap-2">
-                      {([["box", "Send a Box", "You choose their pieces. We ship to their door."], ["call", "Send a Call", "They choose, from an email link."]] as const).map(([w, name, line]) => (
+                      {([["box", "Send a Box", "You choose their pieces, sizes and colours, and enter their address. We ship straight to them."], ["call", "Send a Call", "They choose their own size, colour and address from a private link."]] as const).map(([w, name, line]) => (
                         <label key={w} className="flex cursor-pointer items-start justify-between gap-4 border-[0.5px] border-ink/20 px-4 py-3 has-checked:border-pink has-checked:bg-blush has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:outline-2">
                           <input type="radio" name={`${title}-way`} aria-label={name} className="sr-only" disabled={w === "call" && !callsOpen()} checked={way === w} onChange={() => (w === "box" || callsOpen()) && setWay(w)} />
                           <span>

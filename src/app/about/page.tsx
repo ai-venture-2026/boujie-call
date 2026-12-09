@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { GiftButton } from "@/components/gift-button";
+import { giftLabel } from "@/lib/content";
 import { ClosingBanner } from "@/components/closing-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -88,7 +89,7 @@ export default function About() {
           }
           line="Choose their gift and write your note. We handle the rest."
         >
-          <GiftButton label="Send a Call" />
+          <GiftButton label={giftLabel()} />
         </ClosingBanner>
       </main>
       <SiteFooter />
