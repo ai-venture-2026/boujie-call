@@ -4,12 +4,14 @@ import { ClosingBanner } from "@/components/closing-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { GiftButton } from "@/components/gift-button";
+import { JsonLd } from "@/components/json-ld";
+import { giftBoxesLd } from "@/lib/schema";
 import { boxContents, callsOpen, formatPrice, giftLabel, giftWays, tiers } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/gifts" },
   title: "Gifts | Boujie Call",
-  description: "Place your Boujie Call. The gift experience that lets you say everything without saying a word.",
+  description: "Luxury nightwear gift boxes with your personal note: The Mini Call $75, The Signature Call $150, The Boujie Experience $250. Standard US shipping included.",
 };
 
 const wrap = "mx-auto max-w-7xl px-6 md:px-12";
@@ -17,6 +19,7 @@ const wrap = "mx-auto max-w-7xl px-6 md:px-12";
 export default function Gifts() {
   return (
     <>
+      <JsonLd data={giftBoxesLd()} />
       <SiteHeader />
       <main>
         <section data-nav="dark" className="relative flex flex-col bg-ribbon text-blush md:grid md:h-[calc(100svh_-_7rem_-_var(--holiday-bar,0px))] md:min-h-[600px] md:grid-cols-2 lg:grid-cols-[38fr_62fr]">

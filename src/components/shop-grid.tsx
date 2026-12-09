@@ -93,7 +93,7 @@ export function ShopGrid({ products, routerSearch }: { products: Product[]; rout
                   return (
                     <li key={`${product.slug}-${colorway.name}`} className="max-md:w-[68%] max-md:shrink-0 max-md:snap-start md:max-lg:last:odd:col-span-2 md:max-lg:last:odd:w-[calc(50%-0.75rem)] md:max-lg:last:odd:justify-self-center">
                       <Link href={productHref(product.slug, colorway.name)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })} className="group block">
-                        <CardPhoto ghost={colorway.images[0]} model={colorway.gallery?.[0]?.src} sizes="(min-width: 1024px) 18vw, (min-width: 768px) 45vw, 60vw" className="relative aspect-[3/4] overflow-hidden bg-stone">
+                        <CardPhoto ghost={colorway.images[0]} alt={`${product.name} in ${colorway.name}`} model={colorway.gallery?.[0]?.src} sizes="(min-width: 1024px) 18vw, (min-width: 768px) 45vw, 60vw" className="relative aspect-[3/4] overflow-hidden bg-stone">
                           <AvailabilityPill label={status} />
                         </CardPhoto>
                         <span className="label mt-4 block truncate">{product.name}</span>

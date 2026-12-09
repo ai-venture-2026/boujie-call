@@ -114,8 +114,9 @@ describe("Copy without an unconfirmed fabric", () => {
     expect(screen.getByText("Made to be gifted. Sizes S to XL.")).toBeInTheDocument();
   });
 
-  it("describes the shop without a fabric", () => {
-    expect(shopMetadata.description).toBe("The Slip Dress, The Boujie Set and The Romper. Nightwear pieces in sizes S to XL.");
+  it("describes the shop with only the confirmed fabric", () => {
+    expect(shopMetadata.description).toContain("76% nylon, 24% spandex");
+    expect(shopMetadata.description).not.toMatch(/satin|silk/i);
   });
 
   it("names the About gift photo without a fabric", () => {

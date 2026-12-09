@@ -47,7 +47,7 @@ export default function About() {
             <div className="mt-10 max-w-md space-y-6 text-base leading-relaxed text-muted md:text-lg">
               <p>
                 A Boujie Call isn&apos;t just a gift. It&apos;s a feeling. That moment when a beautifully wrapped box arrives and you already know: someone was thinking about you. We created
-                Boujie Call so that feeling could be sent to anyone, anywhere, anytime.
+                Boujie Call so that feeling could be sent to anyone, anywhere in the United States, anytime.
               </p>
               <p>Whether it&apos;s from your person, your best friend, or yourself, a Boujie Call says: you deserve softness, luxury, and a moment that&apos;s completely yours.</p>
             </div>

@@ -2,6 +2,13 @@ import { render, screen, within } from "@testing-library/react";
 import SendACall from "@/app/gifts/page";
 import Home from "@/app/page";
 
+// Words shoppers see: structured data scripts are for search engines and use schema.org terms.
+const visibleText = (c: Element) => {
+  const copy = c.cloneNode(true) as Element;
+  copy.querySelectorAll("script").forEach((s) => s.remove());
+  return copy.textContent ?? "";
+};
+
 describe("Send a Call page", () => {
   it("titles the page Place your Boujie Call.", () => {
     render(<SendACall />);
@@ -136,7 +143,7 @@ describe("Send a Call page", () => {
 
   it("keeps the ruled out words off Send a Call", () => {
     const { container } = render(<SendACall />);
-    expect(container.textContent).not.toMatch(/purchase|\bitems?\b|\bcart\b|\border\b|!/i);
+    expect(visibleText(container)).not.toMatch(/purchase|\bitems?\b|\bcart\b|\border\b|!/i);
   });
 
   it("names no channel for the Call link until texts are approved", () => {
