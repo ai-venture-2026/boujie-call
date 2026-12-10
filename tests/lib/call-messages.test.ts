@@ -7,7 +7,7 @@ const call = makeCall({ expiresAt: "2027-03-01T15:00:00.000Z" });
 
 describe("the link text", () => {
   it("names the sender and carries the link and opt-out", () => {
-    expect(linkText(call, url)).toBe(`Mia sent you a Boujie Call. Choose your size and where to send it: ${url} Reply STOP to opt out.`);
+    expect(linkText(call, url)).toBe(`Mia sent you a Boujie Call. Choose your colour, size and where to send it: ${url} Reply STOP to opt out.`);
   });
 });
 

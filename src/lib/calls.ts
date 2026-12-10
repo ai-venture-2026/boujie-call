@@ -1,12 +1,16 @@
 import { createHash, createHmac } from "node:crypto";
 import { SITE_URL } from "./content";
 
-export type Piece = { slug: string; colorway: string };
+// The sender picks the pieces; the receiver picks each piece's colour and size when claiming (owner, 2026-12-10).
+// colorway is only on gifts sent before that change, when the sender chose it.
+export type Piece = { slug: string; colorway?: string };
 export type Address = { name: string; line1: string; line2: string; city: string; state: string; zip: string };
-// sizes line up with the Call's pieces. orderId is the Shopify order made on claim, or "manual" when the
+// colorways and sizes line up with the Call's pieces (colorways is missing on claims made before 2026-12-10). orderId is the Shopify order made on claim, or "manual" when the
 // owner must make it by hand. notified stays false until the owner email goes out, so the daily job resends it.
-export type Claim = { sizes: string[]; address: Address; claimedAt: string; notified: boolean; orderId?: string };
+export type Claim = { colorways?: string[]; sizes: string[]; address: Address; claimedAt: string; notified: boolean; orderId?: string };
 // Store credit for an unclaimed Call. The code itself is never stored: creditCode() rebuilds it from the Call id.
+// The colour a claimed piece ships in: the receiver's choice, or the sender's on gifts sent before 2026-12-10.
+export const pieceColour = (call: { pieces: Piece[]; claim?: Claim }, i: number) => call.claim?.colorways?.[i] ?? call.pieces[i]?.colorway ?? "";
 export type Credit = { giftCardId: string; issuedAt: string; emailed: boolean };
 
 // See docs/decisions/0001 and 0002: delivery goes through named channels, storage through CallStore.

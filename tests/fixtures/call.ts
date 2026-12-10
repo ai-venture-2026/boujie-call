@@ -1,10 +1,11 @@
 import type { Call } from "@/lib/calls";
 
-// A paid, delivered one-piece Call that is still open; tests override what they need.
+// A paid, delivered one-piece Call that is still open; tests override what they need. The sender chose the
+// piece; the receiver chooses its colour and size when claiming.
 export const makeCall = (change: Partial<Call> = {}): Call => ({
   id: "6f1c2b9e-1d4a-4c6e-9a51-3b2f0d7e8c11",
   tier: "The Mini Call",
-  pieces: [{ slug: "the-romper", colorway: "Rose" }],
+  pieces: [{ slug: "the-romper" }],
   senderName: "Mia",
   senderEmail: "mia@example.com",
   recipientName: "Ana",

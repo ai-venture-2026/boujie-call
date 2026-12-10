@@ -7,10 +7,7 @@ import * as shopifyModule from "@/lib/shopify";
 
 const gift = {
   tier: "The Signature Call",
-  pieces: [
-    { slug: "the-romper", colorway: "Rose" },
-    { slug: "the-slip-dress", colorway: "After Dark" },
-  ],
+  pieces: [{ slug: "the-romper" }, { slug: "the-slip-dress" }],
   senderName: "Mia",
   senderEmail: "mia@example.com",
   recipientName: "Ana",
@@ -61,7 +58,12 @@ describe("startCall", () => {
     const [line] = cartLines();
     expect(line.merchandiseId).toBe("gid://shopify/ProductVariant/call");
     expect(line.attributes).toContainEqual({ key: "_call", value: saved.mock.calls[0][0].id });
-    expect(line.attributes).toContainEqual({ key: "Piece 2", value: "The Slip Dress, After Dark" });
+    expect(line.attributes).toContainEqual({ key: "Piece 2", value: "The Slip Dress" });
+  });
+
+  it("leaves the colours to the receiver, even if the form sends one", async () => {
+    await startCall({ ...gift, pieces: [{ slug: "the-romper", colorway: "Rose" }, { slug: "the-slip-dress" }] });
+    expect(saved.mock.calls[0][0].pieces).toEqual([{ slug: "the-romper" }, { slug: "the-slip-dress" }]);
   });
 
   it("keeps the note and the receiver's contact details out of Shopify", async () => {
@@ -101,8 +103,7 @@ describe("startCall", () => {
   it.each([
     ["one piece too few", { pieces: gift.pieces.slice(0, 1) }, "Choose 2 pieces."],
     ["an unknown tier", { tier: "The Gold Call" }, "Choose a Call."],
-    ["an unknown piece", { pieces: [gift.pieces[0], { slug: "the-robe", colorway: "Rose" }] }, "Choose a piece."],
-    ["an unknown colour", { pieces: [gift.pieces[0], { slug: "the-romper", colorway: "Lilac" }] }, "Choose a colour."],
+    ["an unknown piece", { pieces: [gift.pieces[0], { slug: "the-robe" }] }, "Choose a piece."],
     ["a name with a line break", { senderName: "Mia\nBcc: x@y.z" }, "Enter your name."],
     ["a phone outside the US", { recipientPhone: "+44 20 7946 0958" }, "Enter their US mobile number."],
     ["a malformed email", { recipientEmail: "ana@" }, "Enter their email address."],
@@ -114,7 +115,7 @@ describe("startCall", () => {
   });
 
   it("refuses a piece Shopify does not sell yet", async () => {
-    expect(await startCall({ ...gift, pieces: [gift.pieces[0], { slug: "the-boujie-set", colorway: "Rose" }] })).toEqual({ ok: false, message: "The Boujie Set isn't available to send yet." });
+    expect(await startCall({ ...gift, pieces: [gift.pieces[0], { slug: "the-boujie-set" }] })).toEqual({ ok: false, message: "The Boujie Set isn't available to send yet." });
   });
 
   it("asks to try again when Shopify cannot be read", async () => {
@@ -127,13 +128,16 @@ describe("startCall", () => {
   });
 });
 
-describe("Coming soon colours as gifts", () => {
-  const red = { name: "Red", hex: "#9f1d35", images: [], comingSoon: true };
+describe("Pieces with nothing to choose yet", () => {
   const theSet = products.find((p) => p.slug === "the-boujie-set")!;
-  beforeEach(() => theSet.colorways.push(red));
-  afterEach(() => theSet.colorways.splice(theSet.colorways.indexOf(red), 1));
+  let kept: typeof theSet.colorways;
+  beforeEach(() => {
+    kept = theSet.colorways;
+    theSet.colorways = kept.map((c) => ({ ...c, comingSoon: true }));
+  });
+  afterEach(() => (theSet.colorways = kept));
 
-  it("refuses a Red Boujie Set gift", async () => {
-    expect(await startCall({ ...gift, pieces: [gift.pieces[0], { slug: "the-boujie-set", colorway: "Red" }] })).toEqual({ ok: false, message: "Choose a colour." });
+  it("refuses a piece with no colour on sale, since the receiver would have nothing to choose", async () => {
+    expect(await startCall({ ...gift, pieces: [gift.pieces[0], { slug: "the-boujie-set" }] })).toEqual({ ok: false, message: "Choose a piece." });
   });
 });

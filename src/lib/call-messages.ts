@@ -22,7 +22,7 @@ ${quote ? `<p style="font-size:18px;line-height:1.6;font-style:italic">“${esca
   return { html, text };
 }
 
-export const linkText = (call: Call, url: string) => `${call.senderName} sent you a Boujie Call. Choose your size and where to send it: ${url} Reply STOP to opt out.`;
+export const linkText = (call: Call, url: string) => `${call.senderName} sent you a Boujie Call. Choose your colour, size and where to send it: ${url} Reply STOP to opt out.`;
 
 export function callEmail(call: Call, url: string): Omit<Email, "to"> {
   return {
@@ -31,7 +31,7 @@ export function callEmail(call: Call, url: string): Omit<Email, "to"> {
       heading: `${call.recipientName}, you have a Call from ${call.senderName}.`,
       quote: call.note,
       button: { label: "Claim your gift", url },
-      lines: ["Choose your size and tell us where to send it. The link is yours alone."],
+      lines: ["Choose your colour and size, and tell us where to send it. The link is yours alone."],
     }),
   };
 }
@@ -41,10 +41,10 @@ export function reminderEmail(call: Call, url: string): Omit<Email, "to"> {
   return {
     subject: `Your Call from ${call.senderName} is waiting`,
     ...letter({
-      heading: `${call.recipientName}, ${call.senderName} is still waiting to hear your size.`,
+      heading: `${call.recipientName}, ${call.senderName} is still waiting to hear your colour and size.`,
       quote: call.note,
       button: { label: "Claim your gift", url },
-      lines: [`Choose your size and where to send it by ${longDate(call.expiresAt)}. The link is yours alone.`],
+      lines: [`Choose your colour, size and where to send it by ${longDate(call.expiresAt)}. The link is yours alone.`],
     }),
   };
 }

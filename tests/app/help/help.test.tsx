@@ -152,9 +152,15 @@ describe("The owner's policies", () => {
     expect(screen.getByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
   });
 
-  it.each([ShippingPage, RefundsPage, TermsPage])("dates the policies with the Send a Call rules Dec 9, 2026", (Page) => {
+  it.each([RefundsPage, TermsPage])("dates the policies with the Send a Call rules Dec 9, 2026", (Page) => {
     render(Page());
     expect(screen.getByText("Last updated Dec 9, 2026")).toBeInTheDocument();
+  });
+
+  it("dates the Shipping Policy Dec 10, 2026, when receivers began choosing their colour", () => {
+    render(ShippingPage());
+    expect(screen.getByText("Last updated Dec 10, 2026")).toBeInTheDocument();
+    expect(screen.getByText(/Send a Call: you choose the pieces, and we send them a private link to choose their color, size and address/)).toBeInTheDocument();
   });
 
   it("dates the Privacy Policy with its text-message lines Dec 5, 2026", () => {
@@ -217,10 +223,10 @@ describe("Help on the two ways to send a gift", () => {
   });
 
   it("says Send a Call lets them enter their own address", () => {
-    expect(answer("Do I need their address to send a gift?")).toMatch(/Send a Call, no: .* they enter their own size and address/);
+    expect(answer("Do I need their address to send a gift?")).toMatch(/Send a Call, no: .* they choose their own colour and size and enter their address/);
   });
 
-  it("says the sender chooses the pieces and colours of a Call", () => {
-    expect(answer("What is the difference between Send a Box and Send a Call?")).toMatch(/With Send a Call .*you choose their pieces and colours/);
+  it("says the sender chooses a Call's pieces and the receiver the colour and size", () => {
+    expect(answer("What is the difference between Send a Box and Send a Call?")).toMatch(/With Send a Call .*you choose their pieces, they get a private link to pick their own colour, size and address/);
   });
 });

@@ -10,7 +10,7 @@ import { address, makeCall } from "../fixtures/call";
 const sentAt = "2026-12-01T10:00:00.000Z";
 const at = (iso: string) => new Date(iso);
 const open = (change: Partial<Call> = {}) => makeCall({ sentAt, expiresAt: "2027-03-01T10:00:00.000Z", ...change });
-const claim = { sizes: ["M"], address, claimedAt: "2026-12-02T00:00:00.000Z", notified: false };
+const claim = { colorways: ["Rose"], sizes: ["M"], address, claimedAt: "2026-12-02T00:00:00.000Z", notified: false };
 const catalog = { "the-romper": { priceCents: 4800, stock: { "Rose/M": 2 }, variants: { "Rose/M": "gid://shopify/ProductVariant/rose-m" } } };
 
 let store: CallStore;
@@ -142,6 +142,22 @@ describe("after a claim", () => {
     await claimed(claimedCall(), store, catalog);
     expect(order).toHaveBeenCalledWith(expect.objectContaining({ variantIds: ["gid://shopify/ProductVariant/rose-m"], address, paidOrder: "#1001" }));
     expect((await stored()).claim?.orderId).toBe("#1050");
+  });
+
+  it("ships the colour the receiver chose", async () => {
+    const mocha = claimedCall({ claim: { ...claim, colorways: ["Mocha"] } });
+    const withMocha = { "the-romper": { ...catalog["the-romper"], variants: { "Mocha/M": "gid://shopify/ProductVariant/mocha-m" } } };
+    await store.save(mocha);
+    await claimed(mocha, store, withMocha);
+    expect(order).toHaveBeenCalledWith(expect.objectContaining({ variantIds: ["gid://shopify/ProductVariant/mocha-m"] }));
+    expect(mail.mock.calls[0][0].text).toContain("The Romper, Mocha, size M");
+  });
+
+  it("ships a gift sent before receivers chose colours in the sender's colour", async () => {
+    const older = claimedCall({ pieces: [{ slug: "the-romper", colorway: "Rose" }], claim: { sizes: ["M"], address, claimedAt: claim.claimedAt, notified: false } });
+    await store.save(older);
+    await claimed(older, store, catalog);
+    expect(order).toHaveBeenCalledWith(expect.objectContaining({ variantIds: ["gid://shopify/ProductVariant/rose-m"] }));
   });
 
   it("tells the owner which order to ship", async () => {

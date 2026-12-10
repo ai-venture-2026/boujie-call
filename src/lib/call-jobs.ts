@@ -1,6 +1,6 @@
 import "server-only";
 import { creditEmail, escape, nudgeEmail, reminderEmail, sendLink } from "./call-messages";
-import { afterDays, claimUrl, creditCode, isExpired, linkFor, RULES, type Call, type CallStore } from "./calls";
+import { afterDays, claimUrl, creditCode, isExpired, linkFor, pieceColour, RULES, type Call, type CallStore } from "./calls";
 import { sendEmail } from "./mail";
 import { getProduct, stockKey } from "./products";
 import { getCatalog, type Catalog } from "./shopify";
@@ -11,7 +11,7 @@ const HOUR = 60 * 60 * 1000;
 function ownerEmail(call: Call, order: string) {
   const claim = call.claim!;
   const a = claim.address;
-  const pieces = call.pieces.map((p, i) => `${getProduct(p.slug)?.name ?? p.slug}, ${p.colorway}, size ${claim.sizes[i]}`);
+  const pieces = call.pieces.map((p, i) => `${getProduct(p.slug)?.name ?? p.slug}, ${pieceColour(call, i)}, size ${claim.sizes[i]}`);
   const next = order === "manual" ? "The Shopify order could not be made automatically. Create it by hand in Shopify with these pieces and this address." : `Shopify order ${order} is ready to ship.`;
   const lines = [`${call.recipientName} claimed their Call from ${call.senderName}.`, "", ...pieces, `Tier: ${call.tier}`, `Paid with order ${call.orderId || "unknown"}`, "", next, "", "Ship to:", a.name, a.line1, ...(a.line2 ? [a.line2] : []), `${a.city}, ${a.state} ${a.zip}`];
   const text = lines.join("\n");
@@ -26,7 +26,7 @@ export async function claimed(call: Call, store: CallStore, catalog?: Catalog | 
   let claim = call.claim;
   if (!claim.orderId) {
     const live = catalog === undefined ? await getCatalog() : catalog;
-    const variantIds = call.pieces.map((p, i) => live?.[p.slug]?.variants?.[stockKey(p.colorway, claim.sizes[i])]);
+    const variantIds = call.pieces.map((p, i) => live?.[p.slug]?.variants?.[stockKey(pieceColour(call, i), claim.sizes[i])]);
     const made = variantIds.every(Boolean)
       ? await createGiftOrder({ variantIds: variantIds as string[], address: claim.address, callId: call.id, paidOrder: call.orderId, from: call.senderName, to: call.recipientName })
       : null;

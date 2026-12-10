@@ -17,7 +17,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // Open only with SEND_A_CALL_ENABLED and checkout switched on, a database, and the link secret the payment webhook signs with.
 const open = () => process.env.SEND_A_CALL_ENABLED === "true" && process.env.SHOPIFY_CHECKOUT_ENABLED === "true" && Boolean(process.env.CALL_LINK_SECRET);
 
-// The sender picks every piece and colour (the receiver picks sizes later), pays at Shopify checkout for the
+// The sender picks the pieces (the receiver picks each colour and size later), pays at Shopify checkout for the
 // box's "Send a Call" variant, and gives no address. The gift is saved as pending; the payment webhook sends the link.
 export async function startCall(input: Record<string, unknown>): Promise<StartResult> {
   const store = getCallStore();
@@ -31,9 +31,8 @@ export async function startCall(input: Record<string, unknown>): Promise<StartRe
   const pieces: Piece[] = [];
   for (const p of chosen) {
     const product = typeof p?.slug === "string" ? getProduct(p.slug) : undefined;
-    if (!product) return fail("Choose a piece.");
-    if (!forSale(product, p.colorway)) return fail("Choose a colour.");
-    pieces.push({ slug: product.slug, colorway: p.colorway as string });
+    if (!product || !product.colorways.some((c) => forSale(product, c.name))) return fail("Choose a piece.");
+    pieces.push({ slug: product.slug });
   }
 
   const one = (value: unknown, max: number) => (hasControl(value) ? null : clean(value, max));
@@ -82,7 +81,7 @@ export async function startCall(input: Record<string, unknown>): Promise<StartRe
   // "_call" starts with an underscore, so checkout hides it; the payment webhook reads it back from the order.
   const attributes = [
     { key: "_call", value: id },
-    ...pieces.map((p, i) => ({ key: `Piece ${i + 1}`, value: `${getProduct(p.slug)?.name}, ${p.colorway}` })),
+    ...pieces.map((p, i) => ({ key: `Piece ${i + 1}`, value: `${getProduct(p.slug)?.name}` })),
     { key: "To", value: recipientName },
     { key: "From", value: senderName },
   ];

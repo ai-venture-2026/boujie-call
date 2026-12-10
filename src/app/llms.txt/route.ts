@@ -12,7 +12,7 @@ export function GET() {
   const lines = [
     "# Boujie Call",
     "",
-    `> Luxury nightwear and gift boxes for women, shipped within the United States. Send a gift box with a personal note: choose their pieces, sizes and colours yourself (Send a Box), or choose their pieces and colours and let them choose their own size and address from a private link (Send a Call${callsOpen() ? "" : ", coming soon"}).`,
+    `> Luxury nightwear and gift boxes for women, shipped within the United States. Send a gift box with a personal note: choose their pieces, sizes and colours yourself (Send a Box), or choose their pieces and let them choose their own colour, size and address from a private link (Send a Call${callsOpen() ? "" : ", coming soon"}).`,
     "",
     "## Pieces",
     ...products.map((p) => `- [${p.name}](${url(`/shop/${p.slug}`)}): ${formatPrice(p.priceCents)}. ${p.description}${p.fabric ? ` ${p.fabric}.` : ""} Sizes ${p.sizes.join(", ")}.`),

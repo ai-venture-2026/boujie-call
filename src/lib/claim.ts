@@ -3,7 +3,7 @@
 import { getCallStore } from "./call-store";
 import { claimed } from "./call-jobs";
 import { hashToken, isExpired, TOKEN_SHAPE, type Address } from "./calls";
-import { getProduct, stockKey } from "./products";
+import { forSale, getProduct, stockKey } from "./products";
 import { getCatalog } from "./shopify";
 import { clean } from "./text-input";
 import { US_STATES } from "./us-states";
@@ -25,8 +25,8 @@ function readAddress(raw: unknown): Address | string {
   return address as Address;
 }
 
-// sizes line up with the Call's pieces, one size each.
-export async function claimCall(token: string, input: { sizes?: unknown; address?: unknown }): Promise<ClaimResult> {
+// colorways and sizes line up with the Call's pieces: the receiver picks a colour and a size for each.
+export async function claimCall(token: string, input: { colorways?: unknown; sizes?: unknown; address?: unknown }): Promise<ClaimResult> {
   const store = getCallStore();
   if (!store || !process.env.OWNER_EMAIL) return fail("Claiming opens soon.");
   if (typeof token !== "string" || !TOKEN_SHAPE.test(token)) return fail(NO_GIFT);
@@ -37,12 +37,18 @@ export async function claimCall(token: string, input: { sizes?: unknown; address
   const now = new Date();
   if (isExpired(call, now)) return fail("This gift link has expired.");
 
-  const raw = Array.isArray(input?.sizes) ? input.sizes : [];
+  const rawColours = Array.isArray(input?.colorways) ? input.colorways : [];
+  const rawSizes = Array.isArray(input?.sizes) ? input.sizes : [];
+  const colorways: string[] = [];
   const sizes: string[] = [];
   for (const [i, p] of call.pieces.entries()) {
-    const size = clean(raw[i], 4);
     const product = getProduct(p.slug);
-    if (!size || !product?.sizes.includes(size)) return fail(call.pieces.length === 1 ? "Choose your size." : `Choose your size for ${product?.name ?? "each piece"}.`);
+    const forPiece = call.pieces.length === 1 ? "" : ` for ${product?.name ?? "each piece"}`;
+    const colour = clean(rawColours[i], 40);
+    if (!product || !colour || !forSale(product, colour)) return fail(`Choose your colour${forPiece}.`);
+    const size = clean(rawSizes[i], 4);
+    if (!size || !product.sizes.includes(size)) return fail(`Choose your size${forPiece}.`);
+    colorways.push(colour);
     sizes.push(size);
   }
   const address = readAddress(input?.address);
@@ -50,12 +56,12 @@ export async function claimCall(token: string, input: { sizes?: unknown; address
   const catalog = await getCatalog();
   for (const [i, p] of call.pieces.entries()) {
     const stock = catalog?.[p.slug]?.stock;
-    const key = stockKey(p.colorway, sizes[i]);
+    const key = stockKey(colorways[i], sizes[i]);
     if (!stock || !(key in stock)) return fail("We couldn't check your size. Please try again.");
-    if (stock[key] === 0) return fail(`${getProduct(p.slug)?.name} in ${p.colorway} is sold out in ${sizes[i]}. Choose another size.`);
+    if (stock[key] === 0) return fail(`${getProduct(p.slug)?.name} in ${colorways[i]} is sold out in ${sizes[i]}. Choose another size or colour.`);
   }
 
-  const claim = { sizes, address, claimedAt: now.toISOString(), notified: false };
+  const claim = { colorways, sizes, address, claimedAt: now.toISOString(), notified: false };
   if (!(await store.claim(hash, claim, now))) return fail("This gift has already been claimed.");
   await claimed({ ...call, status: "claimed", claim }, store, catalog);
   return { ok: true };
