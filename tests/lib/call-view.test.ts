@@ -1,3 +1,4 @@
+import { products } from "@/lib/products";
 import { linkFor, memoryStore, type CallStore } from "@/lib/calls";
 import { callView } from "@/lib/call-view";
 import * as storeModule from "@/lib/call-store";
@@ -6,7 +7,7 @@ import { makeCall } from "../fixtures/call";
 
 vi.stubEnv("CALL_LINK_SECRET", "test-secret");
 const { token, tokenHash } = linkFor("c1")!;
-const call = makeCall({ id: "c1", tokenHash, tier: "The Signature Call", pieces: [{ slug: "the-romper", colorway: "Rose" }, { slug: "the-slip-dress", colorway: "After Dark" }] });
+const call = makeCall({ id: "c1", tokenHash, tier: "The Signature Call", pieces: [{ slug: "the-romper" }, { slug: "the-slip-dress" }] });
 
 let store: CallStore;
 beforeEach(async () => {
@@ -23,20 +24,34 @@ afterEach(() => {
 });
 
 describe("callView", () => {
-  it("opens a sent gift with each piece, its colour and photo", async () => {
-    expect(await callView(token)).toMatchObject({
-      state: "open",
-      senderName: "Mia",
-      pieces: [
-        { piece: "The Romper", colorway: "Rose", photo: "/images/products/studio/the-romper-rose-front.webp" },
-        { piece: "The Slip Dress", colorway: "After Dark" },
-      ],
-    });
+  it("opens a sent gift with each piece the sender chose", async () => {
+    expect(await callView(token)).toMatchObject({ state: "open", senderName: "Mia", pieces: [{ piece: "The Romper" }, { piece: "The Slip Dress" }] });
   });
 
-  it("lists sizes Shopify reports sold out, per piece", async () => {
+  it("offers the receiver every colour of each piece, each with its photo", async () => {
     const view = await callView(token);
-    expect(view.state === "open" && view.pieces.map((p) => p.soldOut)).toEqual([["S"], []]);
+    const romper = view.state === "open" ? view.pieces[0] : undefined;
+    expect(romper?.colours.map((c) => c.name)).toEqual(["Powder Blue", "Mocha", "After Dark", "Rose"]);
+    expect(romper?.colours.find((c) => c.name === "Rose")?.photo).toBe("/images/products/studio/the-romper-rose-front.webp");
+  });
+
+  it("leaves a colour still to come out of the choices", async () => {
+    const romper = products.find((p) => p.slug === "the-romper")!;
+    const red = { name: "Red", hex: "#9f1d35", images: [], comingSoon: true };
+    romper.colorways.push(red);
+    try {
+      const view = await callView(token);
+      expect(view.state === "open" && view.pieces[0].colours.map((c) => c.name)).not.toContain("Red");
+    } finally {
+      romper.colorways.splice(romper.colorways.indexOf(red), 1);
+    }
+  });
+
+  it("lists sizes Shopify reports sold out, per colour", async () => {
+    const view = await callView(token);
+    const romper = view.state === "open" ? view.pieces[0] : undefined;
+    expect(romper?.colours.find((c) => c.name === "Rose")?.soldOut).toEqual(["S"]);
+    expect(romper?.colours.find((c) => c.name === "Mocha")?.soldOut).toEqual([]);
   });
 
   it("keeps the receiver's contact details, the tier and the price out of the view", async () => {

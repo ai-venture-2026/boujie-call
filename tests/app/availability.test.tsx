@@ -196,6 +196,8 @@ describe("A Coming soon colour", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ "the-boujie-set": 4800 }) }));
     render(<GiftButton label="Send as a gift" start={{ slug: "the-boujie-set", colorway: "Red" }} />);
     fireEvent.click(screen.getByRole("button", { name: "Send as a gift" }));
+    // Only Send a Box asks the sender for a colour; a Call's colour is the receiver's.
+    fireEvent.click(screen.getByRole("radio", { name: "Send a Box" }));
     await screen.findByRole("radio", { name: "Rose" });
     expect(within(screen.getByRole("radiogroup", { name: "Piece 1: choose a colour" })).getByText("Choose a colour")).toBeInTheDocument();
   });
@@ -218,6 +220,7 @@ describe("A Coming soon colour", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ "the-boujie-set": 4800 }) }));
     render(<GiftButton label="Send as a gift" start={{ slug: "the-boujie-set", colorway: "Rose" }} />);
     fireEvent.click(screen.getByRole("button", { name: "Send as a gift" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Send a Box" }));
     await screen.findByRole("radio", { name: "Rose" });
     expect(screen.queryByRole("radio", { name: "Red" })).toBeNull();
   });

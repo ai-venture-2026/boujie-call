@@ -13,8 +13,8 @@ const field = "h-12 w-full border border-ink/40 bg-white/80 px-4 text-base text-
 const pill = "cursor-pointer rounded-full border-[0.5px] border-ink/25 px-4 py-2.5 text-base transition-colors hover:border-pink has-checked:border-pink has-checked:bg-blush has-focus-visible:outline-2 has-disabled:cursor-not-allowed has-disabled:text-muted has-disabled:line-through has-disabled:hover:border-ink/25";
 
 // One pop-up for every gift button: step 1 picks how it arrives and the gift, step 2 who it is from and for.
-// Both ways the sender picks a piece and colour for each piece in the box and pays now. Send a Box adds sizes and
-// ships to the address typed at checkout; with Send a Call the receiver picks sizes and address from a private link.
+// Both ways the sender picks a piece for each slot in the box and pays now. Send a Box adds each colour and size and
+// ships to the address typed at checkout; with Send a Call the receiver picks colours, sizes and address from a private link.
 export function GiftButton({ label, className = "cta cta-primary", start, box: startBox, hint, way: startWay }: { label: string; className?: string; start?: { slug: string; colorway: string }; box?: string; hint?: string; way?: "box" | "call" }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
@@ -32,15 +32,13 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
   const [slots, setSlots] = useState<Slot[]>(start ? [{ slug: start.slug, colorway: startColour, size: "" }] : []);
   const [tier, setTier] = useState(startBox ?? "");
   const box = tiers.find((t) => t.name === tier);
-  // Both ways: one slot per piece in the box, each with a piece and colour; Send a Box adds a size to each.
+  // Both ways: one slot per piece in the box. Send a Box adds a colour and size to each; a Call's are the receiver's.
   const chosen = Array.from({ length: box?.pieces ?? 1 }, (_, i) => slots[i] ?? { slug: "", colorway: "", size: "" });
   const slotPiece = (s: Slot) => pieces.find((p) => p.slug === s.slug);
   const slotColour = (s: Slot) => slotPiece(s)?.colorways.find((c) => c.name === s.colorway && !c.comingSoon);
-  // A Box shows the box it sends; a Call shows its first piece once chosen, the box until then.
-  const colour = way === "call" ? slotColour(chosen[0]) : undefined;
-  const piecePhoto = colour?.gallery?.[0]?.src ?? colour?.images[0];
-  const photo = piecePhoto ?? box?.photo;
-  const photoAlt = piecePhoto ? `${slotPiece(chosen[0])?.name} in ${chosen[0].colorway}` : (box?.alt ?? "");
+  // Both ways show the box being sent.
+  const photo = box?.photo;
+  const photoAlt = box?.alt ?? "";
   const [soldOut, setSoldOut] = useState<Record<string, unknown>>({});
   const isOut = (s: Slot, size: string) => {
     const keys = soldOut[s.slug];
@@ -48,7 +46,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
   };
   const gone = chosen.find((s) => s.size && isOut(s, s.size));
   const setSlot = (i: number, s: Slot) => setSlots(Object.assign([...chosen], { [i]: s }));
-  const ready = Boolean(box) && chosen.every((s) => slotColour(s) && (way === "call" || (slotPiece(s)?.sizes.includes(s.size) && !isOut(s, s.size))));
+  const ready = Boolean(box) && chosen.every((s) => (way === "call" ? slotPiece(s) : slotColour(s) && slotPiece(s)?.sizes.includes(s.size) && !isOut(s, s.size)));
   const [details, setDetails] = useState({ senderName: "", senderEmail: "", recipientName: "", recipientPhone: "", recipientEmail: "", note: "" });
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -62,7 +60,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
     const result =
       way === "box"
         ? await startBoxCheckout({ tier, pieces: chosen, senderName: details.senderName, recipientName: details.recipientName, note: details.note })
-        : await startCall({ tier, pieces: chosen.map(({ slug, colorway }) => ({ slug, colorway })), ...details });
+        : await startCall({ tier, pieces: chosen.map(({ slug }) => ({ slug })), ...details });
     setSending(false);
     if (result.ok) window.location.assign(result.url);
     else setError(result.message);
@@ -113,7 +111,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                   </div>
                   <div className="grid gap-5">
                     <div role="radiogroup" aria-label="How should it arrive?" className="grid gap-2">
-                      {([["box", "Send a Box", "You choose their pieces, sizes and colours, and enter their address. We ship straight to them."], ["call", "Send a Call", "You choose their pieces and colours. They choose their size and address from a private link."]] as const).map(([w, name, line]) => (
+                      {([["box", "Send a Box", "You choose their pieces, sizes and colours, and enter their address. We ship straight to them."], ["call", "Send a Call", "You choose their pieces. They choose their colours, sizes and address from a private link."]] as const).map(([w, name, line]) => (
                         <label key={w} className="flex cursor-pointer items-start justify-between gap-4 border-[0.5px] border-ink/20 px-4 py-3 has-checked:border-pink has-checked:bg-blush has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:outline-2">
                           <input type="radio" name={`${title}-way`} aria-label={name} className="sr-only" disabled={w === "call" && !callsOpen()} checked={way === w} onChange={() => (w === "box" || callsOpen()) && setWay(w)} />
                           <span>
@@ -147,7 +145,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                                 </label>
                               ))}
                             </div>
-                            {p && (
+                            {p && way === "box" && (
                               <>
                                 <div role="radiogroup" aria-label={`${n}: choose a colour`} className="flex flex-wrap items-center gap-1">
                                   {p.colorways.filter((c) => !c.comingSoon).map((c) => (
@@ -158,7 +156,6 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                                   ))}
                                   <span className="ml-2 text-[15px] text-muted">{s.colorway || "Choose a colour"}</span>
                                 </div>
-                                {way === "box" && (
                                 <div role="radiogroup" aria-label={`${n}: choose a size`} className="flex flex-wrap gap-2">
                                   {p.sizes.map((z) => (
                                     <label key={z} className={pill}>
@@ -167,7 +164,6 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                                     </label>
                                   ))}
                                 </div>
-                                )}
                               </>
                             )}
                           </div>
@@ -182,7 +178,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                       </p>
                       {!ready && (
                         <p id={`${title}-missing`} className="text-[15px] text-muted">
-                          {way === "box" ? "Choose a box, then a piece, colour and size for each." : "Choose a Call, then a piece and colour for each."}
+                          {way === "box" ? "Choose a box, then a piece, colour and size for each." : "Choose a Call, then a piece for each."}
                         </p>
                       )}
                     </div>
@@ -197,7 +193,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                   className="mt-6 grid gap-4"
                 >
                   <p className="text-[15px] text-muted">
-                    {`${tier}: ${chosen.map((c) => `${slotPiece(c)?.name} in ${c.colorway}${way === "box" ? `, ${c.size}` : ""}`).join("; ")}`}
+                    {`${tier}: ${chosen.map((c) => (way === "box" ? `${slotPiece(c)?.name} in ${c.colorway}, ${c.size}` : slotPiece(c)?.name)).join("; ")}`}
                   </p>
                   <div className="grid gap-4 sm:grid-cols-2">
                     {input("senderName", "Your name")}
@@ -218,7 +214,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                             onMouseEnter={() => setTextTip(true)}
                             onMouseLeave={() => setTextTip(false)}
                             onBlur={() => setTextTip(false)}
-                            className="grid size-6 place-items-center rounded-full border border-ink/40 text-[13px] leading-none text-muted hover:border-ink hover:text-ink"
+                            className="relative grid size-4 place-items-center rounded-full border border-ink/40 text-[10px] leading-none text-muted after:absolute after:-inset-3 after:content-[''] hover:border-ink hover:text-ink"
                           >
                             i
                           </button>
@@ -241,7 +237,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                   {way === "box" && <p className="text-[15px] text-muted">You&apos;ll enter their address at checkout.</p>}
                   {way === "call" && (
                     <p className="text-[15px] text-muted">
-                      We text them a private link to choose their sizes and address. If they don&apos;t claim it within 90 days, the full amount comes back to you as store credit that never expires. Calls are not refunded.
+                      We send them a private link to choose their colours, sizes and address. If they don&apos;t claim it within 90 days, the full amount comes back to you as store credit that never expires. Calls are not refunded.
                     </p>
                   )}
                   {way === "call" && !callsOpen() && <p className="bg-blush px-4 py-3 text-[15px] text-rose-deep">Send a Call opens soon. You can look through the form, but nothing is sent yet.</p>}

@@ -1,3 +1,4 @@
+import { products } from "@/lib/products";
 import { linkFor, memoryStore, type CallStore } from "@/lib/calls";
 import { claimCall } from "@/lib/claim";
 import * as storeModule from "@/lib/call-store";
@@ -9,7 +10,8 @@ vi.stubEnv("CALL_LINK_SECRET", "test-secret");
 const { token, tokenHash } = linkFor("c1")!;
 const other = linkFor("c2")!;
 const call = makeCall({ id: "c1", tokenHash });
-const input = { sizes: ["M"], address };
+const input = { colorways: ["Rose"], sizes: ["M"], address };
+const twoPieces = [{ slug: "the-romper" }, { slug: "the-slip-dress" }];
 const catalog = {
   "the-romper": { priceCents: 4800, stock: { "Rose/M": 2, "Rose/S": 0, "Rose/L": 1 } },
   "the-slip-dress": { priceCents: 4800, stock: { "After Dark/L": 3 } },
@@ -35,23 +37,47 @@ afterEach(() => {
 describe("claimCall", () => {
   it("saves the claim", async () => {
     expect(await claimCall(token, input)).toEqual({ ok: true });
-    expect(await store.byTokenHash(tokenHash)).toMatchObject({ status: "claimed", claim: { sizes: ["M"], address } });
+    expect(await store.byTokenHash(tokenHash)).toMatchObject({ status: "claimed", claim: { colorways: ["Rose"], sizes: ["M"], address } });
   });
 
   it("hands the claim on to make the Shopify order and tell the owner", async () => {
     await claimCall(token, input);
-    expect(claimed).toHaveBeenCalledWith(expect.objectContaining({ id: "c1", status: "claimed", claim: expect.objectContaining({ sizes: ["M"] }) }), store, catalog);
+    expect(claimed).toHaveBeenCalledWith(expect.objectContaining({ id: "c1", status: "claimed", claim: expect.objectContaining({ colorways: ["Rose"], sizes: ["M"] }) }), store, catalog);
   });
 
-  it("takes one size per piece", async () => {
-    await store.save({ ...call, pieces: [{ slug: "the-romper", colorway: "Rose" }, { slug: "the-slip-dress", colorway: "After Dark" }] });
-    expect(await claimCall(token, { sizes: ["M", "L"], address })).toEqual({ ok: true });
-    expect((await store.byTokenHash(tokenHash))?.claim?.sizes).toEqual(["M", "L"]);
+  it("takes one colour and one size per piece", async () => {
+    await store.save({ ...call, pieces: twoPieces });
+    expect(await claimCall(token, { colorways: ["Rose", "After Dark"], sizes: ["M", "L"], address })).toEqual({ ok: true });
+    expect((await store.byTokenHash(tokenHash))?.claim).toMatchObject({ colorways: ["Rose", "After Dark"], sizes: ["M", "L"] });
+  });
+
+  it("names the piece still missing a colour", async () => {
+    await store.save({ ...call, pieces: twoPieces });
+    expect(await claimCall(token, { colorways: ["Rose"], sizes: ["M", "L"], address })).toEqual({ ok: false, message: "Choose your colour for The Slip Dress." });
   });
 
   it("names the piece still missing a size", async () => {
-    await store.save({ ...call, pieces: [{ slug: "the-romper", colorway: "Rose" }, { slug: "the-slip-dress", colorway: "After Dark" }] });
-    expect(await claimCall(token, { sizes: ["M"], address })).toEqual({ ok: false, message: "Choose your size for The Slip Dress." });
+    await store.save({ ...call, pieces: twoPieces });
+    expect(await claimCall(token, { colorways: ["Rose", "After Dark"], sizes: ["M"], address })).toEqual({ ok: false, message: "Choose your size for The Slip Dress." });
+  });
+
+  it("asks for a colour first", async () => {
+    expect(await claimCall(token, { ...input, colorways: [] })).toEqual({ ok: false, message: "Choose your colour." });
+  });
+
+  it("refuses a colour the piece does not come in", async () => {
+    expect(await claimCall(token, { ...input, colorways: ["Neon"] })).toEqual({ ok: false, message: "Choose your colour." });
+  });
+
+  it("refuses a colour still to come", async () => {
+    const romper = products.find((p) => p.slug === "the-romper")!;
+    const red = { name: "Red", hex: "#9f1d35", images: [], comingSoon: true };
+    romper.colorways.push(red);
+    try {
+      expect(await claimCall(token, { ...input, colorways: ["Red"] })).toEqual({ ok: false, message: "Choose your colour." });
+    } finally {
+      romper.colorways.splice(romper.colorways.indexOf(red), 1);
+    }
   });
 
   it("refuses a second claim of the same link", async () => {
@@ -94,7 +120,7 @@ describe("claimCall", () => {
   });
 
   it("refuses a sold out size", async () => {
-    expect(await claimCall(token, { ...input, sizes: ["S"] })).toEqual({ ok: false, message: "The Romper in Rose is sold out in S. Choose another size." });
+    expect(await claimCall(token, { ...input, sizes: ["S"] })).toEqual({ ok: false, message: "The Romper in Rose is sold out in S. Choose another size or colour." });
   });
 
   it("refuses when Shopify cannot confirm the size", async () => {

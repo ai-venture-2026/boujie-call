@@ -119,11 +119,11 @@ export const giftWays = [
   {
     way: "call",
     name: "Send a Call",
-    line: "They choose their size.",
+    line: "They choose their colour and size.",
     steps: [
-      { title: "Choose the box", body: "Pick the box, the pieces and their colours, and write your note." },
+      { title: "Choose the box", body: "Pick the box and the pieces inside, and write your note." },
       { title: "They get a private link", body: "No size or address needed from you." },
-      { title: "They choose", body: "Their own size and address." },
+      { title: "They choose", body: "Their own colour, size and address." },
       { title: "We ship to them", body: "They have 90 days to claim. If they don't, the full amount comes back to you as store credit that never expires." },
     ],
   },

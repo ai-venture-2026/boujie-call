@@ -11,11 +11,11 @@ const pick = (group: string, name?: string) => {
   const radios = within(within(dialog()).getByRole("radiogroup", { name: group })).getAllByRole("radio");
   fireEvent.click(name ? radios.find((r) => r.getAttribute("aria-label") === name)! : radios[0]);
 };
-// A shopper picks whatever is still missing (The Mini Call holds one piece), then presses Next.
+// A shopper picks whatever is still missing (The Mini Call holds one piece), then presses Next. A Call's colour
+// and size are the receiver's, so the sender picks only the piece.
 const toDetails = () => {
   if (!checked("Choose a Call")) pick("Choose a Call", "The Mini Call");
   if (!checked("Piece 1: choose a piece")) pick("Piece 1: choose a piece", "The Romper");
-  if (!checked("Piece 1: choose a colour")) pick("Piece 1: choose a colour");
   fireEvent.click(within(dialog()).getByRole("button", { name: "Next" }));
 };
 const fill = () => {
@@ -68,9 +68,16 @@ describe("Gift pop-up", () => {
     await waitFor(() => expect(within(dialog()).queryByRole("radio", { name: "The Boujie Set" })).toBeNull());
   });
 
-  it("starts on the colour it was given", () => {
+  it("starts on the piece it was given", () => {
     render(<GiftButton label="Send a Call" start={{ slug: "the-romper", colorway: "Mocha" }} />);
     open();
+    expect(checked("Piece 1: choose a piece")).toHaveAttribute("aria-label", "The Romper");
+  });
+
+  it("keeps the colour it was given for a Box", () => {
+    render(<GiftButton label="Send a Call" start={{ slug: "the-romper", colorway: "Mocha" }} />);
+    open();
+    pick("How should it arrive?", "Send a Box");
     expect(within(dialog()).getByRole("radio", { name: "Mocha" })).toBeChecked();
   });
 
@@ -118,7 +125,7 @@ describe("Gift pop-up", () => {
     expect(checked("Piece 1: choose a piece")).toHaveAttribute("aria-label", "The Romper");
   });
 
-  it("sends every piece and colour with the details, then opens checkout", async () => {
+  it("sends every piece with the details, then opens checkout", async () => {
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, assign });
     const start = vi.spyOn(sendModule, "startCall").mockResolvedValue({ ok: true, url: "https://shop.example/checkouts/call" });
@@ -126,19 +133,14 @@ describe("Gift pop-up", () => {
     open();
     pick("Choose a Call", "The Signature Call");
     pick("Piece 1: choose a piece", "The Romper");
-    pick("Piece 1: choose a colour", "Rose");
     pick("Piece 2: choose a piece", "The Slip Dress");
-    pick("Piece 2: choose a colour", "After Dark");
     fireEvent.click(within(dialog()).getByRole("button", { name: "Next" }));
     fill();
     checkout();
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://shop.example/checkouts/call"));
     expect(start).toHaveBeenCalledWith({
       tier: "The Signature Call",
-      pieces: [
-        { slug: "the-romper", colorway: "Rose" },
-        { slug: "the-slip-dress", colorway: "After Dark" },
-      ],
+      pieces: [{ slug: "the-romper" }, { slug: "the-slip-dress" }],
       senderName: "Mia",
       senderEmail: "mia@example.com",
       recipientName: "Ana",
@@ -148,15 +150,16 @@ describe("Gift pop-up", () => {
     });
   });
 
-  it("asks for no sizes in Send a Call", () => {
+  it("asks for no colours or sizes in Send a Call, since the receiver chooses them", () => {
     render(<GiftButton label="Send a Call" />);
     open();
     pick("Choose a Call", "The Mini Call");
     pick("Piece 1: choose a piece", "The Romper");
+    expect(within(dialog()).queryByRole("radiogroup", { name: "Piece 1: choose a colour" })).toBeNull();
     expect(within(dialog()).queryByRole("radiogroup", { name: "Piece 1: choose a size" })).toBeNull();
   });
 
-  it("asks for one piece and colour per piece in the Call", () => {
+  it("asks for one piece per slot in the Call", () => {
     render(<GiftButton label="Send a Call" />);
     open();
     pick("Choose a Call", "The Boujie Experience");
@@ -216,7 +219,7 @@ describe("Gift pop-up starts with nothing chosen", () => {
   it("keeps Next greyed out while a choice is missing", () => {
     render(<GiftButton label="Send a Call" />);
     open();
-    pick("Choose a Call", "The Mini Call");
+    pick("Choose a Call", "The Signature Call");
     pick("Piece 1: choose a piece", "The Romper");
     expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true");
   });
@@ -224,27 +227,28 @@ describe("Gift pop-up starts with nothing chosen", () => {
   it("explains what is still missing beside Next", () => {
     render(<GiftButton label="Send a Call" />);
     open();
-    expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAccessibleDescription("Choose a Call, then a piece and colour for each.");
+    expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAccessibleDescription("Choose a Call, then a piece for each.");
   });
 
-  it("enables Next once the Call, piece and colour are chosen", () => {
+  it("enables Next once the Call and its pieces are chosen", () => {
     render(<GiftButton label="Send a Call" />);
     open();
     pick("Choose a Call", "The Mini Call");
     pick("Piece 1: choose a piece", "The Romper");
-    pick("Piece 1: choose a colour", "Mocha");
     expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "false");
   });
 
-  it("hides the colour row until a piece is chosen", () => {
+  it("hides a Box's colour row until a piece is chosen", () => {
     render(<GiftButton label="Send a Call" />);
     open();
+    pick("How should it arrive?", "Send a Box");
     expect(within(dialog()).queryByRole("radiogroup", { name: "Piece 1: choose a colour" })).toBeNull();
   });
 
-  it("shows the piece's colours once it is chosen", () => {
+  it("shows a Box piece's colours once it is chosen", () => {
     render(<GiftButton label="Send a Call" />);
     open();
+    pick("How should it arrive?", "Send a Box");
     pick("Piece 1: choose a piece", "The Romper");
     expect(within(within(dialog()).getByRole("radiogroup", { name: "Piece 1: choose a colour" })).getAllByRole("radio").length).toBeGreaterThan(0);
   });
@@ -267,7 +271,6 @@ describe("Gift pop-up starts with nothing chosen", () => {
     open();
     pick("Choose a Call", "The Mini Call");
     pick("Piece 1: choose a piece", "The Romper");
-    pick("Piece 1: choose a colour", "Mocha");
     expect(within(dialog()).getByRole("button", { name: "Next" })).not.toHaveAttribute("aria-describedby");
   });
 
@@ -279,16 +282,19 @@ describe("Gift pop-up starts with nothing chosen", () => {
     expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true");
   });
 
-  it("keeps Next unavailable for a colour the piece does not come in", () => {
+  it("keeps a Box's Next unavailable for a colour the piece does not come in", () => {
     render(<GiftButton label="Send as a gift" start={{ slug: "the-romper", colorway: "Bloom" }} />);
     fireEvent.click(screen.getByRole("button", { name: "Send as a gift" }));
-    pick("Choose a Call", "The Mini Call");
+    pick("How should it arrive?", "Send a Box");
+    pick("Choose a box", "The Mini Call");
+    pick("Piece 1: choose a size", "M");
     expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true");
   });
 
-  it("clears the colour when another piece is chosen", () => {
+  it("clears a Box's colour when another piece is chosen", () => {
     render(<GiftButton label="Send a Call" start={{ slug: "the-romper", colorway: "Mocha" }} />);
     open();
+    pick("How should it arrive?", "Send a Box");
     pick("Piece 1: choose a piece", "The Slip Dress");
     expect(checked("Piece 1: choose a colour")).toBeNull();
   });
@@ -296,7 +302,9 @@ describe("Gift pop-up starts with nothing chosen", () => {
   it("keeps the product page's choice in Send as a gift", () => {
     render(<GiftButton label="Send as a gift" start={{ slug: "the-romper", colorway: "Mocha" }} />);
     fireEvent.click(screen.getByRole("button", { name: "Send as a gift" }));
-    expect([checked("Choose a Call"), checked("Piece 1: choose a piece")?.getAttribute("aria-label"), checked("Piece 1: choose a colour")?.getAttribute("aria-label")]).toEqual([null, "The Romper", "Mocha"]);
+    expect([checked("Choose a Call"), checked("Piece 1: choose a piece")?.getAttribute("aria-label")]).toEqual([null, "The Romper"]);
+    pick("How should it arrive?", "Send a Box");
+    expect(checked("Piece 1: choose a colour")).toHaveAttribute("aria-label", "Mocha");
   });
 });
 
@@ -367,14 +375,13 @@ describe("Send a Box in the gift pop-up", () => {
     expect(within(dialog()).getByRole("img").getAttribute("src")).toContain("mini-call");
   });
 
-  it("shows the box's photo in a Call until a piece and colour are chosen", () => {
+  it("shows the box's photo in a Call, as the colour is still the receiver's to choose", () => {
     render(<GiftButton label="Send a Call" />);
     open();
     pick("Choose a Call", "The Boujie Experience");
     expect(within(dialog()).getByRole("img").getAttribute("src")).toContain("boujie-experience");
     pick("Piece 1: choose a piece", "The Romper");
-    pick("Piece 1: choose a colour", "Mocha");
-    expect(within(dialog()).getByRole("img")).toHaveAccessibleName("The Romper in Mocha");
+    expect(within(dialog()).getByRole("img").getAttribute("src")).toContain("boujie-experience");
   });
 
   it("asks for one piece slot per piece in the box", () => {
@@ -520,7 +527,7 @@ describe("Gift pop-up tells the two ways apart", () => {
     render(<GiftButton label="Send a gift" />);
     fireEvent.click(screen.getByRole("button", { name: "Send a gift" }));
     expect(screen.getByText("You choose their pieces, sizes and colours, and enter their address. We ship straight to them.")).toBeInTheDocument();
-    expect(screen.getByText("You choose their pieces and colours. They choose their size and address from a private link.")).toBeInTheDocument();
+    expect(screen.getByText("You choose their pieces. They choose their colours, sizes and address from a private link.")).toBeInTheDocument();
   });
 
   it("opens a Send a Box button on Send a Box even once Calls open", async () => {

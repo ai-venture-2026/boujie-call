@@ -6,8 +6,8 @@ Date: 2026-12-09
 ## Context
 
 The owner's rules (2026-12-08):
-- The sender picks every piece and colour, and pays.
-- The receiver gets the link by text and picks sizes and address.
+- The sender picks the pieces, and pays. (Until 2026-12-10 the sender also picked each colour; the owner then moved the colour to the receiver.)
+- The receiver gets the link by text and picks each piece's colour and size, and the address.
 - One reminder email goes to the receiver after 48 hours, and one email to the sender on day 75.
 - At day 90 the full amount becomes store credit that never expires. There are no cash refunds.
 
@@ -33,6 +33,8 @@ The sender never knows the receiver's address, and the owner ships from Shopify.
 - An hourly job: not possible on every Vercel plan. Daily means the 48-hour reminder goes out between 48 and 72 hours, which the owner called a nudge, not a deadline.
 
 ## Consequences
+
+- The receiver's colours are saved with the claim (`claim.colorways`, next to `claim.sizes`), so no database change was needed. Gifts sent before 2026-12-10 still carry the sender's colour on each piece, and those ship in it.
 
 - Changing `CALL_LINK_SECRET` breaks every open link and changes every future credit code. Set it once.
 - The Shopify Admin API needs an app made in Shopify's Dev Dashboard and installed on the store, with the scopes `read_products`, `read_orders`, `write_draft_orders` and `write_gift_cards`. Since January 2026 Shopify no longer issues permanent tokens to new store apps. The site trades the app's `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` for a token that lasts about 24 hours, renews it before it runs out, and asks again once if Shopify rejects it.

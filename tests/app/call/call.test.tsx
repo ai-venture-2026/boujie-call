@@ -5,8 +5,17 @@ import * as claimModule from "@/lib/claim";
 
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, usePathname: () => "/call/x" }));
 
-const romper = { piece: "The Romper", slug: "the-romper", colorway: "Rose", photo: "/images/products/studio/the-romper-rose-front.webp", sizes: ["S", "M", "L", "XL"], soldOut: ["S"] };
-const dress = { piece: "The Slip Dress", slug: "the-slip-dress", colorway: "After Dark", photo: "", sizes: ["S", "M", "L", "XL"], soldOut: [] };
+const sizes = ["S", "M", "L", "XL"];
+const romper = {
+  piece: "The Romper",
+  slug: "the-romper",
+  sizes,
+  colours: [
+    { name: "Mocha", swatch: "#6b4a3a", photo: "/images/products/studio/the-romper-mocha-front.webp", soldOut: [] },
+    { name: "Rose", swatch: "#f2a7c3", photo: "/images/products/studio/the-romper-rose-front.webp", soldOut: ["S"] },
+  ],
+};
+const dress = { piece: "The Slip Dress", slug: "the-slip-dress", sizes, colours: [{ name: "After Dark", swatch: "#141014", photo: "", soldOut: [] }] };
 const open = { state: "open" as const, senderName: "Mia", recipientName: "Ana", note: "Happy birthday", pieces: [romper] };
 const page = async () => render(await CallPage({ params: Promise.resolve({ token: "t" }) }));
 
@@ -22,9 +31,23 @@ afterEach(() => vi.restoreAllMocks());
 describe("Claim page", () => {
   beforeEach(() => vi.spyOn(viewModule, "callView").mockResolvedValue(open));
 
-  it("headlines who sent which gift", async () => {
+  it("headlines who sent which piece, leaving the colour to the receiver", async () => {
     await page();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Mia sent you The Romper in Rose");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Mia sent you The Romper");
+    expect(screen.getByText("Choose your colour and size, and where to send it.")).toBeInTheDocument();
+  });
+
+  it("offers every colour of the piece", async () => {
+    await page();
+    const colours = within(screen.getByRole("group", { name: /Your colour/ })).getAllByRole("radio");
+    expect(colours.map((r) => r.getAttribute("aria-label"))).toEqual(["Mocha", "Rose"]);
+  });
+
+  it("shows the photo of the colour they choose", async () => {
+    await page();
+    expect(screen.getByRole("img", { name: "The Romper" }).getAttribute("src")).toContain("mocha");
+    fireEvent.click(screen.getByRole("radio", { name: "Rose" }));
+    expect(screen.getByRole("img", { name: "The Romper in Rose" }).getAttribute("src")).toContain("rose");
   });
 
   it("shows the sender's note", async () => {
@@ -37,18 +60,29 @@ describe("Claim page", () => {
     expect(screen.getByRole("main").textContent).not.toContain("$");
   });
 
-  it("disables a sold out size", async () => {
+  it("disables a size sold out in the chosen colour only", async () => {
     await page();
+    expect(screen.getByRole("radio", { name: "S" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("radio", { name: "Rose" }));
     expect(screen.getByRole("radio", { name: "S, sold out" })).toBeDisabled();
+  });
+
+  it("clears a size that is sold out in the newly chosen colour", async () => {
+    await page();
+    fireEvent.click(screen.getByRole("radio", { name: "Mocha" }));
+    fireEvent.click(screen.getByRole("radio", { name: "S" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Rose" }));
+    expect(screen.getByRole("group", { name: /Your size/ })).toHaveTextContent("Your size: choose one");
   });
 
   it("claims the gift with the form values", async () => {
     const claim = vi.spyOn(claimModule, "claimCall").mockResolvedValue({ ok: true });
     await page();
+    fireEvent.click(screen.getByRole("radio", { name: "Rose" }));
     fireEvent.click(screen.getByRole("radio", { name: "M" }));
     fill();
     fireEvent.click(screen.getByRole("button", { name: "Claim my gift" }));
-    await waitFor(() => expect(claim).toHaveBeenCalledWith("t", { sizes: ["M"], address: { name: "Ana", line1: "12 Main St", line2: "", city: "Atlanta", state: "GA", zip: "30303" } }));
+    await waitFor(() => expect(claim).toHaveBeenCalledWith("t", { colorways: ["Rose"], sizes: ["M"], address: { name: "Ana", line1: "12 Main St", line2: "", city: "Atlanta", state: "GA", zip: "30303" } }));
   });
 
   it("confirms a claimed gift with the city", async () => {
@@ -96,17 +130,19 @@ describe("Claim page for a Call with several pieces", () => {
   it("headlines the Call without naming the tier", async () => {
     await page();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Mia sent you a Boujie Call");
-    expect(screen.getByText("The Slip Dress in After Dark")).toBeInTheDocument();
+    expect(within(within(screen.getByRole("main")).getByRole("list")).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["The Romper", "The Slip Dress"]);
   });
 
-  it("asks for a size for each piece and claims with both", async () => {
+  it("asks for a colour and a size for each piece and claims with both", async () => {
     const claim = vi.spyOn(claimModule, "claimCall").mockResolvedValue({ ok: true });
     await page();
-    fireEvent.click(within(screen.getByRole("group", { name: /The Romper in Rose/ })).getByRole("radio", { name: "M" }));
-    fireEvent.click(within(screen.getByRole("group", { name: /The Slip Dress in After Dark/ })).getByRole("radio", { name: "L" }));
+    fireEvent.click(within(screen.getByRole("group", { name: /The Romper, your colour/ })).getByRole("radio", { name: "Mocha" }));
+    fireEvent.click(within(screen.getByRole("group", { name: /The Romper, your size/ })).getByRole("radio", { name: "M" }));
+    fireEvent.click(within(screen.getByRole("group", { name: /The Slip Dress, your colour/ })).getByRole("radio", { name: "After Dark" }));
+    fireEvent.click(within(screen.getByRole("group", { name: /The Slip Dress, your size/ })).getByRole("radio", { name: "L" }));
     fill();
     fireEvent.click(screen.getByRole("button", { name: "Claim my gift" }));
-    await waitFor(() => expect(claim).toHaveBeenCalledWith("t", expect.objectContaining({ sizes: ["M", "L"] })));
+    await waitFor(() => expect(claim).toHaveBeenCalledWith("t", expect.objectContaining({ colorways: ["Mocha", "After Dark"], sizes: ["M", "L"] })));
   });
 });
 

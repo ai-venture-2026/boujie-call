@@ -3,7 +3,9 @@ import { hashToken, isExpired, TOKEN_SHAPE } from "./calls";
 import { getProduct, stockKey } from "./products";
 import { getCatalog } from "./shopify";
 
-export type ClaimPiece = { piece: string; slug: string; colorway: string; photo: string; sizes: string[]; soldOut: string[] };
+// Each colour the receiver can choose, with its swatch, its photo and the sizes sold out in it.
+export type ClaimColour = { name: string; swatch: string; photo: string; soldOut: string[] };
+export type ClaimPiece = { piece: string; slug: string; sizes: string[]; colours: ClaimColour[] };
 export type OpenCall = { state: "open"; senderName: string; recipientName: string; note: string; pieces: ClaimPiece[] };
 export type CallView = { state: "closed" | "missing" | "claimed" | "expired" } | OpenCall;
 
@@ -24,15 +26,19 @@ export async function callView(token: string): Promise<CallView> {
     note: call.note,
     pieces: call.pieces.map((p, i) => {
       const product = products[i]!;
-      const colorway = product.colorways.find((c) => c.name === p.colorway);
       const stock = catalog?.[p.slug]?.stock ?? {};
       return {
         piece: product.name,
         slug: p.slug,
-        colorway: p.colorway,
-        photo: colorway?.gallery?.[0]?.src ?? colorway?.images[0] ?? "",
         sizes: product.sizes,
-        soldOut: product.sizes.filter((s) => stock[stockKey(p.colorway, s)] === 0),
+        colours: product.colorways
+          .filter((c) => !c.comingSoon)
+          .map((c) => ({
+            name: c.name,
+            swatch: c.swatch ?? c.hex,
+            photo: c.gallery?.[0]?.src ?? c.images[0] ?? "",
+            soldOut: product.sizes.filter((s) => stock[stockKey(c.name, s)] === 0),
+          })),
       };
     }),
   };
