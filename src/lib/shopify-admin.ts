@@ -96,7 +96,8 @@ const refused = (result: Errors | undefined) => {
 const DRAFT = `mutation ($input: DraftOrderInput!) { draftOrderCreate(input: $input) { draftOrder { id } userErrors { message } } }`;
 const COMPLETE = `mutation ($id: ID!) { draftOrderComplete(id: $id) { draftOrder { order { id name } } userErrors { message } } }`;
 
-export type GiftOrder = { variantIds: string[]; address: Address; callId: string; paidOrder: string; from: string; to: string };
+// extras are the robe and slipper sizes. They are not Shopify products, so they go in the order note for packing.
+export type GiftOrder = { variantIds: string[]; extras: string[]; address: Address; callId: string; paidOrder: string; from: string; to: string };
 
 // The claimed pieces become a $0 order paid by the sender's original order, so they show in Shopify's
 // list to ship, with the receiver's address, and leave stock like any other sale.
@@ -117,7 +118,7 @@ export async function createGiftOrder(gift: GiftOrder): Promise<AdminResult<{ id
     appliedDiscount: { title: "Boujie Call, paid by the sender", valueType: "PERCENTAGE", value: 100 },
     shippingLine: { title: "Included with the Call", priceWithCurrency: { amount: "0.00", currencyCode: "USD" } },
     tags: ["Send a Call"],
-    note: `Send a Call from ${gift.from} to ${gift.to}. Paid with order ${gift.paidOrder}.`,
+    note: `Send a Call from ${gift.from} to ${gift.to}. Paid with order ${gift.paidOrder}.${gift.extras.length ? ` Also pack: ${gift.extras.join("; ")}.` : ""}`,
     customAttributes: [{ key: "Call", value: gift.callId }],
   };
   const created = await admin(DRAFT, { input });

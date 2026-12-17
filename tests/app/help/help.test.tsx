@@ -230,10 +230,10 @@ describe("Help on the two ways to send a gift", () => {
   });
 
   it("says Send a Call lets them enter their own address", () => {
-    expect(answer("Do I need their address to send a gift?")).toMatch(/Send a Call, no: .* they choose their own colour and size and enter their address/);
+    expect(answer("Do I need their address to send a gift?")).toMatch(/Send a Call, no: .* they choose their own color and size and enter their address/);
   });
 
   it("says the sender chooses a Call's pieces and the receiver the colour and size", () => {
-    expect(answer("What is the difference between Send a Box and Send a Call?")).toMatch(/With Send a Call .*you choose their pieces, they get a private link to pick their own colour, size and address/);
+    expect(answer("What is the difference between Send a Box and Send a Call?")).toMatch(/With Send a Call .*you choose their pieces, they get a private link to pick their own color, size and address/);
   });
 });

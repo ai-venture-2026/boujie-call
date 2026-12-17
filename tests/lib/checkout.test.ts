@@ -173,6 +173,7 @@ describe("startBoxCheckout", () => {
       { slug: "the-romper", colorway: "Rose", size: "S" },
       { slug: "the-romper", colorway: "Rose", size: "S" },
     ],
+    extras: { Slippers: "M (7 to 9)" },
     senderName: "Mia",
     recipientName: "Ana",
     note: "Happy holidays",
@@ -204,12 +205,20 @@ describe("startBoxCheckout", () => {
         attributes: [
           { key: "Piece 1", value: "The Romper, Rose, S" },
           { key: "Piece 2", value: "The Romper, Rose, S" },
+          { key: "Slippers size", value: "M (7 to 9)" },
           { key: "To", value: "Ana" },
           { key: "From", value: "Mia" },
           { key: "Note", value: "Happy holidays" },
         ],
       },
     ]);
+  });
+
+  it("asks for a robe size before slippers in The Boujie Experience", async () => {
+    vi.stubGlobal("fetch", store());
+    const experience = { ...order, tier: "The Boujie Experience", pieces: [...order.pieces, order.pieces[0]] };
+    expect(await startBoxCheckout(experience)).toEqual({ ok: false, message: "Choose a robe size." });
+    expect(await startBoxCheckout({ ...experience, extras: { Robe: "S/M" } })).toEqual({ ok: false, message: "Choose a slipper size." });
   });
 
   it("says checkout opens soon while the switch is off", async () => {
@@ -238,6 +247,8 @@ describe("startBoxCheckout", () => {
   it.each([
     ["the wrong number of pieces", { ...order, pieces: [order.pieces[0]] }],
     ["an unknown size", { ...order, pieces: [order.pieces[0], { slug: "the-romper", colorway: "Rose", size: "XXL" }] }],
+    ["no slipper size", { ...order, extras: {} }],
+    ["a slipper size that does not exist", { ...order, extras: { Slippers: "XXL" } }],
     ["an unknown box", { ...order, tier: "The Giant Call" }],
     ["a note over 300 characters", { ...order, note: "x".repeat(301) }],
     ["a name with control characters", { ...order, senderName: "Mia\u0007" }],

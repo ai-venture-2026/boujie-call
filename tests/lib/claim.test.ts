@@ -53,7 +53,7 @@ describe("claimCall", () => {
 
   it("names the piece still missing a colour", async () => {
     await store.save({ ...call, pieces: twoPieces });
-    expect(await claimCall(token, { colorways: ["Rose"], sizes: ["M", "L"], address })).toEqual({ ok: false, message: "Choose your colour for The Slip Dress." });
+    expect(await claimCall(token, { colorways: ["Rose"], sizes: ["M", "L"], address })).toEqual({ ok: false, message: "Choose your color for The Slip Dress." });
   });
 
   it("names the piece still missing a size", async () => {
@@ -61,12 +61,29 @@ describe("claimCall", () => {
     expect(await claimCall(token, { colorways: ["Rose", "After Dark"], sizes: ["M"], address })).toEqual({ ok: false, message: "Choose your size for The Slip Dress." });
   });
 
+  it("takes the robe and slipper sizes of The Boujie Experience", async () => {
+    await store.save({ ...call, tier: "The Boujie Experience" });
+    const extras = { Robe: "L/XL", Slippers: "S (6 to 7.5)" };
+    expect(await claimCall(token, { ...input, extras: { ...extras, Candle: "Huge" } })).toEqual({ ok: true });
+    expect((await store.byTokenHash(tokenHash))?.claim?.extras).toEqual(extras);
+  });
+
+  it.each([
+    ["no robe size", { Slippers: "M (7 to 9)" }, "Choose your robe size."],
+    ["no slipper size", { Robe: "XS" }, "Choose your slipper size."],
+    ["a robe size that does not exist", { Robe: "XXL", Slippers: "M (7 to 9)" }, "Choose your robe size."],
+  ])("refuses %s and keeps the gift open", async (_case, extras, message) => {
+    await store.save({ ...call, tier: "The Boujie Experience" });
+    expect(await claimCall(token, { ...input, extras })).toEqual({ ok: false, message });
+    expect((await store.byTokenHash(tokenHash))?.status).toBe("sent");
+  });
+
   it("asks for a colour first", async () => {
-    expect(await claimCall(token, { ...input, colorways: [] })).toEqual({ ok: false, message: "Choose your colour." });
+    expect(await claimCall(token, { ...input, colorways: [] })).toEqual({ ok: false, message: "Choose your color." });
   });
 
   it("refuses a colour the piece does not come in", async () => {
-    expect(await claimCall(token, { ...input, colorways: ["Neon"] })).toEqual({ ok: false, message: "Choose your colour." });
+    expect(await claimCall(token, { ...input, colorways: ["Neon"] })).toEqual({ ok: false, message: "Choose your color." });
   });
 
   it("refuses a colour still to come", async () => {
@@ -74,7 +91,7 @@ describe("claimCall", () => {
     const red = { name: "Red", hex: "#9f1d35", images: [], comingSoon: true };
     romper.colorways.push(red);
     try {
-      expect(await claimCall(token, { ...input, colorways: ["Red"] })).toEqual({ ok: false, message: "Choose your colour." });
+      expect(await claimCall(token, { ...input, colorways: ["Red"] })).toEqual({ ok: false, message: "Choose your color." });
     } finally {
       romper.colorways.splice(romper.colorways.indexOf(red), 1);
     }
@@ -120,7 +137,7 @@ describe("claimCall", () => {
   });
 
   it("refuses a sold out size", async () => {
-    expect(await claimCall(token, { ...input, sizes: ["S"] })).toEqual({ ok: false, message: "The Romper in Rose is sold out in S. Choose another size or colour." });
+    expect(await claimCall(token, { ...input, sizes: ["S"] })).toEqual({ ok: false, message: "The Romper in Rose is sold out in S. Choose another size or color." });
   });
 
   it("refuses when Shopify cannot confirm the size", async () => {

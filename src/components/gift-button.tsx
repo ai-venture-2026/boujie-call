@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useLivePrices } from "@/lib/bag";
-import { callsOpen, formatPrice, tiers } from "@/lib/content";
+import { callsOpen, formatPrice, readExtras, tiers } from "@/lib/content";
 import { products, stockKey } from "@/lib/products";
 import { startCall } from "@/lib/send-call";
 import { startBoxCheckout } from "@/lib/checkout";
@@ -45,8 +45,12 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
     return Array.isArray(keys) && keys.includes(stockKey(s.colorway, size));
   };
   const gone = chosen.find((s) => s.size && isOut(s, s.size));
+  // Send a Box also asks for a robe or slipper size when the box holds one; in a Call the receiver picks them.
+  const [extraSizes, setExtraSizes] = useState<Record<string, string>>({});
+  const extras = way === "box" ? (box?.extras ?? []) : [];
+  const read = readExtras(extras, extraSizes);
   const setSlot = (i: number, s: Slot) => setSlots(Object.assign([...chosen], { [i]: s }));
-  const ready = Boolean(box) && chosen.every((s) => (way === "call" ? slotPiece(s) : slotColour(s) && slotPiece(s)?.sizes.includes(s.size) && !isOut(s, s.size)));
+  const ready = Boolean(box) && chosen.every((s) => (way === "call" ? slotPiece(s) : slotColour(s) && slotPiece(s)?.sizes.includes(s.size) && !isOut(s, s.size))) && "sizes" in read;
   const [details, setDetails] = useState({ senderName: "", senderEmail: "", recipientName: "", recipientPhone: "", recipientEmail: "", note: "" });
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -59,7 +63,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
     setSending(true);
     const result =
       way === "box"
-        ? await startBoxCheckout({ tier, pieces: chosen, senderName: details.senderName, recipientName: details.recipientName, note: details.note })
+        ? await startBoxCheckout({ tier, pieces: chosen, extras: "sizes" in read ? read.sizes : {}, senderName: details.senderName, recipientName: details.recipientName, note: details.note })
         : await startCall({ tier, pieces: chosen.map(({ slug }) => ({ slug })), ...details });
     setSending(false);
     if (result.ok) window.location.assign(result.url);
@@ -111,7 +115,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                   </div>
                   <div className="grid gap-5">
                     <div role="radiogroup" aria-label="How should it arrive?" className="grid gap-2">
-                      {([["box", "Send a Box", "You choose their pieces, sizes and colours, and enter their address. We ship straight to them."], ["call", "Send a Call", "You choose their pieces. They choose their colours, sizes and address from a private link."]] as const).map(([w, name, line]) => (
+                      {([["box", "Send a Box", "You choose their pieces, sizes and colors, and enter their address. We ship straight to them."], ["call", "Send a Call", "You choose their pieces. They choose their colors, sizes and address from a private link."]] as const).map(([w, name, line]) => (
                         <label key={w} className="flex cursor-pointer items-start justify-between gap-4 border-[0.5px] border-ink/20 px-4 py-3 has-checked:border-pink has-checked:bg-blush has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:outline-2">
                           <input type="radio" name={`${title}-way`} aria-label={name} className="sr-only" disabled={w === "call" && !callsOpen()} checked={way === w} onChange={() => (w === "box" || callsOpen()) && setWay(w)} />
                           <span>
@@ -147,14 +151,14 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                             </div>
                             {p && way === "box" && (
                               <>
-                                <div role="radiogroup" aria-label={`${n}: choose a colour`} className="flex flex-wrap items-center gap-1">
+                                <div role="radiogroup" aria-label={`${n}: choose a color`} className="flex flex-wrap items-center gap-1">
                                   {p.colorways.filter((c) => !c.comingSoon).map((c) => (
                                     <label key={c.name} className="grid size-11 cursor-pointer place-items-center rounded-full has-checked:ring-1 has-checked:ring-pink has-focus-visible:outline-2">
                                       <input type="radio" name={`${title}-${i}-colour`} aria-label={c.name} className="sr-only" checked={s.colorway === c.name} onChange={() => setSlot(i, { ...s, colorway: c.name })} />
                                       <span aria-hidden="true" className="size-8 rounded-full border-[0.5px] border-ink/15" style={{ background: c.swatch ?? c.hex }} />
                                     </label>
                                   ))}
-                                  <span className="ml-2 text-[15px] text-muted">{s.colorway || "Choose a colour"}</span>
+                                  <span className="ml-2 text-[15px] text-muted">{s.colorway || "Choose a color"}</span>
                                 </div>
                                 <div role="radiogroup" aria-label={`${n}: choose a size`} className="flex flex-wrap gap-2">
                                   {p.sizes.map((z) => (
@@ -169,6 +173,19 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                           </div>
                         );
                       })}
+                    {extras.map((e) => (
+                      <div key={e.name} className="grid gap-2 border-t-[0.5px] border-ink/15 pt-4">
+                        <p className="text-[15px] font-medium">{e.name}</p>
+                        <div role="radiogroup" aria-label={`Choose a ${e.ask}`} className="flex flex-wrap gap-2">
+                          {e.sizes.map((z) => (
+                            <label key={z} className={pill}>
+                              <input type="radio" name={`${title}-${e.name}`} aria-label={z} className="sr-only" checked={extraSizes[e.name] === z} onChange={() => setExtraSizes({ ...extraSizes, [e.name]: z })} />
+                              {z}
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                     <div className="grid gap-2 sm:justify-self-start">
                       <button type="button" aria-disabled={!ready} aria-describedby={ready ? undefined : `${title}-missing`} onClick={() => ready && setStep(2)} className="cta cta-primary w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-40 sm:w-auto">
                         Next
@@ -178,7 +195,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                       </p>
                       {!ready && (
                         <p id={`${title}-missing`} className="text-[15px] text-muted">
-                          {way === "box" ? "Choose a box, then a piece, colour and size for each." : "Choose a Call, then a piece for each."}
+                          {way === "box" ? `Choose a box, then a piece, color and size for each.${extras.length ? ` Also choose a ${extras.map((e) => e.ask).join(" and a ")}.` : ""}` : "Choose a Call, then a piece for each."}
                         </p>
                       )}
                     </div>
@@ -193,7 +210,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                   className="mt-6 grid gap-4"
                 >
                   <p className="text-[15px] text-muted">
-                    {`${tier}: ${chosen.map((c) => (way === "box" ? `${slotPiece(c)?.name} in ${c.colorway}, ${c.size}` : slotPiece(c)?.name)).join("; ")}`}
+                    {`${tier}: ${chosen.map((c) => (way === "box" ? `${slotPiece(c)?.name} in ${c.colorway}, ${c.size}` : slotPiece(c)?.name)).concat(extras.map((e) => `${e.name}, ${extraSizes[e.name]}`)).join("; ")}`}
                   </p>
                   <div className="grid gap-4 sm:grid-cols-2">
                     {input("senderName", "Your name")}
@@ -237,7 +254,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                   {way === "box" && <p className="text-[15px] text-muted">You&apos;ll enter their address at checkout.</p>}
                   {way === "call" && (
                     <p className="text-[15px] text-muted">
-                      We send them a private link to choose their colours, sizes and address. If they don&apos;t claim it within 90 days, the full amount comes back to you as store credit that never expires. Calls are not refunded.
+                      We send them a private link to choose their colors, sizes and address. If they don&apos;t claim it within 90 days, the full amount comes back to you as store credit that never expires. Calls are not refunded.
                     </p>
                   )}
                   {way === "call" && !callsOpen() && <p className="bg-blush px-4 py-3 text-[15px] text-rose-deep">Send a Call opens soon. You can look through the form, but nothing is sent yet.</p>}

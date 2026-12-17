@@ -1,4 +1,6 @@
-export type Tier = { name: string; priceCents: number | null; contents: string; handle: string; pieces: number; photo: string; alt: string };
+// Something in a box, besides its pieces, that comes in sizes. ask completes "Choose a ..." and "Choose your ...".
+export type Extra = { name: string; ask: string; sizes: string[] };
+export type Tier = { name: string; priceCents: number | null; contents: string; handle: string; pieces: number; extras: Extra[]; photo: string; alt: string };
 export type Social = { label: string; handle: string; url: string };
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -40,7 +42,7 @@ export const steps = [
   },
   {
     title: "Choose who chooses",
-    body: "Send a Box and you pick their pieces, sizes and colours. Send a Call and they pick their own from a private link.",
+    body: "Send a Box and you pick their pieces, sizes and colors. Send a Call and they pick their own from a private link.",
   },
   {
     title: "We ship to them",
@@ -48,18 +50,29 @@ export const steps = [
   },
 ];
 
+// The owner's sizes, 2026-12-16. Shopify has no stock for these, so no size shows as sold out.
+const robe: Extra = { name: "Robe", ask: "robe size", sizes: ["XS", "S/M", "L/XL"] };
+const slippers: Extra = { name: "Slippers", ask: "slipper size", sizes: ["S (6 to 7.5)", "M (7 to 9)", "L (9 to 11)"] };
+
+// The chosen size for each of a box's extras, by name, or the first extra still missing a real size.
+export function readExtras(extras: Extra[], raw: unknown): { sizes: Record<string, string> } | { missing: Extra } {
+  const given = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
+  const missing = extras.find((e) => !e.sizes.includes(given[e.name] as string));
+  return missing ? { missing } : { sizes: Object.fromEntries(extras.map((e) => [e.name, given[e.name] as string])) };
+}
+
 // The owner's gift boxes, 2026-12-02. Names stay as saved Calls reference them; handle is the box product in Shopify.
 export const tiers: Tier[] = [
   {
-    name: "The Mini Call", handle: "mini-call", pieces: 1, priceCents: 7500, contents: "One piece, a satin eye mask and a scrunchie.",
+    name: "The Mini Call", handle: "mini-call", pieces: 1, extras: [], priceCents: 7500, contents: "One piece, a satin eye mask and a scrunchie.",
     photo: "/images/send-a-call/mini-call.webp", alt: "An open blush box holding a folded rose piece, a satin eye mask, a scrunchie and a note",
   },
   {
-    name: "The Signature Call", handle: "signature-call", pieces: 2, priceCents: 15000, contents: "Two pieces, an eye mask, a scrunchie and slippers.",
+    name: "The Signature Call", handle: "signature-call", pieces: 2, extras: [slippers], priceCents: 15000, contents: "Two pieces, an eye mask, a scrunchie and slippers.",
     photo: "/images/send-a-call/signature-call.webp", alt: "An open blush box holding a rose piece and a black piece, slippers, an eye mask, a scrunchie and a note",
   },
   {
-    name: "The Boujie Experience", handle: "boujie-experience", pieces: 3, priceCents: 25000, contents: "Three pieces, a satin robe, slippers, an eye mask, a scrunchie and a candle.",
+    name: "The Boujie Experience", handle: "boujie-experience", pieces: 3, extras: [robe, slippers], priceCents: 25000, contents: "Three pieces, a satin robe, slippers, an eye mask, a scrunchie and a candle.",
     photo: "/images/send-a-call/boujie-experience.webp", alt: "An open blush box holding rose, blue and black pieces, a satin robe, slippers, an eye mask, a scrunchie, a candle and a note",
   },
 ];
@@ -111,7 +124,7 @@ export const giftWays = [
     line: "You choose everything.",
     steps: [
       { title: "Choose the box", body: "Pick the box and the pieces inside." },
-      { title: "Choose for them", body: "Their sizes and colours, and your note." },
+      { title: "Choose for them", body: "Their sizes and colors, and your note." },
       { title: "Add their address", body: "You type it at checkout." },
       { title: "We ship to them", body: "Straight to their door." },
     ],
@@ -119,11 +132,11 @@ export const giftWays = [
   {
     way: "call",
     name: "Send a Call",
-    line: "They choose their colour and size.",
+    line: "They choose their color and size.",
     steps: [
       { title: "Choose the box", body: "Pick the box and the pieces inside, and write your note." },
       { title: "They get a private link", body: "No size or address needed from you." },
-      { title: "They choose", body: "Their own colour, size and address." },
+      { title: "They choose", body: "Their own color, size and address." },
       { title: "We ship to them", body: "They have 90 days to claim. If they don't, the full amount comes back to you as store credit that never expires." },
     ],
   },

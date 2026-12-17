@@ -7,7 +7,8 @@ export type Piece = { slug: string; colorway?: string };
 export type Address = { name: string; line1: string; line2: string; city: string; state: string; zip: string };
 // colorways and sizes line up with the Call's pieces (colorways is missing on claims made before 2026-12-10). orderId is the Shopify order made on claim, or "manual" when the
 // owner must make it by hand. notified stays false until the owner email goes out, so the daily job resends it.
-export type Claim = { colorways?: string[]; sizes: string[]; address: Address; claimedAt: string; notified: boolean; orderId?: string };
+// extras holds the robe and slipper sizes by name; it is missing on claims made before 2026-12-17.
+export type Claim = { colorways?: string[]; sizes: string[]; extras?: Record<string, string>; address: Address; claimedAt: string; notified: boolean; orderId?: string };
 // Store credit for an unclaimed Call. The code itself is never stored: creditCode() rebuilds it from the Call id.
 // The colour a claimed piece ships in: the receiver's choice, or the sender's on gifts sent before 2026-12-10.
 export const pieceColour = (call: { pieces: Piece[]; claim?: Claim }, i: number) => call.claim?.colorways?.[i] ?? call.pieces[i]?.colorway ?? "";

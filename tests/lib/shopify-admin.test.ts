@@ -4,7 +4,7 @@ import { address } from "../fixtures/call";
 const answer = (data: unknown) => Promise.resolve({ ok: true, status: 200, json: async () => ({ data }) });
 const token = (access_token = "shpat_fresh", expires_in = 86399) => Promise.resolve({ ok: true, status: 200, json: async () => ({ access_token, scope: "write_draft_orders", expires_in }) });
 const TOKEN_URL = "https://boujie.myshopify.com/admin/oauth/access_token";
-const gift = { variantIds: ["gid://shopify/ProductVariant/rose-m"], address, callId: "c1", paidOrder: "#1001", from: "Mia", to: "Ana" };
+const gift = { variantIds: ["gid://shopify/ProductVariant/rose-m"], extras: [], address, callId: "c1", paidOrder: "#1001", from: "Mia", to: "Ana" };
 let fetchMock: ReturnType<typeof vi.fn>;
 // Admin calls only, without the token requests.
 const adminCalls = () => fetchMock.mock.calls.filter(([url]) => url !== TOKEN_URL);
@@ -41,6 +41,11 @@ describe("createGiftOrder", () => {
     expect(input.shippingLine.priceWithCurrency).toEqual({ amount: "0.00", currencyCode: "USD" });
     expect(input.shippingAddress).toMatchObject({ firstName: "Ana", lastName: "Cruz", address1: "12 Main St", city: "Atlanta", provinceCode: "GA", zip: "30303", countryCode: "US" });
     expect(input.note).toContain("#1001");
+  });
+
+  it("puts the robe and slipper sizes in the order note for packing", async () => {
+    await createGiftOrder({ ...gift, extras: ["Robe, size S/M", "Slippers, size M (7 to 9)"] });
+    expect(sent(0).variables.input.note).toBe("Send a Call from Mia to Ana. Paid with order #1001. Also pack: Robe, size S/M; Slippers, size M (7 to 9).");
   });
 
   it("completes the draft so it shows as an order to ship", async () => {

@@ -199,7 +199,7 @@ describe("A Coming soon colour", () => {
     // Only Send a Box asks the sender for a colour; a Call's colour is the receiver's.
     fireEvent.click(screen.getByRole("radio", { name: "Send a Box" }));
     await screen.findByRole("radio", { name: "Rose" });
-    expect(within(screen.getByRole("radiogroup", { name: "Piece 1: choose a colour" })).getByText("Choose a colour")).toBeInTheDocument();
+    expect(within(screen.getByRole("radiogroup", { name: "Piece 1: choose a color" })).getByText("Choose a color")).toBeInTheDocument();
   });
 
   it("marks The Boujie Set sold out on Home once every sellable colour is gone", async () => {

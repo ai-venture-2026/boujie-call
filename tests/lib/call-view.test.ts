@@ -54,6 +54,16 @@ describe("callView", () => {
     expect(romper?.colours.find((c) => c.name === "Mocha")?.soldOut).toEqual([]);
   });
 
+  it.each([
+    ["The Mini Call", []],
+    ["The Signature Call", ["Slippers"]],
+    ["The Boujie Experience", ["Robe", "Slippers"]],
+  ])("offers the sizes %s needs", async (tier, names) => {
+    await store.save({ ...call, tier });
+    const view = await callView(token);
+    expect(view.state === "open" && view.extras.map((e) => e.name)).toEqual(names);
+  });
+
   it("keeps the receiver's contact details, the tier and the price out of the view", async () => {
     const view = JSON.stringify(await callView(token));
     for (const secret of ["ana@example.com", "+1404", "Signature", "7500"]) expect(view).not.toContain(secret);

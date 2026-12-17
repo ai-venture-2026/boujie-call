@@ -76,9 +76,9 @@ describe("Send a Call page", () => {
   it("says who chooses in each way: the sender picks a Call's pieces, the receiver the colour, size and address", () => {
     render(<SendACall />);
     expect(screen.getByText("You choose everything.")).toBeInTheDocument();
-    expect(screen.getByText("They choose their colour and size.")).toBeInTheDocument();
+    expect(screen.getByText("They choose their color and size.")).toBeInTheDocument();
     expect(screen.getByText("Pick the box and the pieces inside, and write your note.")).toBeInTheDocument();
-    expect(screen.getByText("Their own colour, size and address.")).toBeInTheDocument();
+    expect(screen.getByText("Their own color, size and address.")).toBeInTheDocument();
   });
 
   it("lists the seven things across the boxes, each with the boxes that hold it", () => {

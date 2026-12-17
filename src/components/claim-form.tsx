@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { US_STATES } from "@/lib/us-states";
 import type { ClaimPiece } from "@/lib/call-view";
 import { claimCall } from "@/lib/claim";
+import type { Extra } from "@/lib/content";
 
 const field = "h-12 w-full border border-ink/40 bg-white/80 px-4 text-base text-ink focus:border-ink";
 
@@ -13,16 +14,18 @@ const pill = "grid h-11 min-w-14 place-items-center rounded-full border-[0.5px] 
 type Choice = { colour: string; size: string };
 
 // The claim page's open state: the photos beside the form follow the colour chosen for each piece, so the
-// layout lives here with the choices. children is the headline and note the page puts above the form.
-export function ClaimGift({ token, recipientName, pieces, children }: { token: string; recipientName: string; pieces: ClaimPiece[]; children: React.ReactNode }) {
+// layout lives here with the choices. children is the headline and note: first on phones, above the form beside the
+// photos on wider screens.
+export function ClaimGift({ token, recipientName, pieces, extras, children }: { token: string; recipientName: string; pieces: ClaimPiece[]; extras: Extra[]; children: React.ReactNode }) {
   const [choices, setChoices] = useState<Choice[]>(() => pieces.map(() => ({ colour: "", size: "" })));
   const photoOf = (p: ClaimPiece, i: number) => {
     const shown = p.colours.find((c) => c.name === choices[i].colour) ?? p.colours[0];
     return { src: shown?.photo ?? "", alt: choices[i].colour ? `${p.piece} in ${choices[i].colour}` : p.piece };
   };
   return (
-    <div className="grid gap-10 md:grid-cols-2 md:gap-16">
-      <div className={pieces.length > 1 ? "grid grid-cols-2 content-start gap-3" : ""}>
+    <div className="grid gap-10 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-16 md:gap-y-0">
+      <div className="md:col-start-2 md:row-start-1">{children}</div>
+      <div className={`md:col-start-1 md:row-span-2 md:row-start-1 ${pieces.length > 1 ? "grid grid-cols-2 content-start gap-3" : ""}`}>
         {pieces.map((p, i) => {
           const photo = photoOf(p, i);
           return (
@@ -32,16 +35,16 @@ export function ClaimGift({ token, recipientName, pieces, children }: { token: s
           );
         })}
       </div>
-      <div>
-        {children}
-        <ClaimForm token={token} recipientName={recipientName} pieces={pieces} choices={choices} setChoices={setChoices} />
+      <div className="md:col-start-2 md:row-start-2">
+        <ClaimForm token={token} recipientName={recipientName} pieces={pieces} extras={extras} choices={choices} setChoices={setChoices} />
       </div>
     </div>
   );
 }
 
-// One colour row and one size row per piece in the Call; the sender chose the pieces.
-function ClaimForm({ token, recipientName, pieces, choices, setChoices }: { token: string; recipientName: string; pieces: ClaimPiece[]; choices: Choice[]; setChoices: (c: Choice[]) => void }) {
+// One colour row and one size row per piece in the Call, then a size row for a robe or slippers; the sender chose the pieces.
+function ClaimForm({ token, recipientName, pieces, extras, choices, setChoices }: { token: string; recipientName: string; pieces: ClaimPiece[]; extras: Extra[]; choices: Choice[]; setChoices: (c: Choice[]) => void }) {
+  const [extraSizes, setExtraSizes] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const [sending, setSending] = useState(false);
@@ -60,13 +63,13 @@ function ClaimForm({ token, recipientName, pieces, choices, setChoices }: { toke
     setError("");
     const value = (k: string) => String(form.get(k) ?? "");
     const address = { name: value("name"), line1: value("line1"), line2: value("line2"), city: value("city"), state: value("state"), zip: value("zip") };
-    const result = await claimCall(token, { colorways: choices.map((c) => c.colour), sizes: choices.map((c) => c.size), address });
+    const result = await claimCall(token, { colorways: choices.map((c) => c.colour), sizes: choices.map((c) => c.size), extras: extraSizes, address });
     setSending(false);
     if (result.ok) setDone(`It's yours. We'll send it to ${address.city.trim()}, ${address.state}.`);
     else setError(result.message);
   }
 
-  if (done) return <p role="status" className="mt-10 font-serif text-3xl">{done}</p>;
+  if (done) return <p role="status" className="font-serif text-3xl md:mt-10">{done}</p>;
 
   return (
     <form
@@ -74,7 +77,7 @@ function ClaimForm({ token, recipientName, pieces, choices, setChoices }: { toke
         e.preventDefault();
         void submit(new FormData(e.currentTarget));
       }}
-      className="mt-10 grid gap-6"
+      className="grid gap-6 md:mt-10"
     >
       {pieces.map((p, i) => {
         const { colour, size } = choices[i];
@@ -85,7 +88,7 @@ function ClaimForm({ token, recipientName, pieces, choices, setChoices }: { toke
             {pieces.length > 1 && <p className="text-base font-medium">{p.piece}</p>}
             <fieldset>
               <legend className="text-base">
-                {name ? `${name}your colour` : "Your colour"}: <span className="text-muted">{colour || "choose one"}</span>
+                {name ? `${name}your color` : "Your color"}: <span className="text-muted">{colour || "choose one"}</span>
               </legend>
               <div className="mt-3 flex flex-wrap items-center gap-1">
                 {p.colours.map((c) => (
@@ -125,6 +128,21 @@ function ClaimForm({ token, recipientName, pieces, choices, setChoices }: { toke
           </div>
         );
       })}
+      {extras.map((e) => (
+        <fieldset key={e.name}>
+          <legend className="text-base">
+            Your {e.ask}: <span className="text-muted">{extraSizes[e.name] || "choose one"}</span>
+          </legend>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {e.sizes.map((s) => (
+              <label key={s} className={`${pill} hover:border-pink`}>
+                <input type="radio" name={`extra-${e.name}`} value={s} aria-label={s} className="sr-only" checked={extraSizes[e.name] === s} onChange={() => setExtraSizes({ ...extraSizes, [e.name]: s })} />
+                {s}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
       <fieldset className="grid gap-4">
         <legend className="text-base">Where should we send it?</legend>
         <label className="grid gap-1 text-[15px]">

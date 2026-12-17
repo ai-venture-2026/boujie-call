@@ -32,11 +32,11 @@ const content: HelpContent = {
     },
     {
       q: "What is the difference between Send a Box and Send a Call?",
-      a: "Both send one of our gift boxes with your note. With Send a Box, you choose everything: their pieces, sizes and colours, and you enter their address at checkout. We ship it straight to them. With Send a Call (coming soon), you choose their pieces, they get a private link to pick their own colour, size and address, and we ship it once they claim it.",
+      a: "Both send one of our gift boxes with your note. With Send a Box, you choose everything: their pieces, sizes and colors, and you enter their address at checkout. We ship it straight to them. With Send a Call (coming soon), you choose their pieces, they get a private link to pick their own color, size and address, and we ship it once they claim it.",
     },
     {
       q: "Do I need their address to send a gift?",
-      a: "For Send a Box, yes: you enter it at checkout. For Send a Call, no: you give us their mobile number and email, and they choose their own colour and size and enter their address when they open their private link, so the surprise stays a surprise.",
+      a: "For Send a Box, yes: you enter it at checkout. For Send a Call, no: you give us their mobile number and email, and they choose their own color and size and enter their address when they open their private link, so the surprise stays a surprise.",
     },
     {
       q: "What if they never claim their gift?",
