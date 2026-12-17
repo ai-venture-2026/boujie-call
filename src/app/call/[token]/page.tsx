@@ -32,7 +32,7 @@ export default async function CallPage({ params }: { params: Promise<{ token: st
                 ))}
               </ul>
             )}
-            <p className="mt-4 text-base text-muted">Choose your colour and size, and where to send it.</p>
+            <p className="mt-4 text-base text-muted">{view.pieces.length + view.extras.length > 1 ? "Choose your colors and sizes, and where to send it." : "Choose your color and size, and where to send it."}</p>
             <p className="mt-6 font-serif text-2xl leading-relaxed italic">“{view.note}”</p>
           </ClaimGift>
         ) : (

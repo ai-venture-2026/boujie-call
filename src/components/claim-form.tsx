@@ -14,7 +14,8 @@ const pill = "grid h-11 min-w-14 place-items-center rounded-full border-[0.5px] 
 type Choice = { colour: string; size: string };
 
 // The claim page's open state: the photos beside the form follow the colour chosen for each piece, so the
-// layout lives here with the choices. children is the headline and note the page puts above the form.
+// layout lives here with the choices. children is the headline and note: first on phones, above the form beside the
+// photos on wider screens.
 export function ClaimGift({ token, recipientName, pieces, extras, children }: { token: string; recipientName: string; pieces: ClaimPiece[]; extras: Extra[]; children: React.ReactNode }) {
   const [choices, setChoices] = useState<Choice[]>(() => pieces.map(() => ({ colour: "", size: "" })));
   const photoOf = (p: ClaimPiece, i: number) => {
@@ -22,8 +23,9 @@ export function ClaimGift({ token, recipientName, pieces, extras, children }: { 
     return { src: shown?.photo ?? "", alt: choices[i].colour ? `${p.piece} in ${choices[i].colour}` : p.piece };
   };
   return (
-    <div className="grid gap-10 md:grid-cols-2 md:gap-16">
-      <div className={pieces.length > 1 ? "grid grid-cols-2 content-start gap-3" : ""}>
+    <div className="grid gap-10 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-16 md:gap-y-0">
+      <div className="md:col-start-2 md:row-start-1">{children}</div>
+      <div className={`md:col-start-1 md:row-span-2 md:row-start-1 ${pieces.length > 1 ? "grid grid-cols-2 content-start gap-3" : ""}`}>
         {pieces.map((p, i) => {
           const photo = photoOf(p, i);
           return (
@@ -33,8 +35,7 @@ export function ClaimGift({ token, recipientName, pieces, extras, children }: { 
           );
         })}
       </div>
-      <div>
-        {children}
+      <div className="md:col-start-2 md:row-start-2">
         <ClaimForm token={token} recipientName={recipientName} pieces={pieces} extras={extras} choices={choices} setChoices={setChoices} />
       </div>
     </div>
@@ -68,7 +69,7 @@ function ClaimForm({ token, recipientName, pieces, extras, choices, setChoices }
     else setError(result.message);
   }
 
-  if (done) return <p role="status" className="mt-10 font-serif text-3xl">{done}</p>;
+  if (done) return <p role="status" className="font-serif text-3xl md:mt-10">{done}</p>;
 
   return (
     <form
@@ -76,7 +77,7 @@ function ClaimForm({ token, recipientName, pieces, extras, choices, setChoices }
         e.preventDefault();
         void submit(new FormData(e.currentTarget));
       }}
-      className="mt-10 grid gap-6"
+      className="grid gap-6 md:mt-10"
     >
       {pieces.map((p, i) => {
         const { colour, size } = choices[i];
@@ -87,7 +88,7 @@ function ClaimForm({ token, recipientName, pieces, extras, choices, setChoices }
             {pieces.length > 1 && <p className="text-base font-medium">{p.piece}</p>}
             <fieldset>
               <legend className="text-base">
-                {name ? `${name}your colour` : "Your colour"}: <span className="text-muted">{colour || "choose one"}</span>
+                {name ? `${name}your color` : "Your color"}: <span className="text-muted">{colour || "choose one"}</span>
               </legend>
               <div className="mt-3 flex flex-wrap items-center gap-1">
                 {p.colours.map((c) => (

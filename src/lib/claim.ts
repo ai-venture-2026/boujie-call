@@ -46,7 +46,7 @@ export async function claimCall(token: string, input: { colorways?: unknown; siz
     const product = getProduct(p.slug);
     const forPiece = call.pieces.length === 1 ? "" : ` for ${product?.name ?? "each piece"}`;
     const colour = clean(rawColours[i], 40);
-    if (!product || !colour || !forSale(product, colour)) return fail(`Choose your colour${forPiece}.`);
+    if (!product || !colour || !forSale(product, colour)) return fail(`Choose your color${forPiece}.`);
     const size = clean(rawSizes[i], 4);
     if (!size || !product.sizes.includes(size)) return fail(`Choose your size${forPiece}.`);
     colorways.push(colour);
@@ -61,7 +61,7 @@ export async function claimCall(token: string, input: { colorways?: unknown; siz
     const stock = catalog?.[p.slug]?.stock;
     const key = stockKey(colorways[i], sizes[i]);
     if (!stock || !(key in stock)) return fail("We couldn't check your size. Please try again.");
-    if (stock[key] === 0) return fail(`${getProduct(p.slug)?.name} in ${colorways[i]} is sold out in ${sizes[i]}. Choose another size or colour.`);
+    if (stock[key] === 0) return fail(`${getProduct(p.slug)?.name} in ${colorways[i]} is sold out in ${sizes[i]}. Choose another size or color.`);
   }
 
   const claim = { colorways, sizes, extras: extras.sizes, address, claimedAt: now.toISOString(), notified: false };

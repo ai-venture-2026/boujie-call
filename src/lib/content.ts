@@ -42,7 +42,7 @@ export const steps = [
   },
   {
     title: "Choose who chooses",
-    body: "Send a Box and you pick their pieces, sizes and colours. Send a Call and they pick their own from a private link.",
+    body: "Send a Box and you pick their pieces, sizes and colors. Send a Call and they pick their own from a private link.",
   },
   {
     title: "We ship to them",
@@ -124,7 +124,7 @@ export const giftWays = [
     line: "You choose everything.",
     steps: [
       { title: "Choose the box", body: "Pick the box and the pieces inside." },
-      { title: "Choose for them", body: "Their sizes and colours, and your note." },
+      { title: "Choose for them", body: "Their sizes and colors, and your note." },
       { title: "Add their address", body: "You type it at checkout." },
       { title: "We ship to them", body: "Straight to their door." },
     ],
@@ -132,11 +132,11 @@ export const giftWays = [
   {
     way: "call",
     name: "Send a Call",
-    line: "They choose their colour and size.",
+    line: "They choose their color and size.",
     steps: [
       { title: "Choose the box", body: "Pick the box and the pieces inside, and write your note." },
       { title: "They get a private link", body: "No size or address needed from you." },
-      { title: "They choose", body: "Their own colour, size and address." },
+      { title: "They choose", body: "Their own color, size and address." },
       { title: "We ship to them", body: "They have 90 days to claim. If they don't, the full amount comes back to you as store credit that never expires." },
     ],
   },

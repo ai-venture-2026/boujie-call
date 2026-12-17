@@ -115,7 +115,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                   </div>
                   <div className="grid gap-5">
                     <div role="radiogroup" aria-label="How should it arrive?" className="grid gap-2">
-                      {([["box", "Send a Box", "You choose their pieces, sizes and colours, and enter their address. We ship straight to them."], ["call", "Send a Call", "You choose their pieces. They choose their colours, sizes and address from a private link."]] as const).map(([w, name, line]) => (
+                      {([["box", "Send a Box", "You choose their pieces, sizes and colors, and enter their address. We ship straight to them."], ["call", "Send a Call", "You choose their pieces. They choose their colors, sizes and address from a private link."]] as const).map(([w, name, line]) => (
                         <label key={w} className="flex cursor-pointer items-start justify-between gap-4 border-[0.5px] border-ink/20 px-4 py-3 has-checked:border-pink has-checked:bg-blush has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:outline-2">
                           <input type="radio" name={`${title}-way`} aria-label={name} className="sr-only" disabled={w === "call" && !callsOpen()} checked={way === w} onChange={() => (w === "box" || callsOpen()) && setWay(w)} />
                           <span>
@@ -151,14 +151,14 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                             </div>
                             {p && way === "box" && (
                               <>
-                                <div role="radiogroup" aria-label={`${n}: choose a colour`} className="flex flex-wrap items-center gap-1">
+                                <div role="radiogroup" aria-label={`${n}: choose a color`} className="flex flex-wrap items-center gap-1">
                                   {p.colorways.filter((c) => !c.comingSoon).map((c) => (
                                     <label key={c.name} className="grid size-11 cursor-pointer place-items-center rounded-full has-checked:ring-1 has-checked:ring-pink has-focus-visible:outline-2">
                                       <input type="radio" name={`${title}-${i}-colour`} aria-label={c.name} className="sr-only" checked={s.colorway === c.name} onChange={() => setSlot(i, { ...s, colorway: c.name })} />
                                       <span aria-hidden="true" className="size-8 rounded-full border-[0.5px] border-ink/15" style={{ background: c.swatch ?? c.hex }} />
                                     </label>
                                   ))}
-                                  <span className="ml-2 text-[15px] text-muted">{s.colorway || "Choose a colour"}</span>
+                                  <span className="ml-2 text-[15px] text-muted">{s.colorway || "Choose a color"}</span>
                                 </div>
                                 <div role="radiogroup" aria-label={`${n}: choose a size`} className="flex flex-wrap gap-2">
                                   {p.sizes.map((z) => (
@@ -195,7 +195,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                       </p>
                       {!ready && (
                         <p id={`${title}-missing`} className="text-[15px] text-muted">
-                          {way === "box" ? `Choose a box, then a piece, colour and size for each.${extras.length ? ` Also choose a ${extras.map((e) => e.ask).join(" and a ")}.` : ""}` : "Choose a Call, then a piece for each."}
+                          {way === "box" ? `Choose a box, then a piece, color and size for each.${extras.length ? ` Also choose a ${extras.map((e) => e.ask).join(" and a ")}.` : ""}` : "Choose a Call, then a piece for each."}
                         </p>
                       )}
                     </div>
@@ -254,7 +254,7 @@ export function GiftButton({ label, className = "cta cta-primary", start, box: s
                   {way === "box" && <p className="text-[15px] text-muted">You&apos;ll enter their address at checkout.</p>}
                   {way === "call" && (
                     <p className="text-[15px] text-muted">
-                      We send them a private link to choose their colours, sizes and address. If they don&apos;t claim it within 90 days, the full amount comes back to you as store credit that never expires. Calls are not refunded.
+                      We send them a private link to choose their colors, sizes and address. If they don&apos;t claim it within 90 days, the full amount comes back to you as store credit that never expires. Calls are not refunded.
                     </p>
                   )}
                   {way === "call" && !callsOpen() && <p className="bg-blush px-4 py-3 text-[15px] text-rose-deep">Send a Call opens soon. You can look through the form, but nothing is sent yet.</p>}

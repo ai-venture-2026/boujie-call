@@ -53,7 +53,7 @@ describe("claimCall", () => {
 
   it("names the piece still missing a colour", async () => {
     await store.save({ ...call, pieces: twoPieces });
-    expect(await claimCall(token, { colorways: ["Rose"], sizes: ["M", "L"], address })).toEqual({ ok: false, message: "Choose your colour for The Slip Dress." });
+    expect(await claimCall(token, { colorways: ["Rose"], sizes: ["M", "L"], address })).toEqual({ ok: false, message: "Choose your color for The Slip Dress." });
   });
 
   it("names the piece still missing a size", async () => {
@@ -79,11 +79,11 @@ describe("claimCall", () => {
   });
 
   it("asks for a colour first", async () => {
-    expect(await claimCall(token, { ...input, colorways: [] })).toEqual({ ok: false, message: "Choose your colour." });
+    expect(await claimCall(token, { ...input, colorways: [] })).toEqual({ ok: false, message: "Choose your color." });
   });
 
   it("refuses a colour the piece does not come in", async () => {
-    expect(await claimCall(token, { ...input, colorways: ["Neon"] })).toEqual({ ok: false, message: "Choose your colour." });
+    expect(await claimCall(token, { ...input, colorways: ["Neon"] })).toEqual({ ok: false, message: "Choose your color." });
   });
 
   it("refuses a colour still to come", async () => {
@@ -91,7 +91,7 @@ describe("claimCall", () => {
     const red = { name: "Red", hex: "#9f1d35", images: [], comingSoon: true };
     romper.colorways.push(red);
     try {
-      expect(await claimCall(token, { ...input, colorways: ["Red"] })).toEqual({ ok: false, message: "Choose your colour." });
+      expect(await claimCall(token, { ...input, colorways: ["Red"] })).toEqual({ ok: false, message: "Choose your color." });
     } finally {
       romper.colorways.splice(romper.colorways.indexOf(red), 1);
     }
@@ -137,7 +137,7 @@ describe("claimCall", () => {
   });
 
   it("refuses a sold out size", async () => {
-    expect(await claimCall(token, { ...input, sizes: ["S"] })).toEqual({ ok: false, message: "The Romper in Rose is sold out in S. Choose another size or colour." });
+    expect(await claimCall(token, { ...input, sizes: ["S"] })).toEqual({ ok: false, message: "The Romper in Rose is sold out in S. Choose another size or color." });
   });
 
   it("refuses when Shopify cannot confirm the size", async () => {

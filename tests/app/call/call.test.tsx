@@ -35,12 +35,12 @@ describe("Claim page", () => {
   it("headlines who sent which piece, leaving the colour to the receiver", async () => {
     await page();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Mia sent you The Romper");
-    expect(screen.getByText("Choose your colour and size, and where to send it.")).toBeInTheDocument();
+    expect(screen.getByText("Choose your color and size, and where to send it.")).toBeInTheDocument();
   });
 
   it("offers every colour of the piece", async () => {
     await page();
-    const colours = within(screen.getByRole("group", { name: /Your colour/ })).getAllByRole("radio");
+    const colours = within(screen.getByRole("group", { name: /Your color/ })).getAllByRole("radio");
     expect(colours.map((r) => r.getAttribute("aria-label"))).toEqual(["Mocha", "Rose"]);
   });
 
@@ -97,6 +97,18 @@ describe("Claim page", () => {
     await waitFor(() => expect(claim).toHaveBeenCalledWith("t", expect.objectContaining({ extras: { Robe: "S/M", Slippers: "M (7 to 9)" } })));
   });
 
+  it("speaks of colors and sizes when there is more than one to choose", async () => {
+    vi.spyOn(viewModule, "callView").mockResolvedValue({ ...open, pieces: [romper, dress] });
+    await page();
+    expect(screen.getByText("Choose your colors and sizes, and where to send it.")).toBeInTheDocument();
+  });
+
+  it("says who sent the gift before the photos, so phones show it first", async () => {
+    await page();
+    const headline = screen.getByRole("heading", { level: 1 });
+    expect(headline.compareDocumentPosition(screen.getByRole("img", { name: "The Romper" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("confirms a claimed gift with the city", async () => {
     vi.spyOn(claimModule, "claimCall").mockResolvedValue({ ok: true });
     await page();
@@ -148,9 +160,9 @@ describe("Claim page for a Call with several pieces", () => {
   it("asks for a colour and a size for each piece and claims with both", async () => {
     const claim = vi.spyOn(claimModule, "claimCall").mockResolvedValue({ ok: true });
     await page();
-    fireEvent.click(within(screen.getByRole("group", { name: /The Romper, your colour/ })).getByRole("radio", { name: "Mocha" }));
+    fireEvent.click(within(screen.getByRole("group", { name: /The Romper, your color/ })).getByRole("radio", { name: "Mocha" }));
     fireEvent.click(within(screen.getByRole("group", { name: /The Romper, your size/ })).getByRole("radio", { name: "M" }));
-    fireEvent.click(within(screen.getByRole("group", { name: /The Slip Dress, your colour/ })).getByRole("radio", { name: "After Dark" }));
+    fireEvent.click(within(screen.getByRole("group", { name: /The Slip Dress, your color/ })).getByRole("radio", { name: "After Dark" }));
     fireEvent.click(within(screen.getByRole("group", { name: /The Slip Dress, your size/ })).getByRole("radio", { name: "L" }));
     fill();
     fireEvent.click(screen.getByRole("button", { name: "Claim my gift" }));
