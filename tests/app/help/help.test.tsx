@@ -105,7 +105,7 @@ describe("Owner's help answers", () => {
 
   it("answers the returns policy", () => {
     render(HelpPage());
-    expect(screen.getByText(/all Calls are final/)).toBeInTheDocument();
+    expect(screen.getByText(/all orders are final/)).toBeInTheDocument();
   });
 
   it("describes only the answered topics to search engines", () => {
@@ -152,20 +152,27 @@ describe("The owner's policies", () => {
     expect(screen.getByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
   });
 
-  it.each([RefundsPage, TermsPage])("dates the policies with the Send a Call rules Dec 9, 2026", (Page) => {
+  it.each([PrivacyPage, TermsPage, ShippingPage, RefundsPage])("dates every policy Dec 17, 2026, when Calls became orders", (Page) => {
     render(Page());
-    expect(screen.getByText("Last updated Dec 9, 2026")).toBeInTheDocument();
+    expect(screen.getByText("Last updated Dec 17, 2026")).toBeInTheDocument();
   });
 
-  it("dates the Shipping Policy Dec 10, 2026, when receivers began choosing their colour", () => {
-    render(ShippingPage());
-    expect(screen.getByText("Last updated Dec 10, 2026")).toBeInTheDocument();
-    expect(screen.getByText(/Send a Call: you choose the pieces, and we send them a private link to choose their color, size and address/)).toBeInTheDocument();
+  it.each([PrivacyPage, TermsPage, ShippingPage, RefundsPage])("calls a purchase an order, and keeps Call for the Send a Call gift", (Page) => {
+    const { container } = render(Page());
+    const text = container.querySelector("main")!.textContent!;
+    expect(text).not.toMatch(/all Calls|process Calls|deliver Calls|Calls placed|Calls already placed|Call number|every Call|Our Calls|a paid Call|Call involved/);
+    expect(text).not.toMatch(/we email her a link/);
   });
 
-  it("dates the Privacy Policy with its text-message lines Dec 5, 2026", () => {
+  it("keeps mobile numbers from marketing partners and says how to end texts", () => {
     render(PrivacyPage());
-    expect(screen.getByText("Last updated Dec 5, 2026")).toBeInTheDocument();
+    expect(screen.getByText(/Mobile numbers are not shared with marketing partners\./)).toBeInTheDocument();
+    expect(screen.getByText(/reply STOP to end texts\./)).toBeInTheDocument();
+  });
+
+  it("says the receiver chooses their color, size and address in the Shipping Policy", () => {
+    render(ShippingPage());
+    expect(screen.getByText(/Send a Call: you choose the pieces, and we send them a private link to choose their color, size and address/)).toBeInTheDocument();
   });
 
   it("gives the Privacy Policy a Text messages section", () => {
