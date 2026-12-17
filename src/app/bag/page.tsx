@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
   title: "Your bag | Boujie Call",
+  description: "The pieces in your Boujie Call bag, ready for checkout.",
   robots: { index: false },
 };
 

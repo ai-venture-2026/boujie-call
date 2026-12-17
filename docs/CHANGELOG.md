@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Search descriptions and photo access: product descriptions stay within the 160 characters Google shows, and each policy page and the bag has its own description. On phones, the product photos can be reached and scrolled with a keyboard.
 - Claim page and US spelling: on phones, the claim page shows who sent the gift and their note before the photos, and it says "colors and sizes" when there is more than one to choose. Shoppers and receivers now read "color" instead of "colour" across the site, Help, emails and texts, matching the policies. Shop filter links keep their address.
 - Robe and slipper sizes: gift boxes that hold a robe or slippers now ask for their sizes, robe XS, S/M or L/XL and slippers S (6 to 7.5), M (7 to 9) or L (9 to 11). With Send a Box the sender picks them in the gift pop-up, and they show on the Shopify order. With Send a Call the receiver picks them on the claim page, and they go in the note on the shipping order and the owner's email. The Signature Call asks for slippers and The Boujie Experience for both. Sizes are not tracked as stock.
 - Policy wording, approved by the owner: the Privacy Policy, Terms of Service, Shipping Policy, Refunds and Exchanges and Help now say "orders" for purchases, and "Call" only for the Send a Call gift. The Privacy Policy also says mobile numbers are not shared with marketing partners and that replying STOP ends texts. All four policies are dated Dec 17, 2026.

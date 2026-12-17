@@ -34,10 +34,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // Search and AI tools quote the description, so it states the facts: price, fabric, sizes, colours.
+// Google cuts it off near 160 characters, so the product's own line is added only when everything fits.
 function metaDescription(product: NonNullable<ReturnType<typeof getProduct>>): string {
   const colours = product.colorways.filter((c) => !c.comingSoon).map((c) => c.name);
   const facts = [`${formatPrice(product.priceCents)}`, product.fabric, `sizes ${product.sizes[0]} to ${product.sizes.at(-1)}`, colours.length ? `in ${colours.join(", ")}` : null].filter(Boolean).join(", ");
-  return `${product.description} ${product.name}: ${facts}. Ships in the US.`;
+  const short = `${product.name}: ${facts}. Ships in the US.`;
+  const full = `${product.description} ${short}`;
+  return full.length <= 160 ? full : short;
 }
 
 export const revalidate = 60;
