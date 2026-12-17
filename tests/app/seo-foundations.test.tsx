@@ -7,6 +7,12 @@ import { generateMetadata } from "@/app/shop/[slug]/page";
 import { metadata as rootMetadata } from "@/app/layout";
 import { metadata as gifts } from "@/app/gifts/page";
 import { metadata as shop } from "@/app/shop/page";
+import { metadata as privacy } from "@/app/privacy/page";
+import { metadata as terms } from "@/app/terms/page";
+import { metadata as shipping } from "@/app/shipping/page";
+import { metadata as refunds } from "@/app/refunds/page";
+import { metadata as bag } from "@/app/bag/page";
+import { products } from "@/lib/products";
 
 vi.mock("next/font/google", () => ({ Cormorant_Garamond: () => ({ variable: "" }), DM_Sans: () => ({ variable: "" }) }));
 
@@ -56,6 +62,18 @@ describe("About says where we ship", () => {
 });
 
 describe("descriptions search and AI tools can quote", () => {
+  it.each(products.map((p) => p.slug))("keeps the facts of %s inside what Google shows", async (slug) => {
+    const { description } = await generateMetadata({ params: Promise.resolve({ slug }) });
+    expect(description!.length).toBeLessThanOrEqual(160);
+    for (const fact of ["$48.00", "76% nylon, 24% spandex", "S to XL", "Rose", "Ships in the US."]) expect(description).toContain(fact);
+  });
+
+  it("gives each policy and the bag its own description", () => {
+    const all = [rootMetadata, privacy, terms, shipping, refunds, bag].map((m) => m.description);
+    expect(new Set(all).size).toBe(6);
+    for (const d of all) expect(d!.length).toBeLessThanOrEqual(160);
+  });
+
   it("states facts, at a length search results show", async () => {
     const product = await generateMetadata({ params: Promise.resolve({ slug: "the-slip-dress" }) });
     for (const d of [rootMetadata.description, gifts.description, shop.description, product.description]) {

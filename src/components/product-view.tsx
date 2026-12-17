@@ -52,7 +52,13 @@ export function ProductView({ product, intro, details }: { product: Product; int
     const query = window.matchMedia?.("(min-width: 48rem)");
     md.current = query ?? null;
     if (!query) return;
+    // Keyboards reach the track only where it scrolls; from md the thumbnails do its job.
+    const reach = () => {
+      if (track.current) track.current.tabIndex = query.matches ? -1 : 0;
+    };
+    reach();
     const sync = () => {
+      reach();
       if (!query.matches && track.current) track.current.scrollLeft = view * track.current.clientWidth;
     };
     query.addEventListener("change", sync);
@@ -92,6 +98,9 @@ export function ProductView({ product, intro, details }: { product: Product; int
         {/* Phones swipe the track; from md only the active slide shows and the thumbnails pick it. */}
         <div
           ref={track}
+          role="group"
+          aria-label={`Photos of ${product.name}`}
+          tabIndex={0}
           onScroll={(e) => {
             if (md.current?.matches) return;
             const { scrollLeft, clientWidth } = e.currentTarget;

@@ -1140,6 +1140,15 @@ describe("Gallery across the md breakpoint", () => {
     expect(el.scrollLeft).toBe(400);
   });
 
+  it("lets keyboards reach the photos only while they scroll", async () => {
+    await renderProduct("the-romper");
+    const photos = screen.getByRole("group", { name: "Photos of The Romper" });
+    expect(photos).toHaveAttribute("tabindex", "-1");
+    wide = false;
+    act(() => onChange?.());
+    expect(photos).toHaveAttribute("tabindex", "0");
+  });
+
   it("keeps the chosen photo when the track scrolls at md", async () => {
     const { container } = await renderProduct("the-romper");
     const el = track(container);
