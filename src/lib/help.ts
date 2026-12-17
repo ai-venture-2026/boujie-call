@@ -9,9 +9,9 @@ export type HelpContent = {
   refunds: Policy | null;
 };
 
-const textLinesAdded = "Dec 5, 2026";
 // Send a Call rules from the owner, Dec 8: 90 days to claim, unclaimed value becomes store credit, no refunds.
-const callRules = "Dec 9, 2026";
+// Owner, Dec 16: purchases are "orders" in the policies; "Call" stays only for the Send a Call gift.
+const updated = "Dec 17, 2026";
 const email = "Boujiecallsupport@gmail.com";
 
 // The owner's answers go here. A page and its footer link go live only once its text exists (Alex, 2026-11-13).
@@ -20,11 +20,11 @@ const content: HelpContent = {
   topics: [
     {
       q: "How long does shipping take?",
-      a: "We process Calls within 1 business day. After that, estimated delivery is 3 to 7 business days for standard shipping ($10, free on $70 or more) and 1 to 3 business days for expedited ($18). We ship within the United States.",
+      a: "We process orders within 1 business day. After that, estimated delivery is 3 to 7 business days for standard shipping ($10, free on $70 or more) and 1 to 3 business days for expedited ($18). We ship within the United States.",
     },
     {
       q: "What is your returns policy?",
-      a: `Because our pieces are intimates, all Calls are final: no returns, refunds or exchanges. If we sent the wrong piece, size or color, left something out, or your piece arrived damaged or defective, email ${email} within 7 days of delivery and we will make it right.`,
+      a: `Because our pieces are intimates, all orders are final: no returns, refunds or exchanges. If we sent the wrong piece, size or color, left something out, or your piece arrived damaged or defective, email ${email} within 7 days of delivery and we will make it right.`,
     },
     {
       q: "How do I find my size?",
@@ -44,12 +44,12 @@ const content: HelpContent = {
     },
   ],
   refunds: {
-    updated: callRules,
+    updated,
     sections: [
       {
         body: [
-          "Every Boujie Call is made to feel personal. Because our pieces are intimates, all Calls are final, and we do not offer returns, refunds or exchanges. This keeps every piece fresh, private and hers alone.",
-          "This applies to Send a Call, Send a Box and everything sent directly to you. Changes of mind, size or color choices, and Calls already placed are not eligible for a refund, exchange or cancellation. Please take a moment with our size charts before you choose.",
+          "Every Boujie Call is made to feel personal. Because our pieces are intimates, all orders are final, and we do not offer returns, refunds or exchanges. This keeps every piece fresh, private and hers alone.",
+          "This applies to Send a Call, Send a Box and everything sent directly to you. Changes of mind, size or color choices, and orders already placed are not eligible for a refund, exchange or cancellation. Please take a moment with our size charts before you choose.",
           "A Send a Call that isn't claimed within 90 days is not refunded: its full amount comes back to the sender as store credit that never expires.",
         ],
       },
@@ -58,7 +58,7 @@ const content: HelpContent = {
         body: [
           "We will make it right if we sent the wrong piece, size or color, left something out, or your piece arrived damaged or defective.",
           `1. Email ${email} within 7 days of delivery.`,
-          "2. Include your name, your Call number and clear photos.",
+          "2. Include your name, your order number and clear photos.",
           "3. Keep the piece unworn and unwashed, with its tags and packaging.",
           "Once we confirm the mistake, we will send a replacement. If a replacement is not available, we will refund you to your original payment method.",
           "If we cannot ship within the promised time, we will let you choose to wait or receive a refund. Nothing in this policy limits your rights under applicable law.",
@@ -67,11 +67,11 @@ const content: HelpContent = {
     ],
   },
   shipping: {
-    updated: "Dec 10, 2026",
+    updated,
     sections: [
       {
         body: [
-          "We pack every Call with care and ship within the United States.",
+          "We pack every order with care and ship within the United States.",
           "Standard: $10, estimated delivery 3 to 7 business days after processing.",
           "Expedited: $18, estimated delivery 1 to 3 business days after processing.",
           "Standard shipping is free on $70 or more and included with gift boxes.",
@@ -80,7 +80,7 @@ const content: HelpContent = {
       {
         heading: "Processing",
         body: [
-          "We process Calls within 1 business day. Calls placed after noon Eastern time, on weekends or on holidays may begin processing the next business day. We email tracking once your Call ships.",
+          "We process orders within 1 business day. Orders placed after noon Eastern time, on weekends or on holidays may begin processing the next business day. We email tracking once your order ships.",
         ],
       },
       {
@@ -93,24 +93,24 @@ const content: HelpContent = {
       {
         heading: "Holiday cutoffs",
         body: [
-          "For estimated arrival by December 24, 2026, place standard Calls by December 14 and expedited Calls by December 18, before noon Eastern time. A Send a Call must also be claimed by that date. Holiday delivery is not guaranteed.",
+          "For estimated arrival by December 24, 2026, place standard orders by December 14 and expedited orders by December 18, before noon Eastern time. A Send a Call must also be claimed by that date. Holiday delivery is not guaranteed.",
         ],
       },
       {
         heading: "Addresses and delays",
         body: [
-          "Please check the address carefully. Contact us quickly if it needs a correction, as we cannot change it once a Call ships. Delivery times are estimates and may be affected by carriers, weather or other events outside our control.",
+          "Please check the address carefully. Contact us quickly if it needs a correction, as we cannot change it once an order ships. Delivery times are estimates and may be affected by carriers, weather or other events outside our control.",
           `If your package is lost, delayed or damaged, email ${email} and we will help.`,
         ],
       },
     ],
   },
   terms: {
-    updated: callRules,
+    updated,
     sections: [
       {
         body: [
-          'Welcome to Boujie Call. These terms apply when you visit our website or send, receive or claim a Call. "We", "us" and "our" mean Boujie Call LLC. By using our services, you agree to these terms, our shipping policy, our refunds and exchanges policy and our privacy policy.',
+          'Welcome to Boujie Call. These terms apply when you visit our website, place an order, or receive or claim a gift. "We", "us" and "our" mean Boujie Call LLC. By using our services, you agree to these terms, our shipping policy, our refunds and exchanges policy and our privacy policy.',
         ],
       },
       {
@@ -120,7 +120,7 @@ const content: HelpContent = {
         ],
       },
       {
-        heading: "2. Our Calls",
+        heading: "2. Our pieces",
         body: [
           "We work to show colors and details accurately, but screens differ. Sizes are measured by hand and may vary slightly. Availability may be limited, and we may change or retire any piece.",
         ],
@@ -128,7 +128,7 @@ const content: HelpContent = {
       {
         heading: "3. Prices and payment",
         body: [
-          "Prices are in US dollars. Taxes and shipping are added where they apply. You may only use a payment method you are authorized to use. We may decline or cancel a Call because of an error, suspected fraud or lack of availability. If we cancel a paid Call, we refund it.",
+          "Prices are in US dollars. Taxes and shipping are added where they apply. You may only use a payment method you are authorized to use. We may decline or cancel an order because of an error, suspected fraud or lack of availability. If we cancel a paid order, we refund it.",
         ],
       },
       {
@@ -140,7 +140,7 @@ const content: HelpContent = {
       {
         heading: "5. Personal notes",
         body: [
-          "You are responsible for what you write. Notes may not be unlawful, threatening, harassing or hateful, or violate anyone's rights. We may decline or cancel a Call that breaks this rule.",
+          "You are responsible for what you write. Notes may not be unlawful, threatening, harassing or hateful, or violate anyone's rights. We may decline or cancel an order that breaks this rule.",
         ],
       },
       {
@@ -164,7 +164,7 @@ const content: HelpContent = {
       {
         heading: "9. Limitation of liability",
         body: [
-          "To the extent the law allows, we are not liable for indirect, incidental or consequential damages. Our total liability for any claim is limited to the amount you paid for the Call involved.",
+          "To the extent the law allows, we are not liable for indirect, incidental or consequential damages. Our total liability for any claim is limited to the amount you paid for the order involved.",
         ],
       },
       {
@@ -176,7 +176,7 @@ const content: HelpContent = {
       {
         heading: "11. Changes and general terms",
         body: [
-          "We may update these terms and will post the new date here. Changes do not apply to Calls already placed. If any part is unenforceable, the rest remains in effect.",
+          "We may update these terms and will post the new date here. Changes do not apply to orders already placed. If any part is unenforceable, the rest remains in effect.",
         ],
       },
       {
@@ -189,18 +189,18 @@ const content: HelpContent = {
     ],
   },
   privacy: {
-    updated: textLinesAdded,
+    updated,
     sections: [
       {
         body: [
-          "This policy explains what Boujie Call LLC collects when you use our website or send, receive or claim a Call, and the choices you have.",
+          "This policy explains what Boujie Call LLC collects when you use our website, place an order, or receive or claim a gift, and the choices you have.",
         ],
       },
       {
         heading: "What we collect",
         body: [
           "Contact details, such as name, email, phone, billing and shipping address.",
-          "Payment and Call details.",
+          "Payment and order details.",
           "Recipient details and personal notes that a sender gives us.",
           "Messages you send us.",
           "Device and website usage information, including through cookies.",
@@ -210,13 +210,13 @@ const content: HelpContent = {
       {
         heading: "How we use it",
         body: [
-          "We use it to deliver Calls, take payments, send claim links and updates, answer you, improve our services, send marketing, prevent fraud and meet legal duties.",
+          "We use it to deliver orders, take payments, send claim links and updates, answer you, improve our services, send marketing, prevent fraud and meet legal duties.",
         ],
       },
       {
         heading: "When we share it",
         body: [
-          "We share it with companies that help us with hosting, payments, delivery, email, support and analytics, and with advertising and marketing partners. We may also share it with your permission, to meet legal duties, to protect rights or as part of a business sale.",
+          "We share it with companies that help us with hosting, payments, delivery, email, support and analytics, and with advertising and marketing partners. Mobile numbers are not shared with marketing partners. We may also share it with your permission, to meet legal duties, to protect rights or as part of a business sale.",
           "Our store is hosted by Shopify, which also processes information to run and improve its services. Learn more at the Shopify privacy portal.",
         ],
       },
@@ -230,7 +230,7 @@ const content: HelpContent = {
         heading: "Your choices",
         body: [
           "Depending on where you live, you may ask to access, correct, delete or receive a copy of your information. You may also opt out of sale or sharing for targeted advertising. Where required, we treat a Global Privacy Control signal as an opt-out.",
-          "You can unsubscribe from marketing emails at any time. We may verify your identity before acting on a request. We will not treat you unfairly for using your rights, and you may appeal our decision by emailing us.",
+          "You can unsubscribe from marketing emails at any time, and reply STOP to end texts. We may verify your identity before acting on a request. We will not treat you unfairly for using your rights, and you may appeal our decision by emailing us.",
         ],
       },
       {
