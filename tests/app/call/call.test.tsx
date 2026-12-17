@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import CallPage, { metadata } from "@/app/call/[token]/page";
 import * as viewModule from "@/lib/call-view";
 import * as claimModule from "@/lib/claim";
+import { tiers } from "@/lib/content";
 
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, usePathname: () => "/call/x" }));
 
@@ -16,7 +17,7 @@ const romper = {
   ],
 };
 const dress = { piece: "The Slip Dress", slug: "the-slip-dress", sizes, colours: [{ name: "After Dark", swatch: "#141014", photo: "", soldOut: [] }] };
-const open = { state: "open" as const, senderName: "Mia", recipientName: "Ana", note: "Happy birthday", pieces: [romper] };
+const open = { state: "open" as const, senderName: "Mia", recipientName: "Ana", note: "Happy birthday", pieces: [romper], extras: [] };
 const page = async () => render(await CallPage({ params: Promise.resolve({ token: "t" }) }));
 
 const fill = () => {
@@ -82,7 +83,18 @@ describe("Claim page", () => {
     fireEvent.click(screen.getByRole("radio", { name: "M" }));
     fill();
     fireEvent.click(screen.getByRole("button", { name: "Claim my gift" }));
-    await waitFor(() => expect(claim).toHaveBeenCalledWith("t", { colorways: ["Rose"], sizes: ["M"], address: { name: "Ana", line1: "12 Main St", line2: "", city: "Atlanta", state: "GA", zip: "30303" } }));
+    await waitFor(() => expect(claim).toHaveBeenCalledWith("t", { colorways: ["Rose"], sizes: ["M"], extras: {}, address: { name: "Ana", line1: "12 Main St", line2: "", city: "Atlanta", state: "GA", zip: "30303" } }));
+  });
+
+  it("asks for robe and slipper sizes when the Call holds them", async () => {
+    vi.spyOn(viewModule, "callView").mockResolvedValue({ ...open, extras: tiers[2].extras });
+    const claim = vi.spyOn(claimModule, "claimCall").mockResolvedValue({ ok: true });
+    await page();
+    fireEvent.click(within(screen.getByRole("group", { name: /Your robe size/ })).getByRole("radio", { name: "S/M" }));
+    fireEvent.click(within(screen.getByRole("group", { name: /Your slipper size/ })).getByRole("radio", { name: "M (7 to 9)" }));
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: "Claim my gift" }));
+    await waitFor(() => expect(claim).toHaveBeenCalledWith("t", expect.objectContaining({ extras: { Robe: "S/M", Slippers: "M (7 to 9)" } })));
   });
 
   it("confirms a claimed gift with the city", async () => {

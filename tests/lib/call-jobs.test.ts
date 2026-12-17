@@ -36,6 +36,16 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+describe("robe and slipper sizes", () => {
+  it("reach the shipping order and the owner's email", async () => {
+    const call = open({ status: "claimed", claim: { ...claim, extras: { Robe: "S/M", Slippers: "M (7 to 9)" } } });
+    await store.save(call);
+    await claimed(call, store, catalog);
+    expect(order).toHaveBeenCalledWith(expect.objectContaining({ extras: ["Robe, size S/M", "Slippers, size M (7 to 9)"] }));
+    expect((mail.mock.calls as [Email][])[0][0].text).toContain("Robe, size S/M\nSlippers, size M (7 to 9)");
+  });
+});
+
 describe("a link that never went out", () => {
   it("is sent again and recorded", async () => {
     await store.save(open({ deliveredAt: "" }));

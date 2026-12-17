@@ -20,7 +20,7 @@ export default async function CallPage({ params }: { params: Promise<{ token: st
       <SiteHeader />
       <main className="mx-auto max-w-7xl px-6 pt-10 pb-28 md:px-12">
         {view.state === "open" ? (
-          <ClaimGift token={token} recipientName={view.recipientName} pieces={view.pieces}>
+          <ClaimGift token={token} recipientName={view.recipientName} pieces={view.pieces} extras={view.extras}>
             <p className="label text-rose-deep">A Call for {view.recipientName}</p>
             <h1 className="mt-4 text-[clamp(36px,3.2vw,52px)] leading-[1.05]">
               {view.pieces.length === 1 ? `${view.senderName} sent you ${view.pieces[0].piece}` : `${view.senderName} sent you a Boujie Call`}

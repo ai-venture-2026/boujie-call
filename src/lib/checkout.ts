@@ -1,7 +1,7 @@
 "use server";
 
 import type { BagLine } from "./bag";
-import { tiers } from "./content";
+import { readExtras, tiers } from "./content";
 import { forSale, getProduct, MAX_QTY, stockKey } from "./products";
 import { getCatalog } from "./shopify";
 import { createCart, RETRY, storefront, type CartResult } from "./storefront";
@@ -58,6 +58,8 @@ export async function startBoxCheckout(input: Record<string, unknown>): Promise<
     const product = typeof p?.slug === "string" ? getProduct(p.slug) : undefined;
     if (!product || typeof p.colorway !== "string" || !forSale(product, p.colorway) || typeof p.size !== "string" || !product.sizes.includes(p.size)) return fail(PICK_AGAIN);
   }
+  const extras = readExtras(tier.extras, raw.extras);
+  if ("missing" in extras) return fail(`Choose a ${extras.missing.ask}.`);
   const one = (value: unknown, max: number) => (hasControl(value) ? null : clean(value, max));
   const senderName = one(raw.senderName, 40);
   if (!senderName) return fail("Enter your name.");
@@ -78,6 +80,7 @@ export async function startBoxCheckout(input: Record<string, unknown>): Promise<
   }
   const attributes = [
     ...pieces.map((p, i) => ({ key: `Piece ${i + 1}`, value: `${getProduct(p.slug as string)?.name}, ${p.colorway}, ${p.size}` })),
+    ...Object.entries(extras.sizes).map(([name, size]) => ({ key: `${name} size`, value: size })),
     { key: "To", value: recipientName },
     { key: "From", value: senderName },
     { key: "Note", value: note },

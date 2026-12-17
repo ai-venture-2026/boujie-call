@@ -404,6 +404,8 @@ describe("Send a Box in the gift pop-up", () => {
     pick("Piece 2: choose a colour", "Mocha");
     expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true");
     pick("Piece 2: choose a size", "S");
+    expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAccessibleDescription("Choose a box, then a piece, colour and size for each. Also choose a slipper size.");
+    pick("Choose a slipper size", "M (7 to 9)");
     expect(within(dialog()).getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "false");
   });
 
@@ -434,7 +436,40 @@ describe("Send a Box in the gift pop-up", () => {
     type("Your note", "Happy holidays");
     fireEvent.click(within(dialog()).getByRole("button", { name: "Continue to checkout" }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://shop.example/checkouts/box"));
-    expect(startBox).toHaveBeenCalledWith({ tier: "The Mini Call", pieces: [{ slug: "the-romper", colorway: "Mocha", size: "M" }], senderName: "Mia", recipientName: "Ana", note: "Happy holidays" });
+    expect(startBox).toHaveBeenCalledWith({ tier: "The Mini Call", pieces: [{ slug: "the-romper", colorway: "Mocha", size: "M" }], extras: {}, senderName: "Mia", recipientName: "Ana", note: "Happy holidays" });
+  });
+
+  it("sends the robe and slipper sizes of The Boujie Experience", async () => {
+    const startBox = vi.spyOn(checkoutModule, "startBoxCheckout").mockResolvedValue({ ok: false, message: "Stop here." });
+    render(<GiftButton label="Send a Call" />);
+    open();
+    asBox();
+    pick("Choose a box", "The Boujie Experience");
+    [1, 2, 3].forEach(fillSlot);
+    pick("Choose a robe size", "S/M");
+    pick("Choose a slipper size", "L (9 to 11)");
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Next" }));
+    expect(within(dialog()).getByText(/; Robe, S\/M; Slippers, L \(9 to 11\)$/)).toBeInTheDocument();
+    type("Your name", "Mia");
+    type("Their first name", "Ana");
+    type("Your note", "Hi");
+    fireEvent.click(within(dialog()).getByRole("button", { name: "Continue to checkout" }));
+    await within(dialog()).findByRole("alert");
+    expect(startBox).toHaveBeenCalledWith(expect.objectContaining({ extras: { Robe: "S/M", Slippers: "L (9 to 11)" } }));
+  });
+
+  it("asks for a robe or slipper size only in boxes that hold one, and never in a Call", () => {
+    render(<GiftButton label="Send a Call" />);
+    open();
+    pick("Choose a Call", "The Boujie Experience");
+    const asked = () => within(dialog()).queryAllByRole("radiogroup", { name: /^Choose a (robe|slipper) size$/ }).length;
+    expect(asked()).toBe(0);
+    asBox();
+    expect(asked()).toBe(2);
+    pick("Choose a box", "The Signature Call");
+    expect(asked()).toBe(1);
+    pick("Choose a box", "The Mini Call");
+    expect(asked()).toBe(0);
   });
 });
 

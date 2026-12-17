@@ -61,6 +61,23 @@ describe("claimCall", () => {
     expect(await claimCall(token, { colorways: ["Rose", "After Dark"], sizes: ["M"], address })).toEqual({ ok: false, message: "Choose your size for The Slip Dress." });
   });
 
+  it("takes the robe and slipper sizes of The Boujie Experience", async () => {
+    await store.save({ ...call, tier: "The Boujie Experience" });
+    const extras = { Robe: "L/XL", Slippers: "S (6 to 7.5)" };
+    expect(await claimCall(token, { ...input, extras: { ...extras, Candle: "Huge" } })).toEqual({ ok: true });
+    expect((await store.byTokenHash(tokenHash))?.claim?.extras).toEqual(extras);
+  });
+
+  it.each([
+    ["no robe size", { Slippers: "M (7 to 9)" }, "Choose your robe size."],
+    ["no slipper size", { Robe: "XS" }, "Choose your slipper size."],
+    ["a robe size that does not exist", { Robe: "XXL", Slippers: "M (7 to 9)" }, "Choose your robe size."],
+  ])("refuses %s and keeps the gift open", async (_case, extras, message) => {
+    await store.save({ ...call, tier: "The Boujie Experience" });
+    expect(await claimCall(token, { ...input, extras })).toEqual({ ok: false, message });
+    expect((await store.byTokenHash(tokenHash))?.status).toBe("sent");
+  });
+
   it("asks for a colour first", async () => {
     expect(await claimCall(token, { ...input, colorways: [] })).toEqual({ ok: false, message: "Choose your colour." });
   });
