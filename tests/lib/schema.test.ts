@@ -63,6 +63,17 @@ describe("product structured data", () => {
     expect(standard.shippingDestination.addressCountry).toBe("US");
   });
 
+  it("also says shipping is free on orders of $70 or more", () => {
+    const rates = group(slip).hasVariant[0].offers.shippingDetails;
+    const free = rates.find((r: Node) => r.shippingRate.value === "0.00");
+    expect(free.shippingConditions.orderValue.minValue).toBe("70.00");
+    expect(rates.find((r: Node) => r.shippingRate.value === "10.00").shippingConditions.orderValue.maxValue).toBe("69.99");
+  });
+
+  it("mentions the 7-day mistake rule in the return policy", () => {
+    expect(group(slip).hasVariant[0].offers.hasMerchantReturnPolicy.description).toMatch(/within 7 days/);
+  });
+
   it("adds a breadcrumb from the shop", () => {
     const crumbs = graph(productLd(slip)).find((n) => n["@type"] === "BreadcrumbList")!;
     expect(crumbs.itemListElement.map((i: Node) => i.name)).toEqual(["Shop", "The Slip Dress"]);
