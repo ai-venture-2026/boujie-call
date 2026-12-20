@@ -696,22 +696,22 @@ describe("Phone menu", () => {
   });
 });
 
-describe("Sharp photos on phones", () => {
+describe("Sharp but light photos on phones", () => {
   const sizesOf = (img: Element | null) => img?.getAttribute("sizes") ?? "";
 
-  it("asks for a hero photo as wide as it is drawn", async () => {
+  it("asks for a hero photo a little wider than the phone screen", async () => {
     render(await Home());
-    expect(sizesOf(screen.getAllByRole("img", { name: /The Slip Dress|The Romper/ })[0])).toBe("(min-width: 768px) 62vw, 150vh");
+    expect(sizesOf(screen.getAllByRole("img", { name: /The Slip Dress|The Romper/ })[0])).toBe("(min-width: 768px) 62vw, 150vw");
   });
 
-  it("asks for the About hero as wide as it is drawn", async () => {
+  it("asks for the About hero a little wider than the phone screen", async () => {
     const { container } = render(await About());
-    expect(sizesOf(container.querySelector('img[src*="hero-blue-romper"]'))).toBe("(min-width: 768px) 62vw, 150vh");
+    expect(sizesOf(container.querySelector('img[src*="hero-blue-romper"]'))).toBe("(min-width: 768px) 62vw, 150vw");
   });
 
-  it("asks for the Send a Call hero as wide as it is drawn", async () => {
+  it("asks for the Send a Call hero a little wider than the phone screen", async () => {
     const { container } = render(await SendACall());
-    expect(sizesOf(container.querySelector('img[src*="hero-rose-slip"]'))).toBe("(min-width: 768px) 62vw, 150vh");
+    expect(sizesOf(container.querySelector('img[src*="hero-rose-slip"]'))).toBe("(min-width: 768px) 62vw, 150vw");
   });
 
   it("waits for the page to load before fetching the other hero slides", async () => {
