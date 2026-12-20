@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
@@ -40,7 +41,9 @@ function metaDescription(product: NonNullable<ReturnType<typeof getProduct>>): s
   const facts = [`${formatPrice(product.priceCents)}`, product.fabric, `sizes ${product.sizes[0]} to ${product.sizes.at(-1)}`, colours.length ? `in ${colours.join(", ")}` : null].filter(Boolean).join(", ");
   const short = `${product.name}: ${facts}. Ships in the US.`;
   const full = `${product.description} ${short}`;
-  return full.length <= 160 ? full : short;
+  // Longest version that still fits, so the snippet uses the space Google gives it.
+  const options = [full, `${short} Free shipping on $70 or more.`, short].filter((d) => d.length <= 160);
+  return options[0] ?? short;
 }
 
 export const revalidate = 60;
@@ -72,7 +75,7 @@ export default async function ProductPage({ params }: Props) {
               </>
             }
             details={
-              (product.fabric || product.care) && (
+              <>
                 <dl className="mt-10 grid max-w-md grid-cols-[6rem_1fr] gap-y-3 border-t-[0.5px] border-card-border pt-6 text-base">
                   {product.fabric && (
                     <>
@@ -86,8 +89,27 @@ export default async function ProductPage({ params }: Props) {
                       <dd className="text-muted">{product.care}</dd>
                     </>
                   )}
+                  <dt>Fit</dt>
+                  <dd className="text-muted">The fabric stretches, so each size fits a body a little larger than its numbers. See the Size guide.</dd>
+                  <dt>Shipping</dt>
+                  <dd className="text-muted">US only. Standard $10, free on $70 or more, in 3 to 7 business days. Expedited $18, in 1 to 3.</dd>
+                  <dt>Returns</dt>
+                  <dd className="text-muted">
+                    All orders are final. If we sent the wrong piece or it arrived damaged, email us within 7 days. See our{" "}
+                    <Link href="/refunds" className="link">
+                      refunds policy
+                    </Link>
+                    .
+                  </dd>
                 </dl>
-              )
+                <p className="mt-6 max-w-md text-base text-muted">
+                  Sending this as a gift?{" "}
+                  <Link href="/gifts" className="link">
+                    See our gift boxes
+                  </Link>
+                  .
+                </p>
+              </>
             }
           />
         </div>

@@ -13,7 +13,7 @@ import { shopLd } from "@/lib/schema";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/shop" },
-  title: "Shop | Boujie Call",
+  title: "Shop Luxury Nightwear | Boujie Call",
   description: "The Slip Dress, The Boujie Set and The Romper: soft stretch nightwear in 76% nylon, 24% spandex, sizes S to XL. Free US shipping on $70 or more.",
 };
 

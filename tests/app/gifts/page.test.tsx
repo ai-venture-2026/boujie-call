@@ -215,9 +215,9 @@ describe("Call channel across pages", () => {
 });
 
 describe("Gifts page address", () => {
-  it("lives at /gifts under the title Gifts", async () => {
+  it("lives at /gifts under the gift boxes title", async () => {
     const { metadata } = await import("@/app/gifts/page");
-    expect(metadata.title).toBe("Gifts | Boujie Call");
+    expect(metadata.title).toBe("Luxury Nightwear Gift Boxes | Boujie Call");
     expect(metadata.alternates?.canonical).toBe("/gifts");
   });
 

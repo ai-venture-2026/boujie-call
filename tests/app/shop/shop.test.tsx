@@ -266,6 +266,16 @@ describe("Product button", () => {
     expect(screen.getByRole("radio", { name: "Mocha" }).parentElement).toHaveClass("has-checked:ring-pink");
   });
 
+  it("states fit, shipping, returns and the gift boxes on the product page", async () => {
+    const { container } = await renderProduct("the-romper");
+    const text = visibleText(container);
+    expect(text).toMatch(/Standard \$10, free on \$70 or more/);
+    expect(text).toMatch(/All orders are final/);
+    expect(text).toMatch(/each size fits a body a little larger/);
+    expect(screen.getByRole("link", { name: "refunds policy" })).toHaveAttribute("href", "/refunds");
+    expect(screen.getByRole("link", { name: "See our gift boxes" })).toHaveAttribute("href", "/gifts");
+  });
+
   it("keeps the words the owner ruled out off the product page", async () => {
     const { container } = await renderProduct("the-romper");
     expect(visibleText(container)).not.toMatch(/purchase|\bitems?\b|\bcart\b|\border\b|!/i);

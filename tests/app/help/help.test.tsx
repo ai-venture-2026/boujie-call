@@ -109,7 +109,7 @@ describe("Owner's help answers", () => {
   });
 
   it("describes only the answered topics to search engines", () => {
-    expect(helpMetadata.description).toBe("Shipping times and costs, returns, Send a Box and Send a Call, what happens to an unclaimed gift, and how to reach us.");
+    expect(helpMetadata.description).toBe("Answers on shipping times and costs, final-sale returns, Send a Box and Send a Call, what happens to an unclaimed gift, and how to reach Boujie Call support.");
   });
 });
 

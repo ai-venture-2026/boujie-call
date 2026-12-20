@@ -17,6 +17,8 @@ import { metadata as terms } from "@/app/terms/page";
 import { metadata as shipping } from "@/app/shipping/page";
 import { metadata as refunds } from "@/app/refunds/page";
 import type { Metadata } from "next";
+import { products } from "@/lib/products";
+import { getHelp } from "@/lib/help";
 
 vi.mock("next/font/google", () => ({ Cormorant_Garamond: () => ({ variable: "" }), DM_Sans: () => ({ variable: "" }) }));
 
@@ -151,5 +153,24 @@ describe("canonical links", () => {
 describe("404 title", () => {
   it("names the missing page in the browser tab", () => {
     expect(notFoundMetadata.title).toBe("Page not found | Boujie Call");
+  });
+});
+
+describe("search snippets", () => {
+  const long = (d: unknown) => typeof d === "string" && d.length >= 140 && d.length <= 160;
+
+  it("fills the description of the pages and every product", async () => {
+    const pages = [metadata, shop, about, sendACall, help].map((m) => m.description);
+    const items = await Promise.all(products.map(async (p) => (await productMetadata({ params: Promise.resolve({ slug: p.slug }) })).description));
+    expect([...pages, ...items].filter((d) => !long(d))).toEqual([]);
+  });
+
+  it("names what the shop sells in the page titles", () => {
+    expect([shop, sendACall, about].map((m) => m.title)).toEqual(["Shop Luxury Nightwear | Boujie Call", "Luxury Nightwear Gift Boxes | Boujie Call", "About Boujie Call | Luxury Nightwear Gifts"]);
+  });
+
+  it("answers the shipping, cancelling and fabric questions on the Help page", () => {
+    const asked = getHelp().topics.filter((t) => t.a).map((t) => t.q);
+    expect(asked).toEqual(expect.arrayContaining(["Is shipping free?", "Do you ship outside the United States?", "Can I cancel or change my order?", "What are the pieces made of?"]));
   });
 });
