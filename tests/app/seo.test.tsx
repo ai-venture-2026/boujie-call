@@ -16,10 +16,13 @@ import { metadata as privacy } from "@/app/privacy/page";
 import { metadata as terms } from "@/app/terms/page";
 import { metadata as shipping } from "@/app/shipping/page";
 import { metadata as refunds } from "@/app/refunds/page";
+import { renderToStaticMarkup } from "react-dom/server";
+import RootLayout from "@/app/layout";
 import type { Metadata } from "next";
 import { products } from "@/lib/products";
 import { getHelp } from "@/lib/help";
 
+vi.mock("@vercel/analytics/next", () => ({ Analytics: () => <i data-testid="vercel-analytics" /> }));
 vi.mock("next/font/google", () => ({ Cormorant_Garamond: () => ({ variable: "" }), DM_Sans: () => ({ variable: "" }) }));
 
 describe("404 page", () => {
@@ -172,5 +175,11 @@ describe("search snippets", () => {
   it("answers the shipping, cancelling and fabric questions on the Help page", () => {
     const asked = getHelp().topics.filter((t) => t.a).map((t) => t.q);
     expect(asked).toEqual(expect.arrayContaining(["Is shipping free?", "Do you ship outside the United States?", "Can I cancel or change my order?", "What are the pieces made of?"]));
+  });
+});
+
+describe("visitor analytics", () => {
+  it("loads Vercel Web Analytics on every page through the root layout", () => {
+    expect(renderToStaticMarkup(RootLayout({ children: <main>page</main> }))).toContain('data-testid="vercel-analytics"');
   });
 });

@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { ClosingBanner } from "@/components/closing-banner";
 import { GiftButton } from "@/components/gift-button";
 import { HeroCarousel } from "@/components/hero-carousel";
-import { giftLabel, steps } from "@/lib/content";
+import { formatPrice, giftLabel, steps, tiers } from "@/lib/content";
 import { Price } from "@/components/product-view";
 import { AvailabilityPill } from "@/components/availability-pill";
 import { CardPhoto } from "@/components/card-photo";
@@ -46,8 +46,15 @@ function PieceCard({ product }: { product: Product }) {
   );
 }
 
+const whole = (cents: number) => formatPrice(cents).replace(/\.00$/, "");
+
 export default async function Home() {
   const live = withLive(products, await getCatalog());
+  // The prices come from the data, so this line cannot drift from the shop.
+  const prices = live.map((p) => p.priceCents).filter((c): c is number => c != null);
+  const pieceFrom = prices.length ? Math.min(...prices) : null;
+  const boxPrices = tiers.map((t) => t.priceCents).filter((c): c is number => c != null);
+  const boxFrom = boxPrices.length ? Math.min(...boxPrices) : null;
   return (
     <>
       <SiteHeader />
@@ -61,6 +68,7 @@ export default async function Home() {
           <Link href="/shop" className="cta cta-primary mt-10">
             Shop the collection
           </Link>
+          <p className="mt-5 max-w-sm text-sm leading-relaxed opacity-80">{pieceFrom != null && `Pieces from ${whole(pieceFrom)}. `}{boxFrom != null && `Gift boxes from ${whole(boxFrom)}. `}Free US shipping on $70 or more.</p>
         </HeroCarousel>
 
         <section id="detail" className="grid md:h-[calc(100svh-5rem)] md:min-h-[600px] md:grid-cols-2">
