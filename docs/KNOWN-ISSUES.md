@@ -32,13 +32,12 @@ Problems noticed while building and deliberately left for later. One line each, 
 - The Home detail Romper packshot has no contact shadow; add it once the new pink photos set the garment position. (src/app/page.tsx) 2026-10-29
 
 ### Tooling and tests
-- `npm audit` reports 8 issues in dev tooling (1 critical cross-spawn, 7 moderate minimatch and typescript-eslint); none ship to the site. Update the eslint tooling. (package-lock.json) 2026-12-05
+- `npm audit` reports 10 issues in dev tooling (2 critical: cross-spawn and vite; 8 moderate: minimatch, semver and related); none ship to the site and the count was the same before the eslint 10 upgrade. Update the dev tooling. (package-lock.json) 2026-12-20
 - Keep the photo mask and recolour scripts (Swift Vision mask, sharp recolour) in the repo, for example scripts/photos; they were rebuilt twice after a scratchpad was cleared. (assets/pink-batch/README.md) 2026-11-24
 - content-accuracy tests check only the old offer text; also assert the offer bar element is absent. (src/app/content-accuracy.test.tsx) 2026-11-13
 - The fabric row test restores the Slip Dress to null instead of its saved fabric and care. (src/app/shop/shop.test.tsx) 2026-11-13
 
 ## Cleanup
-- eslint 9.39.5 is past end of support; upgrade to the supported major with eslint-config-next. (package.json) 2026-11-11
 - A hero slide tapped before the page load event fades out empty when a second slide is tapped, until load; keep visited slides mounted. (src/components/hero-carousel.tsx) 2026-11-18
 - Gift pop-up: share one /api/stock read across gift buttons and reuse product.stock on product pages; add tests for siteName-mapped stock keys and a sold-out Send as a gift prefill. (src/components/gift-button.tsx) 2026-12-04
 - The product photo blend helper is copied into four test files and checks only the literal mix-blend-multiply class. (src/app/bag/bag.test.tsx) 2026-11-03
