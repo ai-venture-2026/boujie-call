@@ -65,15 +65,15 @@ export function readExtras(extras: Extra[], raw: unknown): { sizes: Record<strin
 export const tiers: Tier[] = [
   {
     name: "The Mini Call", handle: "mini-call", pieces: 1, extras: [], priceCents: 7500, contents: "One piece, a satin eye mask and a scrunchie.",
-    photo: "/images/send-a-call/mini-call.webp", alt: "An open blush box holding a folded rose piece, a satin eye mask, a scrunchie and a note",
+    photo: "/images/send-a-call/mini-call-pink.webp", alt: "An open blush box holding a folded rose piece, a satin eye mask, a scrunchie and a note",
   },
   {
     name: "The Signature Call", handle: "signature-call", pieces: 2, extras: [slippers], priceCents: 15000, contents: "Two pieces, an eye mask, a scrunchie and slippers.",
-    photo: "/images/send-a-call/signature-call.webp", alt: "An open blush box holding a rose piece and a black piece, slippers, an eye mask, a scrunchie and a note",
+    photo: "/images/send-a-call/signature-call-pink.webp", alt: "An open blush box holding a rose piece and a black piece, slippers, an eye mask, a scrunchie and a note",
   },
   {
     name: "The Boujie Experience", handle: "boujie-experience", pieces: 3, extras: [robe, slippers], priceCents: 25000, contents: "Three pieces, a satin robe, slippers, an eye mask, a scrunchie and a candle.",
-    photo: "/images/send-a-call/boujie-experience.webp", alt: "An open blush box holding rose, blue and black pieces, a satin robe, slippers, an eye mask, a scrunchie, a candle and a note",
+    photo: "/images/send-a-call/boujie-experience-pink.webp", alt: "An open blush box holding rose, blue and black pieces, a satin robe, slippers, an eye mask, a scrunchie, a candle and a note",
   },
 ];
 
