@@ -9,7 +9,7 @@ import { getProduct, products } from "@/lib/products";
 import { getCatalog, withLive } from "@/lib/shopify";
 import { JsonLd } from "@/components/json-ld";
 import { productLd } from "@/lib/schema";
-import { formatPrice } from "@/lib/content";
+import { formatPrice, pageUpdated, updatedLabel } from "@/lib/content";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -109,6 +109,7 @@ export default async function ProductPage({ params }: Props) {
                   </Link>
                   .
                 </p>
+                <p className="label mt-6 text-muted">Last updated {updatedLabel(pageUpdated(`/shop/${product.slug}`))}</p>
               </>
             }
           />

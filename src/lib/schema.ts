@@ -1,7 +1,7 @@
 // Structured data (schema.org JSON-LD) for search engines and AI answer tools (SEO audit, 2026-12-09).
 // Every fact comes from the same data the pages show, so the markup never says something the page does not.
 // Never add the LLC address, and no ratings or reviews until real ones exist.
-import { SITE_URL, socials, tiers } from "./content";
+import { PAGE_UPDATED, SITE_URL, socials, tiers } from "./content";
 import { getHelp, type HelpContent } from "./help";
 import { colorwaySlug, productHref, stockKey, type Product } from "./products";
 
@@ -19,21 +19,33 @@ const returnPolicy: Ld = {
   applicableCountry: "US",
   returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
   merchantReturnLink: url("/refunds"),
+  // The 7-day mistake rule cannot be expressed in the category, so the description carries it.
+  description: "All orders are final. If we sent the wrong piece, size or color, or a piece arrived damaged or defective, contact us within 7 days of delivery and we will make it right.",
 };
 
 const days = (min: number, max: number): Ld => ({ "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" });
 
 // US only. Standard $10 (3 to 7 business days), free on $70 or more; expedited $18 (1 to 3); processing 1 business day.
+// The $70 is a bag total, so a piece under $70 is described both ways: $10 for an order under $70, free from $70.
 function shipping(priceCents: number, standardIncluded = false): Ld[] {
-  const rate = (cents: number, transit: Ld, name: string): Ld => ({
+  const rate = (cents: number, transit: Ld, name: string, orderValue?: Ld): Ld => ({
     "@type": "OfferShippingDetails",
     shippingLabel: name,
     shippingDestination: { "@type": "DefinedRegion", addressCountry: "US" },
     shippingRate: { "@type": "MonetaryAmount", value: dollars(cents), currency: "USD" },
+    ...(orderValue && { shippingConditions: { "@type": "ShippingConditions", orderValue } }),
     deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: days(0, 1), transitTime: transit },
   });
-  const standard = rate(standardIncluded || priceCents >= FREE_SHIPPING_CENTS ? 0 : 1000, days(3, 7), "Standard");
-  return standardIncluded ? [standard] : [standard, rate(1800, days(1, 3), "Expedited")];
+  const money = (bound: "minValue" | "maxValue", cents: number): Ld => ({ "@type": "MonetaryAmount", [bound]: dollars(cents), currency: "USD" });
+  if (standardIncluded || priceCents >= FREE_SHIPPING_CENTS) {
+    const free = rate(0, days(3, 7), "Standard");
+    return standardIncluded ? [free] : [free, rate(1800, days(1, 3), "Expedited")];
+  }
+  return [
+    rate(1000, days(3, 7), "Standard", money("maxValue", FREE_SHIPPING_CENTS - 1)),
+    rate(1800, days(1, 3), "Expedited"),
+    rate(0, days(3, 7), "Standard, free on orders of $70 or more", money("minValue", FREE_SHIPPING_CENTS)),
+  ];
 }
 
 export function siteLd(): Ld {
@@ -116,7 +128,10 @@ export function shopLd(list: Product[]): Ld {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "The collection",
-    itemListElement: list.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: url(`/shop/${p.slug}`) })),
+    itemListElement: list.map((p, i) => {
+      const photo = p.colorways.find((c) => !c.comingSoon && c.images[0])?.images[0];
+      return { "@type": "ListItem", position: i + 1, name: p.name, url: url(`/shop/${p.slug}`), ...(photo && { image: url(photo) }) };
+    }),
   };
 }
 
@@ -156,6 +171,7 @@ export function faqLd(help: HelpContent): Ld {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    dateModified: PAGE_UPDATED["/help"],
     mainEntity: help.topics
       .filter((t) => t.a)
       .map((t) => ({ "@type": "Question", name: t.q, acceptedAnswer: { "@type": "Answer", text: t.a } })),

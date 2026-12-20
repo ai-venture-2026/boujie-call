@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { GiftButton } from "@/components/gift-button";
-import { giftLabel } from "@/lib/content";
+import { giftLabel, pageUpdated, updatedLabel } from "@/lib/content";
 import { ClosingBanner } from "@/components/closing-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -66,6 +66,7 @@ export default function About() {
               </li>
             ))}
           </ul>
+          <p className={`${wrap} label mt-10 text-muted`}>Last updated {updatedLabel(pageUpdated("/about"))}</p>
         </section>
 
         <section data-nav="dark" className="bg-ribbon py-19 text-blush md:py-section-lg">

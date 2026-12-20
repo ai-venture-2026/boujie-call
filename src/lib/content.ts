@@ -154,3 +154,20 @@ export const boxContents = [
   { name: "Candle", note: "In the Boujie Experience." },
   { name: "Blush box", note: "Every Call arrives in our blush box with black satin ribbon and your personal note." },
 ];
+
+// When each page's content last really changed. The sitemap and the "Last updated" lines read these, so they never
+// claim a refresh that did not happen. Change a date only when its page changes. Product pages share one date.
+export const PAGE_UPDATED: Record<string, string> = {
+  "/": "2026-12-21",
+  "/shop": "2026-12-20",
+  "/shop/*": "2026-12-20",
+  "/gifts": "2026-12-20",
+  "/about": "2026-12-20",
+  "/help": "2026-12-20",
+  "/privacy": "2026-12-17",
+  "/terms": "2026-12-17",
+  "/shipping": "2026-12-17",
+  "/refunds": "2026-12-17",
+};
+export const pageUpdated = (path: string): string => PAGE_UPDATED[path] ?? PAGE_UPDATED[path.startsWith("/shop/") ? "/shop/*" : ""] ?? "";
+export const updatedLabel = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });

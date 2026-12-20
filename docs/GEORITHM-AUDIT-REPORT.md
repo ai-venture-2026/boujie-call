@@ -1,197 +1,150 @@
 # Georithm Audit Report: Boujie Call
 
-**Audit date:** December 9, 2026
-**URL audited:** https://boujie-call.vercel.app (the new site). boujiecall.com still serves the old Squarespace site, which is private and set to noindex.
-**Business type:** E-commerce: women's nightwear and gift boxes, shipping to the US only
-**Pages analyzed:** 12, every URL in the sitemap
+**Audit Date:** December 21, 2026 (re-audit; first audit December 9, 2026, score 37/100)
+**URL:** https://boujiecall.com (audited as a production-style build of `develop`, because the live domain is still behind a password)
+**Business Type:** E-commerce (luxury nightwear and gift boxes, US only)
+**Pages Analyzed:** 14 routes, phone and desktop
+
+> How this was measured: the `develop` branch was built with `VERCEL_ENV=production` and `NEXT_PUBLIC_SITE_URL=https://boujiecall.com`, so robots, canonicals, sitemap and structured data match what search engines will see after launch. Nothing off-site could be scored because the brand has no public footprint yet.
 
 ---
 
-## Executive summary
+## Executive Summary
 
-**Overall Georithm Score: 37/100 (Critical)**
+**Overall Georithm Score: 58/100 (Poor), up from 37/100 on December 9.**
 
-The technical base is strong. Every page renders on the server, robots.txt lets every AI crawler in, pages respond in under 0.35 seconds, and each page has one H1 and a real 404. The low score has three causes:
-- **No structured data.** The site has no schema.org markup of any kind.
-- **Thin pages.** Product pages carry about 90 words of copy each.
-- **No presence elsewhere online yet,** which is normal before launch.
+The site is now technically sound and easy for AI tools to read: structured data, a full llms.txt, product and FAQ markup, security headers and fast pages are in place. What holds the score down is not code. The brand has no third-party mentions yet, there is no founder or "about the maker" content, and several product facts (care, lining, model size, legal entity) are still missing from the pages.
 
-The most urgent fix is the canonical host. Every canonical link, the sitemap and the social preview URLs point at `boujie-call.vercel.app`. If boujiecall.com is repointed without changing this, search engines will treat the vercel.app address as the real site, and the brand domain will collect no ranking credit.
+### Score Breakdown
 
-| Category | Score | Weight | Weighted |
-|---|---|---|---|
-| AI citability | 55/100 | 25% | 13.8 |
-| Brand authority | 5/100 | 20% | 1.0 |
-| Content E-E-A-T | 34/100 | 20% | 6.8 |
-| Technical readiness | 77/100 | 15% | 11.6 |
-| Schema and structured data | 5/100 | 10% | 0.5 |
-| Platform optimization | 35/100 | 10% | 3.5 |
-| **Overall** | | | **37/100** |
+| Category | Dec 9 | Now | Weight | Weighted |
+|---|---|---|---|---|
+| AI Citability | 55 | 82 | 25% | 20.5 |
+| Brand Authority | 5 | 3 | 20% | 0.6 |
+| Content E-E-A-T | 34 | 52 | 20% | 10.4 |
+| Technical Georithm | 77 | 90 | 15% | 13.5 |
+| Schema & Structured Data | 5 | 70 | 10% | 7.0 |
+| Platform Optimization | 35 | 58 | 10% | 5.8 |
+| **Overall Georithm Score** | **37** | **58** | | **57.8** |
 
-Brand authority (5) will stay low until the brand exists outside its own site and Instagram: press, a Google Business Profile, real customer posts. No code change fixes that. Everything else can move fast. Once structured data, deeper product pages and the domain cutover are done, the score should land in the 55–65 range.
+Platform detail: Google AI Overviews 66, ChatGPT 58, Perplexity 52, Bing Copilot 50, Gemini 40.
 
----
-
-## Critical issues
-
-1. **No structured data on any page.**
-   - Missing types: Organization, WebSite, Product with Offer, FAQPage, BreadcrumbList.
-   - Without these, Google can't show product listings with price and stock, and AI engines can't read prices, sizes or policies reliably.
-2. **The canonical host is wrong for launch.**
-   - `SITE_URL` (`src/lib/content.ts`) falls back to the vercel.app host and is fixed when the site is built.
-   - Canonicals, the sitemap and social preview URLs all name vercel.app.
-3. **The About page contradicts the shipping policy.**
-   - It says gifts can be sent to "anyone, anywhere, anytime", but the site ships only within the US.
-   - An AI answer could repeat the wrong claim.
-
-## High priority
-
-- **Product pages are thin,** about 90 words of real copy each. Missing: care, fit notes, length, lining or sheerness, the model's size, a final-sale note and the shipping line.
-- **No business identity.** No "Boujie Call LLC" name (the street address stays private), no contact page, and the About quote is credited only to "Founder".
-- **The Help page covers 6 questions.** Buyers will also ask about care, discreet packaging, whether prices show in the box, cancelling, payment methods, using the gift credit, P.O. boxes and WELCOME10.
-- **Every page shares the same social preview image** (the gift box), so a shared product link doesn't show the product.
-- **Only one security header is sent (HSTS).** X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy are missing.
-
-## Medium priority
-
-- **There is no `/llms.txt`,** the file that summarises the site for AI tools.
-- **Product photos have empty alt text** on the home and shop pages (`card-photo.tsx`), so Google Images can't index them.
-- **The sitemap has no `lastmod` dates.**
-- **`og:url` is missing on every page.**
-- **The mobile hero loads an oversized image.** It uses `sizes="… 150vh"` on the home, About and gifts pages.
-- **Meta descriptions are short** (46–118 characters). They should be 140–160, written from facts the site already states.
-- **Pages show no dates** except the policy pages.
-- **Spelling is mixed:** "colour" (54 times) and "color" (82 times). The owner's policies use US spelling, so standardise on "color".
-
-## Low priority
-
-- **Home slogans state no facts.** "Curated. Personalized. Unforgettable." tells an AI tool nothing it can repeat; facts such as "gift boxes from $75" would.
-- **Fonts:** fewer Cormorant weights would help speed a little.
-
-**Not issues (I checked these against the live site):**
-- **Language:** every page has `<html lang="en">`.
-- **Colour names:** they are in the server-rendered HTML.
-- **Send a Box:** it is not marked "Coming soon"; that label is only on Send a Call.
-- **Old Squarespace URLs:** none need redirects, because the old site is private and set to noindex.
+Tags used below: **OWNER** needs the shop owner, **ALEX** needs off-site work by Alex, **DEV** needs the developer, **CODE** can be fixed in the repo.
 
 ---
 
-## Category deep dives
+## What Improved Since December 9
 
-### AI citability (55/100)
+- Structured data went from almost nothing to OnlineStore, WebSite, ProductGroup with colour and size variants, offers, shipping and return details, FAQPage, BreadcrumbList, and an ItemList of the three gift boxes (5 to 70).
+- Titles and descriptions now carry search wording on Shop, Gifts, About and Help; descriptions are 140 to 160 characters.
+- Product pages gained Fit, Shipping and Returns rows and a link to the gift boxes; Help gained four answers.
+- `llms.txt` exists and is built from the same data as the pages.
+- Security headers added (nosniff, frame, referrer, permissions).
+- Phone hero images load at the right size: Home Lighthouse mobile 68 to 97 to 100. All Lighthouse scores 89 to 100, accessibility 100.
+- `sameAs` links the TikTok and Instagram profiles.
 
-The Help FAQ is the strongest content: specific, factual and quotable (shipping times, the final-sale rule, Box vs Call, the 30-day claim). The home, About and product pages are mostly slogans. Below are suggested rewrites that use only facts already on the site. They need a voice check before use.
+## Critical Issues
 
-- **Home subhead.** "Boujie Call sends luxury nightwear gift boxes across the United States. Boxes start at $75, include your personal note, and arrive in our blush box with black satin ribbon."
-- **Product pages.** "The Slip Dress is a stretch slip in 76% nylon, 24% spandex. $48, in sizes S to XL." Keep the current line as the second sentence.
-- **About.** Change "anyone, anywhere, anytime" to "anyone in the United States".
+None open. (The only "noindex" is the intentional block on non-production hosts.)
 
-### Brand authority (5/100)
+## High Priority Issues
 
-| Platform | Status |
+1. **No third-party presence at all** (Brand Authority 3). No press, reviews, Reddit, YouTube, Wikipedia or directory listings. **ALEX / OWNER**
+2. **No founder or maker story on About.** The only founder mention is a quote. No name, background or craft detail, which is the biggest gap in E-E-A-T. **OWNER**
+3. **Live domain not yet reachable by crawlers.** Password protection, `NEXT_PUBLIC_SITE_URL`, www and vercel.app redirects, and the develop to main release are pending. **DEV**
+4. **Search Console, Bing Webmaster Tools, Merchant Center and Business Profile not set up.** **ALEX**
+
+## Medium Priority Issues
+
+5. Product facts missing from pages: care instructions, lining, model size and height. **OWNER**
+6. Legal entity (LLC name) and P.O. box not shown; no `gtin`/`mpn`. **OWNER**
+7. No branded email (support uses a Gmail address). **OWNER**
+8. No reviews or ratings, and none may be invented. They come after real orders. **OWNER / later**
+9. Send a Call still reads "coming soon" on Gifts and in llms.txt until the dev switches it on. **DEV**
+10. Shipping policy still has a "Holiday cutoffs" paragraph with dates that have passed (Dec 14 and 18). **OWNER**
+11. Gemini readiness is lowest (40): it leans on YouTube and Google Business signals the brand does not have yet. **ALEX**
+
+## Low Priority Issues
+
+12. Product pages repeat the full shipping and return blocks for every colour and size variant (about 80 KB of markup). Works, but heavy. **CODE (optional)**
+13. Interior pages could use more internal links between related products. **CODE**
+14. `/_vercel/insights/script.js` returns 404 until Web Analytics is switched on in Vercel. **ALEX**
+
+## Fixed in the Follow-up Branch (`feat/seo-audit-fixes`)
+
+- Sitemap `lastModified` now uses real per-page dates (was one shared build time).
+- Visible "Last updated" dates on About, Help and product pages.
+- Offers say shipping is free on orders of $70 or more (with the $10 rate for under $70); the return policy mentions the 7-day wrong-item or damaged-piece rule.
+- `llms.txt` now includes every Help answer, not only the questions.
+- `/shop` ItemList carries images; FAQ carries `dateModified`.
+- `x-powered-by` header removed; `robots.txt` hides `/bag`, `/api/` and `/call/` when live.
+
+---
+
+## Category Deep Dives
+
+### AI Citability (82/100)
+Pages lead with short, self-contained facts (price, fabric, shipping, returns) that a model can quote on its own. Help answers are direct and 40 to 80 words. Still weak: no first-hand detail (fit notes, wear feedback) because none exists yet.
+
+### Brand Authority (3/100)
+Pre-launch. Only the brand's own TikTok and Instagram exist. Nothing independent says the brand exists. This cannot be fixed in code and will move only with launch, press, creator gifting and reviews.
+
+### Content E-E-A-T (52/100)
+Trust basics are present: contact email, policies with dates, honest return terms, no fake reviews. Experience and expertise are thin: no named founder, no process, no care guidance.
+
+### Technical Georithm (90/100)
+Server-rendered HTML, one h1 per page, canonical tags, clean sitemap and robots, no broken links or images, no sideways scroll, security headers, fast loads. Remaining: HSTS check on the final host, redirects.
+
+### Schema & Structured Data (70/100)
+Valid and consistent with visible content. Open: no `gtin`/`mpn`, no reviews (correctly), variant blocks are heavy.
+
+### Platform Optimization (58/100)
+Google AI Overviews 66, ChatGPT 58, Perplexity 52, Bing Copilot 50, Gemini 40. Crawler access is open when live. Gains now depend on off-site presence.
+
+---
+
+## Quick Wins
+
+1. Release `develop` to `main` and open the domain to crawlers. **DEV** (needs Alex's explicit go)
+2. Set up Search Console and Bing Webmaster Tools and submit the sitemap. **ALEX**
+3. Get the founder story, care, lining and model size from the owner and add them. **OWNER**
+4. Update the shipping policy's holiday paragraph. **OWNER**
+5. Switch on Web Analytics in Vercel. **ALEX**
+
+## 30-Day Action Plan
+
+### Week 1: Go live
+- [ ] Release to `main`, set `NEXT_PUBLIC_SITE_URL`, add redirects (DEV)
+- [ ] Submit sitemap to Google and Bing (ALEX)
+- [ ] Fix the holiday-cutoffs paragraph (OWNER)
+
+### Week 2: Owner facts
+- [ ] Founder story, care, lining, model size (OWNER)
+- [ ] Legal entity and P.O. box wording (OWNER)
+
+### Week 3: Presence
+- [ ] Google Business Profile and Merchant Center (ALEX)
+- [ ] Pinterest and a first YouTube/TikTok video per piece (ALEX / OWNER)
+
+### Week 4: Proof
+- [ ] Ask first customers for reviews, then add real review markup (OWNER)
+- [ ] Re-run this audit and compare
+
+---
+
+## Appendix: Pages Analyzed
+
+| URL | Notes |
 |---|---|
-| Instagram @boujiecall | Exists |
-| TikTok @boujiecall | Linked from the site; not checked |
-| Wikipedia / Wikidata | None |
-| Reddit, YouTube, Pinterest | None found |
-| Google Business Profile | None found |
-| Press | None |
+| / | Lighthouse 100; schema OnlineStore + WebSite |
+| /shop | 97; ItemList |
+| /shop/the-slip-dress, /shop/the-boujie-set, /shop/the-romper | 95; ProductGroup, breadcrumbs |
+| /gifts | 96 to 99; three box Products |
+| /about | 95 to 97; no founder story |
+| /help | 100; FAQPage |
+| /shipping, /refunds | 100 |
+| /terms | 93 |
+| /privacy | 89 |
+| /llms.txt, /robots.txt, /sitemap.xml | present and valid |
 
-Searches for "Boujie Call" currently return results about "boujee" slang.
-
-### Content E-E-A-T (34/100)
-
-| Dimension | Score | Evidence |
-|---|---|---|
-| Experience | 6/25 | No reviews or customer photos yet; the founder is unnamed. |
-| Expertise | 8/25 | The fabric and size guides are there; care and fit notes aren't. |
-| Authoritativeness | 5/25 | A new brand with no press. |
-| Trustworthiness | 15/25 | HTTPS, clear policies with dates, a support email. Missing: a business name and a contact page. |
-
-### Technical readiness (77/100)
-
-**Strong:** server rendering, `lang`, a single H1 per page, real 404s, `noindex` on previews, `next/font`, a preloaded hero image, and HSTS.
-
-**Weak:** security headers, a social preview image for each product, `og:url`, sitemap `lastmod`, the mobile hero image size, and the domain cutover.
-
-### Schema and structured data (5/100)
-
-None exists. The plan:
-
-| Page | Types |
-|---|---|
-| Every page | `OnlineStore` and `WebSite`, with `sameAs` set to Instagram and TikTok, and a support email `ContactPoint`. **No address.** |
-| Product pages | `ProductGroup` with a variant for each color and size. Each offer carries price, availability (from live Shopify stock), shipping details ($10 standard / $18 expedited, free on $70+) and the final-sale `MerchantReturnPolicy`. Plus a `BreadcrumbList`. |
-| `/shop` | An `ItemList` of the products. |
-| `/gifts` | The three gift boxes as `Product` with `Offer`. |
-| `/help` | `FAQPage`. |
-
-Two rules: no `AggregateRating` or `Review` until real reviews exist, and leave out any color marked Coming soon. All of it should be built in `src/lib/schema.ts` from the same live product data the pages show, so it never drifts from what shoppers see.
-
-### Platform optimization (35/100)
-
-| Platform | Score | Top action |
-|---|---|---|
-| Google AI Overviews | 36 | Product + FAQ schema |
-| ChatGPT search | 45 | Organization schema with `sameAs` |
-| Perplexity | 41 | `llms.txt`, plus real customer posts after launch |
-| Gemini | 19 | Google Business Profile or Merchant Center, and a YouTube unboxing video |
-| Bing Copilot | 34 | Bing Webmaster Tools and IndexNow, after the domain move |
-
-**Queries the brand can realistically win:**
-- "gift nightwear without knowing her size" (Send a Call, once it opens)
-- "luxury nightwear gift box with robe and slippers" (the three-tier comparison)
-- "nightwear gift under $100" (the Mini Call at $75, shipping included)
-- brand searches
-
----
-
-## Quick wins (this week, no owner input needed)
-
-1. **Structured data:** Organization, WebSite, Product, FAQPage and BreadcrumbList, generated from the live product data.
-2. **About page:** fix the "anywhere" line to say US-only.
-3. **Product share previews:** a social preview image for each product, `og:url`, and alt text on the product photos.
-4. **Crawler files:** `public/llms.txt` and sitemap `lastmod` dates.
-5. **Security and speed:** the security headers, and the mobile hero image size.
-
-## 30-day action plan
-
-### Week 1: Launch foundations (code, done by me; Vercel settings, done by Alex)
-- [ ] **Alex, in Vercel:** set `NEXT_PUBLIC_SITE_URL=https://boujiecall.com`, attach the domain (apex as primary), 308 `www` and `boujie-call.vercel.app` to the apex, then redeploy. *Export the Squarespace and Supabase sign-ups first.*
-- [ ] Structured data (all types above)
-- [ ] The About fix, alt text, social previews for each product, `og:url`, `llms.txt`, sitemap `lastmod`, security headers, hero sizes
-
-### Week 2: Content depth (facts already known)
-- [ ] Product pages: the fabric line, the shipping line, the final-sale note, a link to the gift boxes
-- [ ] Help: add questions answerable from known facts (WELCOME10 on boxes, gift credit, P.O. box, payment)
-- [ ] Meta descriptions of 140–160 characters; standardise on "color"
-
-### Week 3: Owner facts (one message to the owner)
-- [ ] Founder first name and story, home state, founding year
-- [ ] Care instructions, lining and sheerness, the model's height and size per photo
-- [ ] OK to show "Boujie Call LLC" in the footer (name only)
-- [ ] Is the note handwritten or printed; are prices hidden in the box
-
-### Week 4: Off-site
-- [ ] Google Search Console and Bing Webmaster Tools: verify, submit the sitemap
-- [ ] Google Business Profile or Merchant Center
-- [ ] Ask early buyers for posts and reviews (real ones only); pitch gift guides
-- [ ] Re-run this audit
-
----
-
-## Appendix: pages analyzed
-
-| URL | Words | Issues |
-|---|---|---|
-| / | 275 | no schema, slogan copy, empty alt on product photos |
-| /shop | 199 | no schema, empty alt on product photos (21 of 22) |
-| /send-a-call (becoming /gifts) | 416 | no schema for the gift boxes |
-| /about | 285 | "anywhere" contradicts US-only; no founder facts |
-| /shop/the-slip-dress | 152 | thin, no Product schema, shared social image |
-| /shop/the-boujie-set | 157 | thin, no Product schema, shared social image |
-| /shop/the-romper | 152 | thin, no Product schema, shared social image |
-| /help | 415 | no FAQPage schema, 6 questions only |
-| /privacy, /terms, /shipping, /refunds | 311–597 | fine; dated |
-
-All 12 pages returned 200.
+Two subagent claims were checked against the HTML and corrected: the business data does include `sameAs`, and /gifts does include a box ItemList.

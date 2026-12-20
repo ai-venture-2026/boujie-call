@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getHelp } from "@/lib/help";
 import { JsonLd } from "@/components/json-ld";
 import { faqLd } from "@/lib/schema";
+import { pageUpdated, updatedLabel } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Help: Shipping, Returns and Gifts | Boujie Call", description: "Answers on shipping times and costs, final-sale returns, Send a Box and Send a Call, what happens to an unclaimed gift, and how to reach Boujie Call support.", alternates: { canonical: "/help" } };
 
@@ -27,6 +28,7 @@ export default function HelpPage() {
           </a>
           .
         </p>
+        <p className="label mt-4 text-muted">Last updated {updatedLabel(pageUpdated("/help"))}</p>
         <dl className="mt-14 border-t-[0.5px] border-card-border">
           {answered.map((t) => (
             <div key={t.q} className="border-b-[0.5px] border-card-border py-6">

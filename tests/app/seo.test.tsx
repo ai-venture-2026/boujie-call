@@ -56,6 +56,16 @@ describe("sitemap", () => {
   });
 });
 
+describe("sitemap dates", () => {
+  it("gives each page its own real date, not the build time", () => {
+    const entries = sitemap();
+    const dates = new Set(entries.map((e) => String(e.lastModified)));
+    expect(dates.size).toBeGreaterThan(1);
+    entries.forEach((e) => expect(Number.isNaN(new Date(e.lastModified as Date).getTime())).toBe(false));
+    expect(new Date(entries.find((e) => e.url.endsWith("/refunds"))!.lastModified as Date).toISOString().slice(0, 10)).toBe("2026-12-17");
+  });
+});
+
 describe("robots", () => {
   afterEach(() => vi.unstubAllEnvs());
 
@@ -65,7 +75,7 @@ describe("robots", () => {
 
   it("opens the live site to search engines", () => {
     vi.stubEnv("VERCEL_ENV", "production");
-    expect(robots().rules).toEqual({ userAgent: "*", allow: "/" });
+    expect(robots().rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/bag", "/api/", "/call/"] });
   });
 
   it("closes previews to search engines", () => {
