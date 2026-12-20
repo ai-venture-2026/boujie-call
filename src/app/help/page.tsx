@@ -6,7 +6,7 @@ import { getHelp } from "@/lib/help";
 import { JsonLd } from "@/components/json-ld";
 import { faqLd } from "@/lib/schema";
 
-export const metadata: Metadata = { title: "Help | Boujie Call", description: "Shipping times and costs, returns, Send a Box and Send a Call, what happens to an unclaimed gift, and how to reach us.", alternates: { canonical: "/help" } };
+export const metadata: Metadata = { title: "Help: Shipping, Returns and Gifts | Boujie Call", description: "Answers on shipping times and costs, final-sale returns, Send a Box and Send a Call, what happens to an unclaimed gift, and how to reach Boujie Call support.", alternates: { canonical: "/help" } };
 
 export default function HelpPage() {
   const { contactEmail, topics } = getHelp();

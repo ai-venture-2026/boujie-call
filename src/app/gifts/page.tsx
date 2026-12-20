@@ -10,7 +10,7 @@ import { boxContents, callsOpen, formatPrice, giftLabel, giftWays, tiers } from 
 
 export const metadata: Metadata = {
   alternates: { canonical: "/gifts" },
-  title: "Gifts | Boujie Call",
+  title: "Luxury Nightwear Gift Boxes | Boujie Call",
   description: "Luxury nightwear gift boxes with your personal note: The Mini Call $75, The Signature Call $150, The Boujie Experience $250. Standard US shipping included.",
 };
 

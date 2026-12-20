@@ -27,6 +27,22 @@ const content: HelpContent = {
       a: `Because our pieces are intimates, all orders are final: no returns, refunds or exchanges. If we sent the wrong piece, size or color, left something out, or your piece arrived damaged or defective, email ${email} within 7 days of delivery and we will make it right.`,
     },
     {
+      q: "Is shipping free?",
+      a: "Standard shipping is $10 and free on orders of $70 or more. It is included with our gift boxes. Expedited shipping is $18.",
+    },
+    {
+      q: "Do you ship outside the United States?",
+      a: "No. We ship within the United States only.",
+    },
+    {
+      q: "Can I cancel or change my order?",
+      a: `All orders are final, so we cannot cancel or refund an order once it is placed. If the shipping address needs a correction, email ${email} as soon as you can: we cannot change it once an order ships.`,
+    },
+    {
+      q: "What are the pieces made of?",
+      a: "The Slip Dress, The Boujie Set and The Romper are all made of 76% nylon and 24% spandex.",
+    },
+    {
       q: "How do I find my size?",
       a: "Every product page has a Size guide with the garment measurements in inches and cm. The fabric stretches, so each size fits a body a little larger than its numbers. The Boujie Set guide has one table for the top and one for the shorts.",
     },

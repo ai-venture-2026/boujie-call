@@ -8,8 +8,8 @@ import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
-  title: "About | Boujie Call",
-  description: "Every girl deserves a Boujie Call. The story behind the luxury nightwear gift built for the moments worth celebrating.",
+  title: "About Boujie Call | Luxury Nightwear Gifts",
+  description: "Every girl deserves a Boujie Call. Luxury nightwear and gift boxes with a personal note, made for the moments worth celebrating and shipped across the US.",
 };
 
 const wrap = "mx-auto max-w-7xl px-6 md:px-12";
