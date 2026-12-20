@@ -781,3 +781,12 @@ describe("Home photo ground", () => {
     expect(blendedProductPhotos(container)).toEqual([]);
   });
 });
+
+describe("Hero facts line", () => {
+  it("states the starting prices and free shipping under the button, without touching the headline", async () => {
+    render(await Home());
+    expect(screen.getByText("Pieces from $48. Gift boxes from $75. Free US shipping on $70 or more.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("The gift that makes them feel like the moment.");
+    expect(screen.getByText("Luxury nightwear gift sets. Curated. Personalized. Unforgettable.")).toBeInTheDocument();
+  });
+});

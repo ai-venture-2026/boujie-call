@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { indexing, SITE_URL } from "@/lib/content";
 import { HolidayBar } from "@/components/holiday-bar";
 import { JsonLd } from "@/components/json-ld";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={siteLd()} />
         <HolidayBar />
         {children}
+        <Analytics />
       </body>
     </html>
   );
